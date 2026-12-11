@@ -24,6 +24,7 @@ make check   # estilo, build e testes
 |---|---|
 | `content/` | os dados e os textos do site; as regras estão em [`content/README.md`](content/README.md) |
 | `templates/` | as páginas, em Jinja; todo link passa por `url()`, nunca começa com `/` |
+| `static/` | CSS (por camadas), JS, fontes com as licenças, ícones e imagens originais; o build põe hash nos nomes |
 | `i18n/` | os textos da interface, `pt.yaml` e `en.yaml`, com as mesmas chaves |
 | `builder/` | o gerador: `python -m builder build` ou `serve` |
 | `tests/` | testes do gerador e dos hooks |
