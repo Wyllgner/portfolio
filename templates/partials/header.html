@@ -1,16 +1,31 @@
-<header class="site-header stage">
-<a href="{{ home }}">{{ site.profile.name }}</a>
+{% from "partials/icon.html" import icon %}
+<header class="site-bar" data-behavior="large-title">
+<div class="site-bar__inner stage">
+<a class="site-bar__brand only-desktop" href="{{ home }}" aria-label="{{ site.profile.name }}, {{ t('frame.home_of') }}">
+<span class="monogram" aria-hidden="true">{{ initials }}</span>{{ site.profile.name }}
+</a>
 {% set items = nav("menu") %}
 {% if items %}
-<nav aria-label="{{ t('nav.label') }}">
-<ul>
+<nav class="site-nav only-desktop" aria-label="{{ t('nav.label') }}">
+<ul class="site-nav__list">
 {% for item in items %}
-<li><a href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+<li><a href="{{ item.href }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>{{ item.label }}</a></li>
 {% endfor %}
 </ul>
 </nav>
 {% endif %}
-{% for other, href in alternates.items() if other != lang %}
-<a href="{{ href }}" lang="{{ html_langs[other] }}" hreflang="{{ html_langs[other] }}">{{ language_names[other] }}</a>
+<p class="site-bar__title only-phone" aria-hidden="true">{% block nav_title %}{{ site.profile.name }}{% endblock %}</p>
+<div class="lang-switch" role="group" aria-label="{{ t('frame.lang') }}">
+{% for code in html_langs %}
+{% if code == lang %}
+<span class="lang-switch__item" aria-current="true" title="{{ language_names[code] }}">{{ code | upper }}</span>
+{% elif code in alternates %}
+<a class="lang-switch__item" href="{{ alternates[code] }}" lang="{{ html_langs[code] }}" hreflang="{{ html_langs[code] }}" aria-label="{{ language_names[code] }}">{{ code | upper }}</a>
+{% endif %}
 {% endfor %}
+</div>
+{% if cv %}
+<a class="button site-bar__cv" href="{{ cv }}" download>{{ icon("i-down") }}<span class="only-desktop">{{ t("frame.cv") }}</span><span class="only-phone">{{ t("frame.cv_short") }}</span></a>
+{% endif %}
+</div>
 </header>

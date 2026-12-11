@@ -14,6 +14,18 @@ from builder.models import LANGS, Lang, Section
 from builder.routes import Route, alternates, section_path
 
 HTML_LANG: dict[Lang, str] = {"pt": "pt-BR", "en": "en"}
+PARENT_SECTION: dict[str, Section] = {"project": "projects", "post": "blog"}
+TAB_ICONS: dict[Section, str] = {
+    "home": "t-home",
+    "projects": "t-work",
+    "publications": "t-pubs",
+    "blog": "t-blog",
+}
+
+
+def initials(name: str) -> str:
+    words = name.split()
+    return (words[0][0] + (words[-1][0] if len(words) > 1 else "")).upper()
 
 
 @dataclass(frozen=True)
@@ -21,7 +33,11 @@ class NavItem:
     section: Section
     label: str
     href: str
-    current: bool
+    current: str | None
+
+    @property
+    def icon(self) -> str:
+        return TAB_ICONS[self.section]
 
 
 class Renderer:
@@ -64,8 +80,14 @@ class Renderer:
     def nav(self, kind: str, route: Route) -> list[NavItem]:
         sections = self.site.config.menu if kind == "menu" else self.site.config.tabbar
         texts = self.strings[route.lang]
+
+        def current(section: Section) -> str | None:
+            if route.key == section:
+                return "page"
+            return "true" if PARENT_SECTION.get(route.page) == section else None
+
         return [
-            NavItem(section, texts[f"nav.{section}"], href, route.key == section)
+            NavItem(section, texts[f"nav.{section}"], href, current(section))
             for section in sections
             if (href := self.link(section, route.lang))
         ]
@@ -89,6 +111,8 @@ class Renderer:
             "language_names": {lang: self.strings[lang]["language.name"] for lang in LANGS},
             "t": t,
             "home": self.url(section_path("home", route.lang)),
+            "initials": initials(self.site.profile.name),
+            "cv": None,
             "nav": lambda kind: self.nav(kind, route),
             "canonical": self.absolute(route.path),
             "alternates": {lang: self.url(r.path) for lang, r in pairs.items()},
