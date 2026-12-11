@@ -1,0 +1,134 @@
+/* Lista agrupada do iOS (DESIGN.md › Grouped lists), do jeito de app. A linha fina entre
+   linhas começa onde começa o texto: depois do ícone, quando há um. */
+.group {
+  overflow: hidden;
+  border-radius: var(--r-group);
+  background: var(--bg);
+}
+
+.group__label,
+.group__note {
+  padding-inline: 1rem;
+  color: var(--mute-grouped);
+  font-size: var(--fs-label);
+}
+
+.group__label {
+  padding-block: 1.375rem 0.4375rem;
+}
+
+.group__note {
+  padding-top: 0.4375rem;
+  line-height: 1.4;
+}
+
+.group__row {
+  --inset: 1rem;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5625rem 1rem;
+  color: var(--ink);
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-press) ease;
+
+  & + &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto var(--inset);
+    height: 0.5px;
+    background: var(--separator);
+  }
+
+  &:has(> .group__tile) {
+    --inset: 3.625rem;
+  }
+}
+
+a.group__row:active,
+button.group__row:active {
+  background: var(--row-pressed);
+  transition: none;
+}
+
+.group__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-icon);
+  background: var(--ink);
+  color: var(--on-ink);
+
+  & svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.group__tile--pub {
+  background: var(--pub);
+}
+
+.group__tile--proj {
+  background: var(--proj);
+}
+
+.group__tile--award {
+  border-radius: 50%;
+  background: var(--award);
+}
+
+.group__tile--soft {
+  background: var(--fill-3);
+  color: var(--ink);
+}
+
+.group__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.group__title {
+  display: block;
+  font-size: var(--fs-body-phone);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.group__sub {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--mute-grouped);
+  font-size: var(--fs-label);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.group__end {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--mute-grouped);
+  font-size: var(--fs-list-title);
+
+  & svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.group__end--chevron {
+  color: var(--chevron);
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}

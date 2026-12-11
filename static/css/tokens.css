@@ -7,6 +7,7 @@
   --bg: #ffffff;
   --surface: #f5f5f7;
   --surface-pressed: #ebebef;
+  --row-pressed: #e5e5ea;
   --grouped: #f2f2f7;
   --ink: #1d1d1f;
   --ink-strong: #000000;
@@ -108,6 +109,7 @@
   --fs-list-title: 0.9375rem;
   --fs-small: 0.875rem;
   --fs-caption: 0.8125rem;
+  --fs-caption-phone: 0.75rem;
   --fs-label: 0.8125rem;
   --fs-info-label: 0.6875rem;
   --fs-code: 0.8125rem;

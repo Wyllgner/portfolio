@@ -1,0 +1,74 @@
+/* Etiqueta de prova (DESIGN.md › Chips and tags): fundo e texto na cor da prova, o ponto na
+   base. Nota é a única neutra. */
+.tag {
+  --tag-tint: var(--fill-3);
+  --tag-ink: var(--ink-2);
+  --tag-dot: var(--note);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.625rem;
+  padding: 0 0.625rem;
+  border-radius: var(--r-pill);
+  background: var(--tag-tint);
+  color: var(--tag-ink);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--tag-dot);
+  }
+}
+
+a.tag {
+  transition: background-color var(--dur-hover) ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--tag-tint), var(--tag-dot) 6%);
+  }
+}
+
+.tag--pub {
+  --tag-tint: var(--pub-tint);
+  --tag-ink: var(--pub-ink);
+  --tag-dot: var(--pub);
+}
+
+.tag--proj {
+  --tag-tint: var(--proj-tint);
+  --tag-ink: var(--proj-ink);
+  --tag-dot: var(--proj);
+}
+
+.tag--award {
+  --tag-tint: var(--award-tint);
+  --tag-ink: var(--award-ink);
+  --tag-dot: var(--award);
+}
+
+.tag--blog {
+  --tag-tint: var(--blog-tint);
+  --tag-ink: var(--blog-ink);
+  --tag-dot: var(--blog);
+}
+
+@media (width < 800px) {
+  .tag {
+    gap: 0.3125rem;
+    height: 1.375rem;
+    padding: 0 0.5rem;
+    font-size: var(--fs-caption-phone);
+
+    &::before {
+      width: 5px;
+      height: 5px;
+    }
+  }
+}
