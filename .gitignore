@@ -20,3 +20,6 @@ rascunhos/
 .claude/
 *.swp
 .DS_Store
+
+# Cache das imagens geradas pelo build
+.cache/
