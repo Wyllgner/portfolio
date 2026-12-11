@@ -1,0 +1,13 @@
+language:
+  name: English
+nav:
+  label: Main
+  home: Home
+  projects: Projects
+  publications: Publications
+  path: Path
+  blog: Blog
+  recruiters: For recruiters
+soon:
+  title: Coming soon
+  body: This site is under construction.

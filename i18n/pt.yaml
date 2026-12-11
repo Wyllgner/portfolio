@@ -1,0 +1,13 @@
+language:
+  name: Português
+nav:
+  label: Principal
+  home: Início
+  projects: Projetos
+  publications: Publicações
+  path: Trajetória
+  blog: Blog
+  recruiters: Para recrutadores
+soon:
+  title: Em breve
+  body: Este site está em construção.
