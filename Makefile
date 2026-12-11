@@ -1,5 +1,5 @@
 # Atalhos do projeto. Precisa do uv: https://docs.astral.sh/uv/
-.PHONY: setup tools dev build test lint check clean
+.PHONY: setup tools dev build test lint check site-check clean
 
 setup:  ## instala as dependências travadas e o pre-commit
 	uv sync --locked
@@ -22,7 +22,13 @@ lint:  ## estilo e formatação
 	uv run ruff check .
 	uv run ruff format --check .
 
-check: lint build test  ## por enquanto estilo, build e testes; as checagens do site gerado entram na etapa 1.9
+check: lint build test site-check  ## tudo o que o CI confere
+
+site-check: build  ## links, orçamento, HTML, axe e Lighthouse do dist/; precisa de make tools
+	uv run python -m builder check
+	java -jar tools/checks/node_modules/vnu-jar/build/dist/vnu.jar --errors-only --skip-non-html dist/
+	uv run pytest -m browser
+	uv run python -m scripts.lighthouse
 
 clean:  ## apaga dist/
 	rm -rf dist
