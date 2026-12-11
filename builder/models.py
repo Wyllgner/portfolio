@@ -138,8 +138,12 @@ OptYM = Annotated[YearMonth | None, PlainValidator(_optional_year_month)]
 Year = Annotated[int, Field(ge=1950, le=2100)]
 
 
+TAB_SECTIONS = ("home", "projects", "publications", "blog")
+
+
 class SiteConfig(Model):
     url: Url
+    source: OptUrl = None
     published: list[Section] = Field(min_length=1)
     menu: list[Section]
     tabbar: list[Section]
@@ -156,6 +160,13 @@ class SiteConfig(Model):
     def _unique(cls, value: list[str]) -> list[str]:
         if len(set(value)) != len(value):
             raise ValueError("seção repetida")
+        return value
+
+    @field_validator("tabbar")
+    @classmethod
+    def _tabs_have_icons(cls, value: list[str]) -> list[str]:
+        if extra := [section for section in value if section not in TAB_SECTIONS]:
+            raise ValueError(f"sem ícone de aba: {', '.join(extra)}; use {', '.join(TAB_SECTIONS)}")
         return value
 
     @model_validator(mode="after")
