@@ -1,9 +1,13 @@
 # Atalhos do projeto. Precisa do uv: https://docs.astral.sh/uv/
-.PHONY: setup dev build test lint check clean
+.PHONY: setup tools dev build test lint check clean
 
 setup:  ## instala as dependências travadas e o pre-commit
 	uv sync --locked
 	uv run pre-commit install
+
+tools:  ## ferramentas das checagens do site (Lighthouse, axe, Nu Html Checker) e o Chromium
+	npm ci --ignore-scripts --no-audit --no-fund --prefix tools/checks
+	uv run playwright install chromium
 
 dev:  ## gera e serve em http://127.0.0.1:8000, regenerando ao salvar
 	uv run python -m builder serve

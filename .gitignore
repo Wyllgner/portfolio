@@ -23,3 +23,6 @@ rascunhos/
 
 # Cache das imagens geradas pelo build
 .cache/
+
+# Ferramentas das checagens (npm ci em tools/checks)
+node_modules/
