@@ -1,4 +1,4 @@
-/* Palco do desktop: até 1280px, 12 colunas. No celular: uma coluna de até 430px. */
+/* Palco do desktop: até 1280px, 12 colunas. Abaixo de 800px: uma coluna de até 640px. */
 .stage {
   width: min(var(--stage-max), 100% - 2 * var(--space-desktop-gutter));
   margin-inline: auto;
@@ -16,7 +16,7 @@
 
 @media (width < 800px) {
   .stage {
-    width: min(var(--column-phone), 100%);
+    width: min(var(--column-app), 100%);
     padding-inline: var(--space-phone-gutter);
   }
 
