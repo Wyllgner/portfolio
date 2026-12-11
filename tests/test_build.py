@@ -1,26 +1,11 @@
 import re
-from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
 from conftest import edit
 
 from builder.build import ROOT, UnsafeOutputDirError, build
-
-
-class _Links(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.found: list[str] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        self.found += [v for k, v in attrs if k in ("href", "src") and v]
-
-
-def internal_links(html: str) -> list[str]:
-    parser = _Links()
-    parser.feed(html)
-    return [link for link in parser.found if "://" not in link and not link.startswith("mailto:")]
+from builder.check import check_site
 
 
 @pytest.fixture
@@ -71,18 +56,8 @@ def test_internal_links_work_with_any_base_path(
     edit(content, "site.yaml", "https://exemplo.github.io/portfolio/", url)
     out = tmp_path / "dist"
     build(out, content)
-    checked = 0
-    for page in out.rglob("*.html"):
-        html = page.read_text(encoding="utf-8")
-        for link in internal_links(html):
-            if link.startswith("#"):
-                assert f'id="{link[1:]}"' in html, f"{page}: âncora {link} não existe"
-                continue
-            assert link.startswith(base), f"{page}: {link} fora do base_path {base}"
-            target = out / link.removeprefix(base).split("#")[0]
-            assert (target / "index.html" if link.endswith("/") else target).is_file(), link
-            checked += 1
-    assert checked >= 2
+    assert check_site(out, url) == []
+    assert f'href="{base}en/"' in (out / "index.html").read_text(encoding="utf-8")
 
 
 def test_templates_never_write_root_paths() -> None:
