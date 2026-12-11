@@ -68,6 +68,8 @@ def test_head_points_to_both_languages(renderer: Renderer) -> None:
     home_pt = next(r for r in renderer.routes if r.key == "home" and r.lang == "pt")
     html = renderer.page(home_pt)
     assert '<link rel="canonical" href="https://exemplo.github.io/portfolio/">' in html
+    assert '<meta name="description" content="One sentence.">' not in html
+    assert '<meta name="description" content="Uma frase.">' in html
     assert 'hreflang="en" href="https://exemplo.github.io/portfolio/en/"' in html
     assert 'hreflang="x-default" href="https://exemplo.github.io/portfolio/"' in html
     assert 'hreflang="en">EN<span class="sr-only"> English</span></a>' in html
