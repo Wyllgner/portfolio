@@ -73,7 +73,11 @@ def test_internal_links_work_with_any_base_path(
     build(out, content)
     checked = 0
     for page in out.rglob("*.html"):
-        for link in internal_links(page.read_text(encoding="utf-8")):
+        html = page.read_text(encoding="utf-8")
+        for link in internal_links(html):
+            if link.startswith("#"):
+                assert f'id="{link[1:]}"' in html, f"{page}: âncora {link} não existe"
+                continue
             assert link.startswith(base), f"{page}: {link} fora do base_path {base}"
             target = out / link.removeprefix(base).split("#")[0]
             assert (target / "index.html" if link.endswith("/") else target).is_file(), link
