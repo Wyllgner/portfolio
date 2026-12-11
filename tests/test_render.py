@@ -70,8 +70,8 @@ def test_head_points_to_both_languages(renderer: Renderer) -> None:
     assert '<link rel="canonical" href="https://exemplo.github.io/portfolio/">' in html
     assert 'hreflang="en" href="https://exemplo.github.io/portfolio/en/"' in html
     assert 'hreflang="x-default" href="https://exemplo.github.io/portfolio/"' in html
-    assert 'href="/portfolio/en/" lang="en" hreflang="en" aria-label="English">EN</a>' in html
-    assert '<span class="lang-switch__item" aria-current="true" title="Português">PT</span>' in html
+    assert 'hreflang="en">EN<span class="sr-only"> English</span></a>' in html
+    assert 'aria-current="true">PT<span class="sr-only"> Português</span></span>' in html
 
 
 def test_picture_macro(renderer: Renderer, tmp_path: Path) -> None:
@@ -128,7 +128,7 @@ def test_frame_with_published_sections(content: Path, tmp_path: Path) -> None:
     assert 'href="/portfolio/trajetoria/">Trajetória</a>' in home
     post = page_html(renderer, "post:2026-03-14-nota")
     assert 'href="/portfolio/blog/" aria-current="true">' in post
-    assert 'aria-label="English">EN</a>' in post
+    assert 'hreflang="en">EN<span class="sr-only"> English</span></a>' in post
 
 
 def test_cv_button_appears_when_there_is_a_cv(renderer: Renderer) -> None:
