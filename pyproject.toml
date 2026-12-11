@@ -15,6 +15,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "playwright==1.65.3",
     "pre-commit>=4",
     "pytest>=8",
     "ruff>=0.8",
@@ -34,3 +35,5 @@ allowed-confusables = ["›", "–"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not browser'"
+markers = ["browser: checagens no navegador (axe); rode com -m browser depois de make tools"]
