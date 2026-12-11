@@ -1,7 +1,12 @@
 import os
 from pathlib import Path
 
+import pytest
+from conftest import edit
+
+from builder.build import build
 from builder.check import check_site
+from builder.load import ContentError
 
 URL = "https://exemplo.github.io/portfolio/"
 
@@ -82,3 +87,10 @@ def test_hero_image_budget(tmp_path: Path) -> None:
     assert check_site(tmp_path, URL) == [
         "index.html: imagem principal capa.jpg com 210 KB, acima de 200 KB"
     ]
+
+
+def test_sample_data_never_reaches_the_site(content: Path, tmp_path: Path) -> None:
+    edit(content, "profile.yaml", "name: Ana Teste", "name: Alex Moura")
+    with pytest.raises(ContentError, match=r"index.html: dado de exemplo 'Alex Moura'"):
+        build(tmp_path / "dist", content)
+    assert not (tmp_path / "dist").exists()

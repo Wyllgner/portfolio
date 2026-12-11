@@ -1,4 +1,4 @@
-"""Checagens do site gerado (seção 6 do plano): links, âncoras e orçamento."""
+"""Checagens do site gerado (seção 6 do plano): links, âncoras, orçamento e dados de exemplo."""
 
 import gzip
 from html.parser import HTMLParser
@@ -8,6 +8,8 @@ from urllib.parse import unquote, urlsplit
 CSS_BUDGET = 30 * 1024
 JS_BUDGET = 15 * 1024
 HERO_IMAGE_BUDGET = 200 * 1024
+SAMPLE_DATA = ("Alex Moura", "alexmoura.example", "10.5555/")
+TEXT_SUFFIXES = {".html", ".css", ".js", ".svg", ".xml", ".json", ".txt"}
 
 
 class _Page(HTMLParser):
@@ -111,3 +113,16 @@ def check_site(dist: Path, url: str) -> list[str]:
     for page in sorted(dist.rglob("*.html")):
         site.check_page(page)
     return site.problems
+
+
+def sample_data(root: Path) -> list[str]:
+    """Dados de exemplo dos protótipos que nunca podem chegar ao ar."""
+    problems = []
+    for path in sorted(root.rglob("*")):
+        if path.suffix in TEXT_SUFFIXES and path.is_file():
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            rel = path.relative_to(root).as_posix()
+            problems += [
+                f"{rel}: dado de exemplo {sample!r}" for sample in SAMPLE_DATA if sample in text
+            ]
+    return problems
