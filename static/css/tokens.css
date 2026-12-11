@@ -146,9 +146,10 @@
   --space-section: 8.5rem;
   --space-close: 10.5rem;
 
-  /* Layout. O corte entre celular e desktop é 800px (media queries não leem var()). */
+  /* Layout. O corte entre celular e desktop é 800px (media queries não leem var()).
+     Abaixo dele, o conteúdo fica numa coluna de até 640px, que no iPhone ocupa a tela toda. */
   --stage-max: 1280px;
-  --column-phone: 430px;
+  --column-app: 640px;
   --bar-height: 4rem;
   --bar-height-phone: 3rem;
   --tabbar-room: 6rem;
