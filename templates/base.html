@@ -2,7 +2,7 @@
 <html lang="{{ html_lang }}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{% block title %}{% endblock %}</title>
@@ -17,11 +17,18 @@
 <script type="module" src="{{ asset('js/main.js') }}"></script>
 {% block head %}{% endblock %}
 </head>
-<body>
+{% set tabs = nav("tabbar") %}
+<body{% if tabs | length > 1 %} class="has-tabbar"{% endif %}>
+<a class="skip-link" href="#conteudo">{{ t("frame.skip") }}</a>
 {% include "partials/header.html" %}
 
 <main id="conteudo">
 {% block main %}{% endblock %}
 </main>
+
+{% include "partials/footer.html" %}
+{% if tabs | length > 1 %}
+{% include "partials/tabbar.html" %}
+{% endif %}
 </body>
 </html>
