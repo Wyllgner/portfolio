@@ -169,3 +169,10 @@ def test_project_paper_must_exist(content: Path) -> None:
 def test_folder_without_markdown(content: Path) -> None:
     write(content, "projects/vazio/notas.txt", "x")
     assert "projects/vazio: precisa de pt.md, en.md ou os dois" in problems(content)
+
+
+def test_tabbar_only_takes_sections_with_icons(content: Path) -> None:
+    edit(
+        content, "site.yaml", "tabbar: [home, projects, publications, blog]", "tabbar: [home, path]"
+    )
+    assert "site.yaml › tabbar: sem ícone de aba: path" in problems(content)

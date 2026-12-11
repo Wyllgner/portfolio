@@ -1,7 +1,13 @@
 language:
   name: English
+frame:
+  skip: Skip to content
+  lang: Language
+  home_of: home
+  cv: Download CV
+  cv_short: CV
 nav:
-  label: Main
+  label: Sections
   home: Home
   projects: Projects
   publications: Publications
@@ -11,3 +17,7 @@ nav:
 soon:
   title: Coming soon
   body: This site is under construction.
+footer:
+  license: Text licensed under CC BY 4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/deed.en
+  source: Source code (MIT)

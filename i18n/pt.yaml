@@ -1,7 +1,13 @@
 language:
   name: Português
+frame:
+  skip: Pular para o conteúdo
+  lang: Idioma
+  home_of: início
+  cv: Baixar CV
+  cv_short: CV
 nav:
-  label: Principal
+  label: Seções
   home: Início
   projects: Projetos
   publications: Publicações
@@ -11,3 +17,7 @@ nav:
 soon:
   title: Em breve
   body: Este site está em construção.
+footer:
+  license: Textos sob licença CC BY 4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/deed.pt-br
+  source: Código-fonte (MIT)

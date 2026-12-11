@@ -11,6 +11,7 @@ from builder.models import Lane, PubKind, Tool, YearMonth
 
 @dataclass(frozen=True)
 class Stats:
+    year: int
     experience_years: int
     lane_years: dict[Lane, int]
     since: int
@@ -64,6 +65,7 @@ def derive(site: Site, today: date) -> Stats:
     peer_reviewed = [p for p in published if p.peer_reviewed]
     award_years = [a.year for a in site.awards]
     return Stats(
+        year=today.year,
         experience_years=months_covered(((e.start, e.end) for e in experience), today) // 12,
         lane_years={
             lane: months_covered(((e.start, e.end) for e in experience if e.lane == lane), today)
