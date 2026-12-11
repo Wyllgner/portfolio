@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-checks",
+  "private": true,
+  "description": "Ferramentas das checagens do site gerado (seção 6 do plano). Só para o CI e o make check.",
+  "license": "MIT",
+  "devDependencies": {
+    "@lhci/cli": "0.16.1",
+    "axe-core": "4.14.1",
+    "vnu-jar": "26.11.28"
+  }
+}
