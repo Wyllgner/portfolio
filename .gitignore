@@ -1,0 +1,22 @@
+# Saída do build
+dist/
+
+# Python e ferramentas
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Segredos e rascunhos: nunca neste repositório, que é público
+.env
+.env.*
+drafts/
+rascunhos/
+
+# Editores, assistentes e sistema
+.vscode/
+.idea/
+.claude/
+*.swp
+.DS_Store
