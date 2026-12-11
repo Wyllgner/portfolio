@@ -14,7 +14,7 @@
 </ul>
 </nav>
 {% endif %}
-<p class="site-bar__title only-phone" aria-hidden="true">{% block nav_title %}{{ site.profile.name }}{% endblock %}</p>
+<p class="site-bar__title only-phone" aria-hidden="true">{{ nav_title | default(site.profile.name) }}</p>
 <div class="lang-switch" role="group" aria-label="{{ t('frame.lang') }}">
 {% for code in html_langs %}
 {% if code == lang %}

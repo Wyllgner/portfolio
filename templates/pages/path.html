@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% from "partials/icon.html" import icon %}
+{% from "partials/copy.html" import copy_button with context %}
+{% set career = stats.career %}
+{% set nav_title = t("nav.path") %}
+{% set lede = t("path.lede").format(since=stats.since) %}
+{% set pubs = site.publications | selectattr("highlight") | list %}
+{% set awards = site.awards | selectattr("highlight") | list %}
+{% set sections = ["experience", "education"] + (["highlights"] if pubs or awards else []) + ["skills", "languages", "contact"] %}
+{% set services = {"linkedin": "LinkedIn", "github": "GitHub", "scholar": "Google Scholar", "orcid": "ORCID", "lattes": "Lattes"} %}
+{% block title %}{{ t("nav.path") }} · {{ site.profile.name }}{% endblock %}
+{% block description %}{{ site.profile.role.get(lang) }}. {{ lede }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ asset('css/career-map.css') }}">
+{% endblock %}
+
+{% macro lane_tag(lane) %}<span class="tag tag--{{ 'pub' if lane == 'research' else 'proj' }}">{{ t("path.lane." ~ lane) }}</span>{% endmacro %}
+
+{% macro when(item) %}
+<p class="cv-entry__when num"><time datetime="{{ item.start.iso }}">{{ ym(item.start) }}</time>{% if item.end != item.start %} – {% if item.end %}<time datetime="{{ item.end.iso }}">{{ ym(item.end) }}</time>{% else %}{{ t("path.present") }}{% endif %}{% endif %}</p>
+{% endmacro %}
+
+{% macro entry(anchor, item, place, lines) %}
+<li class="cv-entry cv-entry--{{ item.lane }}" id="{{ anchor }}" tabindex="-1">
+<div class="cv-entry__head"><h3 class="cv-entry__title">{{ item.title.get(lang) }}</h3>{{ lane_tag(item.lane) }}</div>
+<p class="cv-entry__place">{{ place }}</p>
+{{ when(item) }}
+{% if lines %}
+<ul class="cv-entry__list">
+{% for line in lines %}
+<li>{{ line.get(lang) }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+</li>
+{% endmacro %}
+
+{% macro section_head(key, sub="") %}
+<h2 class="cv-section__title" id="{{ t('path.' ~ key ~ '.id') }}-title">{{ t("path." ~ key ~ ".title") }}</h2>
+{% if sub %}<p class="cv-section__sub">{{ sub }}</p>{% endif %}
+{% endmacro %}
+
+{% macro inline_list(items, class="") %}
+<ul class="inline-list{% if class %} {{ class }}{% endif %}">{% for item in items %}<li>{{ item }}</li>{{ " " if not loop.last }}{% endfor %}</ul>
+{% endmacro %}
+
+{% block main %}
+<section class="path-head stage">
+<h1 class="t-page-title">{{ t("nav.path") }}</h1>
+<p class="path-head__lede t-lede-page">{{ site.profile.role.get(lang) }}. <span>{{ lede }}</span></p>
+</section>
+
+<section class="career-map stage" aria-labelledby="career-map-title" data-behavior="career-map">
+<h2 class="sr-only" id="career-map-title">{{ t("path.map_title") }}</h2>
+<p class="career-map__legend" aria-hidden="true">
+{% for lane, rows in career.lanes.items() if rows %}
+<span class="career-map__key career-map__key--{{ lane }}">{{ t("path.lane." ~ lane) }}</span>
+{% endfor %}
+</p>
+<div class="career-map__scroll">
+<div class="career-map__in">
+{% for lane, rows in career.lanes.items() if rows %}
+<div class="career-map__lane career-map__lane--{{ lane }}" role="group" aria-labelledby="lane-{{ lane }}">
+<span class="career-map__name" id="lane-{{ lane }}">{{ t("path.lane." ~ lane) }}</span>
+<div class="career-map__track">
+{% for row in rows %}
+<div class="career-map__row">
+{% for seg in row %}
+<a class="career-map__seg" href="#{{ seg.anchor }}"><b>{{ seg.item.short.get(lang) }}</b><small>{{ seg.item.title.get(lang) }}</small></a>
+{% endfor %}
+</div>
+{% endfor %}
+</div>
+</div>
+{% endfor %}
+<div class="career-map__axis" aria-hidden="true">
+<div class="career-map__ticks num">
+{% for tick in career.ticks %}
+<span>{{ tick.year if tick.year else t("path.today") }}</span>
+{% endfor %}
+</div>
+</div>
+</div>
+</div>
+<p class="career-map__note">{{ t("path.map_note") }}</p>
+</section>
+
+<div class="cv stage">
+<nav class="cv-index" aria-labelledby="cv-index-title" data-behavior="cv-index">
+<h2 class="cv-index__title" id="cv-index-title">{{ t("path.index") }}</h2>
+<div class="cv-index__list">
+<span class="cv-index__pill" aria-hidden="true"></span>
+<ol class="cv-index__items">
+{% for key in sections %}
+<li><a class="cv-index__link" href="#{{ t('path.' ~ key ~ '.id') }}">{{ t("path." ~ key ~ ".title") }}</a></li>
+{% endfor %}
+</ol>
+</div>
+</nav>
+
+<div class="cv__body">
+<section class="cv-section" id="{{ t('path.experience.id') }}" aria-labelledby="{{ t('path.experience.id') }}-title">
+{{ section_head("experience") }}
+<ol class="cv-entries">
+{% for anchor, item in career.experience %}
+{{ entry(anchor, item, item.place.get(lang) ~ (" · " ~ item.city.get(lang) if item.city else ""), item.highlights) }}
+{% endfor %}
+</ol>
+</section>
+
+<section class="cv-section" id="{{ t('path.education.id') }}" aria-labelledby="{{ t('path.education.id') }}-title">
+{{ section_head("education") }}
+<ol class="cv-entries">
+{% for anchor, item in career.education %}
+{{ entry(anchor, item, item.place.get(lang) ~ (" · " ~ item.note.get(lang) if item.note else ""), [item.thesis] if item.thesis else []) }}
+{% endfor %}
+</ol>
+</section>
+
+{% if "highlights" in sections %}
+<section class="cv-section" id="{{ t('path.highlights.id') }}" aria-labelledby="{{ t('path.highlights.id') }}-title">
+{{ section_head("highlights", t("path.highlights.sub") if pubs else t("path.highlights.sub_awards")) }}
+<div class="highlights">
+{% if pubs %}
+<div class="highlights__col">
+<h3 class="highlights__title">{{ t("path.highlights.publications") }}</h3>
+<ul class="highlights__list">
+{% for pub in pubs %}
+{% set venue = pub.venue_short.get(lang) if pub.venue_short else pub.venue %}
+<li class="highlights__row">
+<p class="highlights__name">{{ pub.title }}</p>
+<p class="highlights__meta"><span>{{ venue }}{% if pub.year | string not in venue %} · {{ pub.year }}{% endif %}</span>{% for award in site.awards if award.publication == pub.key %}<span class="tag tag--award">{{ award.title.get(lang) }}</span>{% endfor %}</p>
+</li>
+{% endfor %}
+</ul>
+</div>
+{% endif %}
+{% if awards %}
+<div class="highlights__col">
+<h3 class="highlights__title">{{ t("path.highlights.awards") }}</h3>
+<ul class="highlights__list">
+{% for award in awards %}
+{% set event = award.event.get(lang) %}
+<li class="highlights__row highlights__row--award">
+<p class="highlights__name">{{ award.title.get(lang) }}</p>
+<p class="highlights__meta">{{ event }}{% if award.year | string not in event %} · {{ award.year }}{% endif %}</p>
+<span class="highlights__year num" aria-hidden="true">{{ award.year }}</span>
+</li>
+{% endfor %}
+</ul>
+</div>
+{% endif %}
+</div>
+</section>
+{% endif %}
+
+<section class="cv-section" id="{{ t('path.skills.id') }}" aria-labelledby="{{ t('path.skills.id') }}-title">
+{{ section_head("skills") }}
+<dl class="def-rows">
+<div><dt>{{ t("path.skills.methods") }}</dt><dd>{{ inline_list(site.tools.methods | map(attribute=lang)) }}</dd></div>
+{% set ns = namespace(tools=[]) %}
+{% for tool in site.tools.tools %}{% set ns.tools = ns.tools + tool.name.get(lang).split(" · ") %}{% endfor %}
+<div><dt>{{ t("path.skills.tools") }}</dt><dd>{{ inline_list(ns.tools, "inline-list--names") }}</dd></div>
+<div><dt>{{ t("path.skills.areas") }}</dt><dd>{{ inline_list(site.tools.areas | map(attribute=lang)) }}</dd></div>
+</dl>
+</section>
+
+<section class="cv-section" id="{{ t('path.languages.id') }}" aria-labelledby="{{ t('path.languages.id') }}-title">
+{{ section_head("languages") }}
+<dl class="def-rows def-rows--inline">
+{% for language in site.profile.languages %}
+<div><dt>{{ language.name.get(lang) }}</dt><dd>{{ t("path.level." ~ language.level) }}{% if language.note %} ({{ language.note.get(lang) }}){% endif %}</dd></div>
+{% endfor %}
+</dl>
+</section>
+
+<section class="cv-section" id="{{ t('path.contact.id') }}" aria-labelledby="{{ t('path.contact.id') }}-title">
+{{ section_head("contact") }}
+<dl class="def-rows def-rows--contact">
+{% if site.profile.email %}
+<div class="def-rows__mail"><dt>{{ t("path.contact.email") }}</dt><dd><a class="def-rows__address" id="contact-email" href="mailto:{{ site.profile.email }}">{{ site.profile.email }}</a>{{ copy_button(site.profile.email, t("path.contact.email_what"), t("path.contact.email_done"), select="#contact-email") }}</dd></div>
+{% endif %}
+{% for key, href in site.profile.links.model_dump().items() if href %}
+<div class="def-rows__link"><dt>{{ services[key] }}</dt><dd><a href="{{ href }}" rel="me">{{ t("path.link." ~ key) }}{{ icon("i-out") }}</a></dd></div>
+{% endfor %}
+</dl>
+</section>
+</div>
+</div>
+{% endblock %}
