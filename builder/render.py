@@ -6,6 +6,7 @@ from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
+from builder.assets import Assets
 from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import Site
@@ -25,15 +26,27 @@ class NavItem:
 
 class Renderer:
     def __init__(
-        self, templates: Path, site: Site, stats: Stats, strings: Strings, routes: list[Route]
+        self,
+        templates: Path,
+        site: Site,
+        stats: Stats,
+        strings: Strings,
+        routes: list[Route],
+        assets: Assets,
     ) -> None:
         self.site, self.stats, self.strings, self.routes = site, stats, strings, routes
+        self.assets = assets
         self.env = Environment(
             loader=FileSystemLoader(templates),
             autoescape=True,
             undefined=StrictUndefined,
             trim_blocks=True,
             lstrip_blocks=True,
+        )
+        self.env.globals.update(
+            url=self.url,
+            asset=assets.url,
+            image=lambda name: assets.image(assets.static / name),
         )
 
     def url(self, path: str) -> str:
@@ -75,7 +88,6 @@ class Renderer:
             "html_langs": HTML_LANG,
             "language_names": {lang: self.strings[lang]["language.name"] for lang in LANGS},
             "t": t,
-            "url": self.url,
             "home": self.url(section_path("home", route.lang)),
             "nav": lambda kind: self.nav(kind, route),
             "canonical": self.absolute(route.path),
