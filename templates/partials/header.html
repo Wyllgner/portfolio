@@ -1,0 +1,16 @@
+<header>
+<a href="{{ home }}">{{ site.profile.name }}</a>
+{% set items = nav("menu") %}
+{% if items %}
+<nav aria-label="{{ t('nav.label') }}">
+<ul>
+{% for item in items %}
+<li><a href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+{% endfor %}
+</ul>
+</nav>
+{% endif %}
+{% for other, href in alternates.items() if other != lang %}
+<a href="{{ href }}" lang="{{ html_langs[other] }}" hreflang="{{ html_langs[other] }}">{{ language_names[other] }}</a>
+{% endfor %}
+</header>
