@@ -7,6 +7,8 @@ from pathlib import Path
 from builder.assets import Assets
 from builder.derive import derive
 from builder.i18n import load_i18n
+from builder.kit import ROUTE as KIT_ROUTE
+from builder.kit import TYPES, kit_css, prototype_pages, read_tokens
 from builder.load import load_site
 from builder.render import Renderer
 from builder.routes import site_routes
@@ -32,9 +34,17 @@ def _check_out_dir(out_dir: Path) -> Path:
 
 
 def build(
-    out_dir: Path = DEFAULT_OUT, content: Path = CONTENT, today: date | None = None
+    out_dir: Path = DEFAULT_OUT,
+    content: Path = CONTENT,
+    today: date | None = None,
+    *,
+    dev: bool = False,
+    prototypes: Path | None = None,
 ) -> list[Path]:
-    """Gera o site numa pasta temporária e só então troca out_dir por ela."""
+    """Gera o site numa pasta temporária e só então troca out_dir por ela.
+
+    dev=True acrescenta a página de amostras /_kit/, que nunca vai para o site publicado.
+    """
     out = _check_out_dir(out_dir)
     site = load_site(content)
     stats = derive(site, today or date.today())
@@ -52,6 +62,13 @@ def build(
             target = temp / route.output
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(renderer.page(route), encoding="utf-8")
+        if dev:
+            tokens = read_tokens(STATIC / "css" / "tokens.css")
+            (temp / "_kit").mkdir()
+            (temp / "_kit" / "kit.css").write_text(kit_css(STATIC, tokens), encoding="utf-8")
+            kit = {"tokens": tokens, "types": TYPES, "prototypes": prototype_pages(prototypes)}
+            html = renderer.page(KIT_ROUTE, {"kit": kit})
+            (temp / KIT_ROUTE.output).write_text(html, encoding="utf-8")
     except BaseException:
         shutil.rmtree(temp, ignore_errors=True)
         raise
