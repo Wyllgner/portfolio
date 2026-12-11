@@ -1,0 +1,41 @@
+# Checagens antes de cada commit (seção 4.5 do plano). Instale com: make setup
+# Repositórios externos fixados pelo SHA do commit. Ruff e o hook de EXIF usam o
+# ambiente travado do uv.lock, então têm a mesma versão aqui e no CI.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=5120", "--enforce-all"]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: ["--markdown-linebreak-ext=md"]
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 2ca41cc1372d1e939a6a879f18cdc19fc1cac1ce  # frozen: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff (estilo)
+        entry: uv run --frozen ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff (formatação)
+        entry: uv run --frozen ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: no-gps-exif
+        name: imagens sem localização (GPS)
+        entry: uv run --frozen python scripts/no_gps_exif.py
+        language: system
+        files: '(?i)\.(jpe?g|png|webp|tiff?)$'
