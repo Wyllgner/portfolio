@@ -29,6 +29,7 @@
   --hair-strong: rgba(0, 0, 0, 0.14);
   --separator: rgba(60, 60, 67, 0.16);
   --fill-3: rgba(118, 118, 128, 0.12);
+  --grabber: rgba(60, 60, 67, 0.3);
   --model-band: rgba(26, 160, 83, 0.16);
   --promo-column: rgba(0, 0, 0, 0.035);
 
@@ -165,6 +166,8 @@
   --dur-hover: 150ms;
   --dur-fade: 160ms;
   --dur-pop: 180ms;
+  --dur-popover: 320ms;
+  --dur-sheet: 460ms;
   --dur-reveal: 360ms;
   --dur-flash: 600ms;
   --dur-flash-long: 1200ms;
