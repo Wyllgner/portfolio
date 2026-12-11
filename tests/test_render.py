@@ -3,7 +3,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from conftest import edit
+from conftest import edit, write
 from jinja2 import UndefinedError
 
 from builder.assets import Assets
@@ -11,7 +11,7 @@ from builder.build import I18N, STATIC, TEMPLATES
 from builder.derive import derive
 from builder.i18n import load_i18n
 from builder.load import load_site
-from builder.render import Renderer
+from builder.render import Renderer, initials
 from builder.routes import site_routes
 
 
@@ -60,7 +60,7 @@ def test_menu_lists_only_published_sections(content: Path, tmp_path: Path) -> No
     assert [(i.label, i.href) for i in renderer.nav("menu", home_en)] == [
         ("Publications", "/portfolio/en/publications/")
     ]
-    assert [i.current for i in renderer.nav("menu", publications)] == [True]
+    assert [i.current for i in renderer.nav("menu", publications)] == ["page"]
     assert [i.section for i in renderer.nav("tabbar", home_en)] == ["home", "publications"]
 
 
@@ -70,7 +70,8 @@ def test_head_points_to_both_languages(renderer: Renderer) -> None:
     assert '<link rel="canonical" href="https://exemplo.github.io/portfolio/">' in html
     assert 'hreflang="en" href="https://exemplo.github.io/portfolio/en/"' in html
     assert 'hreflang="x-default" href="https://exemplo.github.io/portfolio/"' in html
-    assert '<a href="/portfolio/en/" lang="en" hreflang="en">English</a>' in html
+    assert 'href="/portfolio/en/" lang="en" hreflang="en" aria-label="English">EN</a>' in html
+    assert '<span class="lang-switch__item" aria-current="true" title="Português">PT</span>' in html
 
 
 def test_picture_macro(renderer: Renderer, tmp_path: Path) -> None:
@@ -93,3 +94,55 @@ def test_icon_macro_uses_hashed_sprite(renderer: Renderer) -> None:
     html = template.render()
     assert re.search(r'<use href="/portfolio/icons\.[0-9a-f]{10}\.svg#i-mail">', html)
     assert 'aria-hidden="true"' in html
+
+
+def page_html(renderer: Renderer, key: str, lang: str = "pt", **extra: object) -> str:
+    """A moldura de qualquer rota, mesmo das páginas que ainda não têm template."""
+    route = next(r for r in renderer.routes if r.key == key and r.lang == lang)
+    template = renderer.env.from_string('{% extends "base.html" %}')
+    return template.render(renderer.context(route) | extra)
+
+
+def test_frame_without_other_sections(renderer: Renderer) -> None:
+    html = page_html(renderer, "home")
+    assert '<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>' in html
+    assert '<main id="conteudo">' in html
+    assert "tabbar" not in html
+    assert "site-nav" not in html
+    assert "Baixar CV" not in html
+
+
+def test_frame_with_published_sections(content: Path, tmp_path: Path) -> None:
+    edit(content, "site.yaml", "published: [home]", "published: [home, blog, path]")
+    write(
+        content,
+        "posts/2026-03-14-nota/pt.md",
+        "---\ntitle: T\nsummary: S\ndate: 2026-03-14\nkind: note\n---\n",
+    )
+    renderer = make_renderer(content, tmp_path / "dist")
+    home = page_html(renderer, "home")
+    assert '<body class="has-tabbar">' in home
+    assert re.search(
+        r'class="tabbar__tab" href="/portfolio/" aria-current="page">.*?Início', home, re.S
+    )
+    assert 'href="/portfolio/trajetoria/">Trajetória</a>' in home
+    post = page_html(renderer, "post:2026-03-14-nota")
+    assert 'href="/portfolio/blog/" aria-current="true">' in post
+    assert 'aria-label="English">EN</a>' in post
+
+
+def test_cv_button_appears_when_there_is_a_cv(renderer: Renderer) -> None:
+    html = page_html(renderer, "home", "en", cv="/portfolio/cv/cv-en.pdf")
+    assert re.search(r'href="/portfolio/cv/cv-en.pdf" download>.*Download CV', html, re.S)
+
+
+def test_footer_has_year_license_and_source(renderer: Renderer) -> None:
+    html = page_html(renderer, "home", "en")
+    assert "© 2026 Ana Teste" in html
+    assert 'href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license"' in html
+    assert "Source code" not in html
+
+
+def test_monogram_initials() -> None:
+    assert initials("Wyllgner França de Amorim") == "WA"
+    assert initials("ana") == "A"
