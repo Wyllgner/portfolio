@@ -1,0 +1,56 @@
+name: Wyllgner Amorim
+role: { pt: Cientista de dados e pesquisador em IA, en: Data scientist and AI researcher }
+city: { pt: "Porto Velho, RO", en: "Porto Velho, Brazil" }
+
+headline:
+  pt: "Pesquisa e indústria."
+  en: "Research and industry."
+lede:
+  pt: "Sou pesquisador em IA e também atuo no mercado, construindo sistemas de IA mais confiáveis, com saídas que dá para verificar."
+  en: "I’m an AI researcher who also works in industry, building more reliable AI systems with outputs you can verify."
+
+now:
+  month: 2026-12
+  items:
+    - kind: status
+      text:
+        pt: "Cursando a especialização em IA Aplicada na UFPR."
+        en: "Taking a graduate specialization in Applied AI at UFPR."
+    - kind: status
+      text:
+        pt: "Na SETIC-RO, com dados geoespaciais de focos de incêndio florestal."
+        en: "At SETIC-RO, working with geospatial data on wildfire hotspots."
+
+open_to_work: true
+seeking:
+  pt: "Engenharia de IA e ML, ciência de dados ou pesquisa aplicada em IA."
+  en: "AI and ML engineering, data science or applied AI research."
+work_mode:
+  pt: "remoto, híbrido ou presencial"
+  en: "remote, hybrid or on-site"
+contract: { pt: CLT ou PJ, en: Employee (CLT) or contractor (PJ) }
+notice_days: 30
+today:
+  pt: "Hoje: cientista de dados na SETIC-RO e pós-graduando em IA Aplicada na UFPR."
+  en: "Today: data scientist at SETIC-RO and graduate student in Applied AI at UFPR."
+reply_days: 2
+booking:
+  url: ""
+  minutes: 20
+
+email: ""
+links:
+  linkedin: "https://www.linkedin.com/in/wyllgner"
+  github: "https://github.com/Wyllgner"
+  scholar: "https://scholar.google.com/citations?user=UVA4-J0AAAAJ"
+  orcid: "https://orcid.org/0009-0002-4463-9829"
+  lattes: "https://lattes.cnpq.br/9849643631995150"
+
+languages:
+  - name: { pt: Português, en: Portuguese }
+    level: native
+  - name: { pt: Inglês, en: English }
+    level: intermediate
+    note:
+      pt: "leitura boa; escrita e conversação intermediárias"
+      en: "good reading; intermediate writing and speaking"

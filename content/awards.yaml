@@ -1,0 +1,23 @@
+- title: { pt: "Selos de artefato Available e Functional", en: "Available and Functional artifact badges" }
+  event: SAST/CBSoft 2026
+  year: 2026
+  highlight: true
+  publication: amorim2026trigger
+
+- title: { pt: Menção honrosa, en: Honorable mention }
+  event: WebMedia 2026
+  year: 2026
+  highlight: true
+  publication: amorim2026progsinais
+
+- title:
+    pt: "Prêmio Destaque de Melhor Relatório Final em Iniciação Científica"
+    en: "Outstanding Final Report Award in Undergraduate Research"
+  event: UNIR/CNPq 2025
+  year: 2025
+  highlight: true
+  publication: amorim2025oct
+
+- title: { pt: "1º lugar na Maratona de Programação", en: "1st place in the programming contest" }
+  event: "Open Day ADS, IFRO 2024"
+  year: 2024
