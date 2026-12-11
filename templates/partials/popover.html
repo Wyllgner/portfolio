@@ -1,0 +1,12 @@
+{# Popover do desktop (comportamento popover). O gatilho é um link com data-popover="id". #}
+{% macro popover(id, title, count="", kind="") %}
+<div class="popover{% if kind %} popover--{{ kind }}{% endif %}" id="{{ id }}" popover="manual" role="dialog" aria-labelledby="{{ id }}-title">
+<div class="popover__head">
+<b class="popover__title" id="{{ id }}-title">{{ title }}</b>
+{% if count %}
+<span class="popover__count">{{ count }}</span>
+{% endif %}
+</div>
+{{ caller() }}
+</div>
+{% endmacro %}
