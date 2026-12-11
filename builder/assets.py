@@ -88,6 +88,14 @@ class Assets:
             self.urls[name] = self.base + hashed
         return self.urls[name]
 
+    def add(self, name: str, data: bytes) -> str:
+        """Grava um arquivo gerado pelo build, com hash no nome, e devolve a URL."""
+        path = PurePosixPath(name)
+        hashed = path.with_name(f"{path.stem}.{digest(data)}{path.suffix}").as_posix()
+        self._write(hashed, data)
+        self.urls[name] = self.base + hashed
+        return self.urls[name]
+
     def image(self, source: Path) -> Picture:
         if source not in self.pictures:
             self.pictures[source] = self._picture(source)

@@ -70,3 +70,12 @@ def test_templates_never_write_root_paths() -> None:
 def test_refuses_to_delete_outside_output(target: Path) -> None:
     with pytest.raises(UnsafeOutputDirError):
         build(target)
+
+
+def test_favicon_uses_the_initials(site: Path) -> None:
+    html = (site / "index.html").read_text(encoding="utf-8")
+    href = re.search(r'<link rel="icon" href="/portfolio/(favicon\.[0-9a-f]{10}\.svg)"', html)
+    assert href
+    svg = (site / href.group(1)).read_text(encoding="utf-8")
+    assert ">WA</text>" in svg
+    assert re.search(r'stop-color="#[0-9a-f]{6}"', svg)

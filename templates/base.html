@@ -6,6 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{% block title %}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site.profile.lede.get(lang) }}{% endblock %}">
+<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 <link rel="canonical" href="{{ canonical }}">
 {% for code, href in hreflang.items() %}
 <link rel="alternate" hreflang="{{ code }}" href="{{ href }}">

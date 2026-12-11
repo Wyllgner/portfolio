@@ -1,5 +1,6 @@
 """Renderização com Jinja2: escape automático e erro em variável ou texto inexistente."""
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,12 @@ TAB_ICONS: dict[Section, str] = {
     "publications": "t-pubs",
     "blog": "t-blog",
 }
+
+
+def token_colors(static: Path) -> dict[str, str]:
+    """As cores do tokens.css, para o que não lê CSS (o favicon)."""
+    root = (static / "css" / "tokens.css").read_text(encoding="utf-8").split("@media", 1)[0]
+    return dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{3,8});", root))
 
 
 def initials(name: str) -> str:
@@ -64,6 +71,10 @@ class Renderer:
             asset=assets.url,
             image=lambda name: assets.image(assets.static / name),
         )
+        favicon = self.env.get_template("favicon.svg").render(
+            initials=initials(site.profile.name), color=token_colors(assets.static)
+        )
+        assets.add("favicon.svg", favicon.encode())
 
     def url(self, path: str) -> str:
         if path.startswith("/") or "://" in path:
