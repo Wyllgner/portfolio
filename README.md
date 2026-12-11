@@ -4,7 +4,7 @@ Código do meu site pessoal, sobre pesquisa e indústria em IA, em português e 
 
 Um gerador pequeno em Python (`builder/`) lê os dados e os textos e grava o site em `dist/`, que o GitHub Pages publica. Quem visita recebe só HTML, CSS e JavaScript estáticos: sem framework, sem rastreamento e sem nada carregado de terceiros.
 
-**Situação:** em construção. Por enquanto o build gera só uma página "Em breve".
+**Situação:** em construção. O build já lê e valida os dados de `content/`, mas ainda gera só uma página "Em breve".
 
 ## Rodar no seu computador
 
@@ -22,6 +22,7 @@ make check   # estilo, build e testes
 
 | Pasta | O que tem |
 |---|---|
+| `content/` | os dados e os textos do site; as regras estão em [`content/README.md`](content/README.md) |
 | `builder/` | o gerador: `python -m builder build` ou `serve` |
 | `tests/` | testes do gerador e dos hooks |
 | `scripts/` | hooks do pre-commit |
