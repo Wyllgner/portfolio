@@ -1,0 +1,47 @@
+/* DESIGN.md › Cards: cinza no desktop, branco sobre o chão agrupado do celular. */
+.card {
+  display: block;
+  padding: 1.875rem 2rem;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+a.card {
+  transition:
+    background-color var(--dur-hover) ease,
+    transform var(--dur-press) var(--ease-out);
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (hover: hover) {
+  a.card:hover {
+    background: var(--surface-pressed);
+  }
+}
+
+@media (width < 800px) {
+  .card {
+    padding: 1rem 1.125rem;
+    background: var(--bg);
+  }
+
+  a.card:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (width < 800px) and (hover: hover) {
+  a.card:hover {
+    background: var(--bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.card:active {
+    transform: none;
+  }
+}
