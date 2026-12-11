@@ -34,11 +34,15 @@ class _Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, **kwargs)
 
     def _redirect_outside_base(self) -> bool:
+        """A raiz leva ao base_path; o resto fora dele dá 404, como no GitHub Pages."""
         if self.path.startswith(self.base):
             return False
-        self.send_response(302)
-        self.send_header("Location", self.base)
-        self.end_headers()
+        if self.path in ("/", self.base.rstrip("/")):
+            self.send_response(302)
+            self.send_header("Location", self.base)
+            self.end_headers()
+        else:
+            self.send_error(404)
         return True
 
     def do_GET(self) -> None:
@@ -51,6 +55,11 @@ class _Handler(SimpleHTTPRequestHandler):
 
     def translate_path(self, path: str) -> str:
         return str(local_path(path, self.base, Path(self.directory), self.prototypes))
+
+
+class _QuietHandler(_Handler):
+    def log_message(self, format: str, *args: object) -> None:
+        pass
 
 
 def _snapshot(dirs: tuple[Path, ...]) -> dict[Path, float]:
@@ -71,6 +80,15 @@ def _watch(out_dir: Path, prototypes: Path | None, interval: float = 0.5) -> Non
                 print(f"erro ao regenerar: {error}", flush=True)
 
 
+def server(
+    out_dir: Path, port: int, prototypes: Path | None = None, *, quiet: bool = False
+) -> ThreadingHTTPServer:
+    base = load_site(CONTENT).config.base_path
+    handler_class = _QuietHandler if quiet else _Handler
+    handler = partial(handler_class, base=base, prototypes=prototypes, directory=str(out_dir))
+    return ThreadingHTTPServer(("127.0.0.1", port), handler)
+
+
 def serve(out_dir: Path = DEFAULT_OUT, port: int = 8000) -> None:
     prototypes = (
         Path(os.environ["PROTOTIPOS"]).expanduser() if os.environ.get("PROTOTIPOS") else None
@@ -78,8 +96,7 @@ def serve(out_dir: Path = DEFAULT_OUT, port: int = 8000) -> None:
     build(out_dir, dev=True, prototypes=prototypes)
     base = load_site(CONTENT).config.base_path
     threading.Thread(target=_watch, args=(out_dir, prototypes), daemon=True).start()
-    handler = partial(_Handler, base=base, prototypes=prototypes, directory=str(out_dir))
-    with ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
+    with server(out_dir, port, prototypes) as httpd:
         print(f"http://127.0.0.1:{port}{base}  (Ctrl+C para parar)", flush=True)
         print(f"amostras: http://127.0.0.1:{port}{base}_kit/", flush=True)
         try:
