@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% from "partials/icon.html" import icon %}
+{% from "partials/copy.html" import copy_button with context %}
+{% from "partials/sheet.html" import sheet with context %}
+{% from "partials/popover.html" import popover %}
 {% block title %}Amostras · {{ site.profile.name }}{% endblock %}
 {% block head %}
 <meta name="robots" content="noindex">
@@ -10,7 +13,7 @@
 <div>
 <div class="kit__intro">
 <h1 class="t-page-title">Amostras</h1>
-<p class="t-lede-page">Tokens, tipos e botões do site, lidos do <code>tokens.css</code>. Só existe no <code>make dev</code>.</p>
+<p class="t-lede-page">Tokens, tipos e componentes do site, lidos do <code>tokens.css</code>. Só existe no <code>make dev</code>.</p>
 </div>
 
 <section class="kit__section">
@@ -61,6 +64,86 @@
 <div class="kit__row kit__phone">
 <a class="button button--wide" href="#">{{ icon("i-doc") }}Abrir PDF</a>
 </div>
+</section>
+
+<section class="kit__section">
+<h2>Etiquetas e cartão</h2>
+<div class="kit__row">
+<span class="tag tag--proj">Projeto</span>
+<span class="tag tag--pub">Artigo</span>
+<a class="tag tag--pub" href="#kit-alvo">Do artigo · link</a>
+<span class="tag tag--award">Prêmio</span>
+<span class="tag tag--blog">Ensaio</span>
+<span class="tag">Nota</span>
+</div>
+<a class="card kit__card" href="#kit-alvo">
+<h3 class="t-title">Cartão inteiro clicável</h3>
+<p class="t-caption">Cinza no desktop, branco sobre o chão agrupado do celular. Raio de 22px.</p>
+</a>
+</section>
+
+<section class="kit__section">
+<h2>Copiar</h2>
+<p class="kit__row kit__email"><span id="kit-email-pilula">voce@exemplo.com.br</span>{{ copy_button("voce@exemplo.com.br", "e-mail", "E-mail copiado.", select="#kit-email-pilula") }}</p>
+<div class="kit__row kit__on-gray">
+<span id="kit-email-texto">voce@exemplo.com.br</span>
+{{ copy_button("voce@exemplo.com.br", "e-mail", "E-mail copiado.", select="#kit-email-texto", class="copy--on-gray") }}
+</div>
+</section>
+
+<section class="kit__section">
+<h2>Lista agrupada (celular)</h2>
+<div class="kit__app">
+<p class="group__label">Contato</p>
+<div class="group">
+<div class="group__row">
+<span class="group__tile">{{ icon("i-mail") }}</span>
+<span class="group__text"><b class="group__title">E-mail</b><span class="group__sub" id="kit-email-celular">voce@exemplo.com.br</span></span>
+{{ copy_button("voce@exemplo.com.br", "e-mail", "E-mail copiado.", select="#kit-email-celular") }}
+</div>
+<a class="group__row" href="#kit-alvo">
+<span class="group__tile group__tile--soft">{{ icon("i-brief") }}</span>
+<span class="group__text"><b class="group__title">Linha com ícone e seta</b><span class="group__sub">A linha fina começa no texto</span></span>
+<span class="group__end group__end--chevron">{{ icon("i-chev") }}</span>
+</a>
+<a class="group__row" href="#kit-alvo">
+<span class="group__text"><b class="group__title">Linha sem ícone</b></span>
+<span class="group__end">{{ icon("i-out") }}</span>
+</a>
+</div>
+<p class="group__note">Nota embaixo do grupo, em cinza.</p>
+</div>
+</section>
+
+<section class="kit__section" id="kit-alvo">
+<h2>Folha e popover</h2>
+<p class="t-caption kit__hint">O mesmo link abre o popover a partir de 800px e a folha abaixo disso. Sem JS, ele só navega.</p>
+<div class="kit__row">
+<a class="button button--md button--soft" href="#kit-alvo" data-behavior="popover sheet" data-popover="kit-popover" data-sheet="kit-folha">Abrir as provas</a>
+</div>
+{% call popover("kit-popover", "Título do popover", "Uma linha de contagem", kind="pub") %}
+<ul class="popover__list">
+<li><a class="popover__item" href="#kit-alvo"><b class="popover__item-title">Primeiro item, com um título que pode quebrar em duas linhas</b><small class="popover__item-meta">Detalhe · 2025</small></a></li>
+<li><a class="popover__item" href="#kit-alvo"><b class="popover__item-title">Segundo item</b><small class="popover__item-meta">Detalhe · 2024</small></a></li>
+<li><a class="popover__item" href="#kit-alvo"><b class="popover__item-title">Terceiro item</b><small class="popover__item-meta">Detalhe · 2023</small></a></li>
+</ul>
+<a class="popover__all" href="#kit-alvo">Ver todos{{ icon("i-right") }}</a>
+{% endcall %}
+{% call sheet("kit-folha", "Título da folha", "Subtítulo em cinza") %}
+<div class="group">
+<a class="group__row" href="#kit-alvo">
+<span class="group__tile group__tile--pub">{{ icon("i-doc") }}</span>
+<span class="group__text"><b class="group__title">Primeiro item</b><span class="group__sub">Detalhe · 2025</span></span>
+<span class="group__end group__end--chevron">{{ icon("i-chev") }}</span>
+</a>
+<a class="group__row" href="#kit-alvo">
+<span class="group__tile group__tile--award">{{ icon("i-medal") }}</span>
+<span class="group__text"><b class="group__title">Segundo item</b><span class="group__sub">Detalhe · 2024</span></span>
+<span class="group__end group__end--chevron">{{ icon("i-chev") }}</span>
+</a>
+</div>
+<a class="button button--wide kit__sheet-action" href="#kit-alvo">{{ icon("i-down") }}Ação principal</a>
+{% endcall %}
 </section>
 
 <section class="kit__section">
