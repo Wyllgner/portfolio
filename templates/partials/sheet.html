@@ -1,0 +1,19 @@
+{% from "partials/icon.html" import icon %}
+{# Folha do celular (comportamento sheet). O gatilho é um link com data-sheet="id". #}
+{% macro sheet(id, title, subtitle="") %}
+<dialog class="sheet" id="{{ id }}" aria-labelledby="{{ id }}-title">
+<div class="sheet__grabber" aria-hidden="true"></div>
+<div class="sheet__head">
+<div>
+<h2 class="sheet__title" id="{{ id }}-title">{{ title }}</h2>
+{% if subtitle %}
+<p class="sheet__subtitle">{{ subtitle }}</p>
+{% endif %}
+</div>
+<button type="button" class="sheet__close" data-sheet-close aria-label="{{ t('frame.close') }}" autofocus>{{ icon("i-close") }}</button>
+</div>
+<div class="sheet__body">
+{{ caller() }}
+</div>
+</dialog>
+{% endmacro %}

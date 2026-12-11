@@ -6,6 +6,7 @@ frame:
   home_of: home
   cv: Download CV
   cv_short: CV
+  close: Close
 copy:
   copy: Copy
   done: Copied

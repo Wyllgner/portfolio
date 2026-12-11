@@ -6,6 +6,7 @@ frame:
   home_of: início
   cv: Baixar CV
   cv_short: CV
+  close: Fechar
 copy:
   copy: Copiar
   done: Copiado
