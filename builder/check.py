@@ -107,6 +107,14 @@ class _Site:
                 )
 
 
+def page_urls(dist: Path, base: str) -> list[str]:
+    """O caminho público de cada página do dist/."""
+    return sorted(
+        base + "".join(f"{part}/" for part in page.parent.relative_to(dist).parts)
+        for page in dist.rglob("index.html")
+    )
+
+
 def check_site(dist: Path, url: str) -> list[str]:
     """Problemas do dist/; links para a própria url (canonical, hreflang) contam como internos."""
     site = _Site(dist, url)
