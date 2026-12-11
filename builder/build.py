@@ -5,11 +5,12 @@ from datetime import date
 from pathlib import Path
 
 from builder.assets import Assets
+from builder.check import sample_data
 from builder.derive import derive
 from builder.i18n import load_i18n
 from builder.kit import ROUTE as KIT_ROUTE
 from builder.kit import TYPES, kit_css, prototype_pages, read_tokens
-from builder.load import load_site
+from builder.load import ContentError, load_site
 from builder.render import Renderer
 from builder.routes import site_routes
 
@@ -69,6 +70,8 @@ def build(
             kit = {"tokens": tokens, "types": TYPES, "prototypes": prototype_pages(prototypes)}
             html = renderer.page(KIT_ROUTE, {"kit": kit})
             (temp / KIT_ROUTE.output).write_text(html, encoding="utf-8")
+        if problems := sample_data(temp):
+            raise ContentError(problems)
     except BaseException:
         shutil.rmtree(temp, ignore_errors=True)
         raise
