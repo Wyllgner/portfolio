@@ -78,7 +78,7 @@ class Renderer:
                 raise KeyError(f"i18n: a chave {key} não existe")
             return texts[key]
 
-        pairs = alternates(route, self.routes)
+        pairs = alternates(route, [*self.routes, route])
         return {
             "site": self.site,
             "stats": self.stats,
@@ -96,6 +96,6 @@ class Renderer:
             "x_default": self.absolute(pairs["pt"].path),
         }
 
-    def page(self, route: Route) -> str:
+    def page(self, route: Route, extra: dict[str, Any] | None = None) -> str:
         template = self.env.get_template(f"pages/{route.page}.html")
-        return template.render(self.context(route))
+        return template.render(self.context(route) | (extra or {}))

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% from "partials/icon.html" import icon %}
+{% block title %}Amostras · {{ site.profile.name }}{% endblock %}
+{% block head %}
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="{{ url('_kit/kit.css') }}">
+{% endblock %}
+{% block main %}
+<div class="kit">
+<div>
+<div class="kit__intro">
+<h1 class="t-page-title">Amostras</h1>
+<p class="t-lede-page">Tokens, tipos e botões do site, lidos do <code>tokens.css</code>. Só existe no <code>make dev</code>.</p>
+</div>
+
+<section class="kit__section">
+<h2>Cores</h2>
+<div class="kit__grid">
+{% for token in kit.tokens.colors %}
+<div><div class="kit__swatch kit--{{ token.name }}"></div><p class="kit__meta">--{{ token.name }}<br>{{ token.value }}</p></div>
+{% endfor %}
+</div>
+</section>
+
+<section class="kit__section">
+<h2>Tipos</h2>
+{% for name in kit.types %}
+<div class="kit__type">
+<p class="t-{{ name }}">{% if name == "numeral" %}2024 · 98,7%{% else %}Pesquisa aplicada em IA, com dados reais{% endif %}</p>
+<p class="kit__meta">.t-{{ name }}</p>
+</div>
+{% endfor %}
+<div class="kit__grid">
+{% for token in kit.tokens.sizes %}
+<div><p class="kit--{{ token.name }}">Aa</p><p class="kit__meta">--{{ token.name }}<br>{{ token.value }}</p></div>
+{% endfor %}
+</div>
+</section>
+
+<section class="kit__section">
+<h2>Botões</h2>
+<div class="kit__row">
+<a class="button" href="#">{{ icon("i-down") }}Baixar CV</a>
+<a class="button button--md" href="#">{{ icon("i-down") }}Baixar CV</a>
+<a class="button button--lg" href="#">{{ icon("i-down") }}Baixar CV</a>
+</div>
+<div class="kit__row">
+<a class="button button--lg" href="#">{{ icon("i-down") }}Baixar CV</a>
+<a class="button button--lg button--soft" href="#">Versão rápida para recrutadores{{ icon("i-right") }}</a>
+</div>
+<div class="kit__row">
+<a class="button button--md button--soft" href="#">Voltar ao início</a>
+<a class="button button--mini" href="#">PDF</a>
+<a class="button button--mini" href="#">Código</a>
+<a class="text-link" href="#">Ver online{{ icon("i-right") }}</a>
+<a class="text-link" href="#">Código no GitHub{{ icon("i-out") }}</a>
+</div>
+<div class="kit__on-photo">
+<a class="button button--md button--white" href="#">{{ icon("i-down") }}CV</a>
+</div>
+<div class="kit__row kit__phone">
+<a class="button button--wide" href="#">{{ icon("i-doc") }}Abrir PDF</a>
+</div>
+</section>
+
+<section class="kit__section">
+<h2>Raios</h2>
+<div class="kit__grid">
+{% for token in kit.tokens.radii %}
+<div><div class="kit__box kit--{{ token.name }}"></div><p class="kit__meta">--{{ token.name }} · {{ token.value }}</p></div>
+{% endfor %}
+</div>
+</section>
+
+<section class="kit__section">
+<h2>Espaços</h2>
+{% for token in kit.tokens.spaces %}
+<div class="kit__row"><div class="kit__bar kit--{{ token.name }}"></div><p class="kit__meta">--{{ token.name }} · {{ token.value }}</p></div>
+{% endfor %}
+</section>
+
+<section class="kit__section">
+<h2>Sombras</h2>
+<div class="kit__grid">
+{% for token in kit.tokens.shadows %}
+<div><div class="kit__float kit--{{ token.name }}"></div><p class="kit__meta">--{{ token.name }}</p></div>
+{% endfor %}
+</div>
+</section>
+
+<section class="kit__section">
+<h2>Movimento</h2>
+{% for token in kit.tokens.motion %}
+<p class="kit__meta">--{{ token.name }} · {{ token.value }}</p>
+{% endfor %}
+</section>
+</div>
+
+<aside class="kit__proto" aria-label="Protótipo">
+{% if kit.prototypes %}
+<ul>
+{% for page in kit.prototypes %}
+<li><a class="button button--mini" href="{{ url('_prototipos/' ~ page) }}"{% if page.endswith('-mobile.html') %} target="prototipo"{% else %} target="_blank"{% endif %}>{{ page.removesuffix('.html') }}</a></li>
+{% endfor %}
+</ul>
+<iframe name="prototipo" title="Protótipo" src="{{ url('_prototipos/' ~ kit.prototypes[0]) }}"></iframe>
+{% else %}
+<p class="t-caption">Para ver o protótipo ao lado, rode <code>PROTOTIPOS=/caminho/para/design make dev</code>.</p>
+{% endif %}
+</aside>
+</div>
+{% endblock %}
