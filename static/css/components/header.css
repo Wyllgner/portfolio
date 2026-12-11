@@ -1,0 +1,10 @@
+/* Provisório: a etapa 1.7 desenha o cabeçalho e a barra de abas. */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 4rem;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}

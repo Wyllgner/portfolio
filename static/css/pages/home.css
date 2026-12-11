@@ -1,0 +1,13 @@
+.soon {
+  padding-block: var(--space-section);
+
+  & p {
+    margin-top: var(--space-sm);
+  }
+}
+
+@media (width < 800px) {
+  .soon {
+    padding-block: var(--space-lg);
+  }
+}
