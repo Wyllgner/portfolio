@@ -1,0 +1,68 @@
+/* Copiar no lugar (DESIGN.md › Copy in place). O ✓ só aparece quando copiou de verdade. */
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: none;
+  height: 1.875rem;
+  padding: 0 0.75rem;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-hover) ease,
+    box-shadow var(--dur-hover) ease,
+    transform var(--dur-press) var(--ease-out);
+
+  & svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (hover: hover) {
+  .copy:hover {
+    background: var(--surface-pressed);
+  }
+
+  .copy--on-gray:hover {
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--hair-strong);
+  }
+}
+
+.copy__done,
+.is-done .copy__icon {
+  display: none;
+}
+
+.is-done .copy__done {
+  display: block;
+}
+
+/* Sobre um cartão cinza a pílula fica branca, e o hover vira um anel. */
+.copy--on-gray {
+  background: var(--bg);
+}
+
+@media (width < 800px) {
+  .copy {
+    height: 2rem;
+    background: var(--fill-3);
+    font-size: var(--fs-small);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy:active {
+    transform: none;
+  }
+}

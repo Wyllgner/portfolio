@@ -6,6 +6,11 @@ frame:
   home_of: início
   cv: Baixar CV
   cv_short: CV
+copy:
+  copy: Copiar
+  done: Copiado
+  selected: Selecionado
+  failed: Não foi possível copiar. O texto ficou selecionado.
 nav:
   label: Seções
   home: Início
