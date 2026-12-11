@@ -59,7 +59,14 @@
   --glass-popover: rgba(255, 255, 255, 0.97);
   --glass-bar-filter: saturate(180%) blur(20px);
   --glass-panel-filter: saturate(180%) blur(24px);
+  --glass-grouped: rgba(242, 242, 247, 0.8);
+  --glass-tabbar: rgba(249, 249, 251, 0.82);
+  --tabbar-solid: #f9f9fb;
   --scrim: rgba(0, 0, 0, 0.28);
+
+  /* Avatar sem foto: o monograma dos Contatos */
+  --monogram-top: #7f838c;
+  --monogram-bottom: #62666e;
 
   /* Sombras: só no que flutua sobre o conteúdo */
   --shadow-bar: 0 1px 0 var(--hair);
@@ -142,6 +149,11 @@
   /* Layout. O corte entre celular e desktop é 800px (media queries não leem var()). */
   --stage-max: 1280px;
   --column-phone: 430px;
+  --bar-height: 4rem;
+  --bar-height-phone: 3rem;
+  --tabbar-room: 6rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 
   /* Movimento */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -161,6 +173,8 @@
     --glass-panel: var(--bg);
     --glass-strip: var(--bg);
     --glass-popover: var(--bg);
+    --glass-grouped: var(--grouped);
+    --glass-tabbar: var(--tabbar-solid);
     --glass-bar-filter: none;
     --glass-panel-filter: none;
   }
@@ -178,6 +192,8 @@
     --glass-panel: var(--bg);
     --glass-strip: var(--bg);
     --glass-popover: var(--bg);
+    --glass-grouped: var(--grouped);
+    --glass-tabbar: var(--tabbar-solid);
     --focus-width: 3px;
   }
 }
