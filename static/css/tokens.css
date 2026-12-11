@@ -1,0 +1,183 @@
+/* Tradução do DESIGN.md. Cor só existe aqui; o resto do CSS usa var(). */
+
+:root {
+  color-scheme: light;
+
+  /* Cores: fundo e tinta */
+  --bg: #ffffff;
+  --surface: #f5f5f7;
+  --surface-pressed: #ebebef;
+  --grouped: #f2f2f7;
+  --ink: #1d1d1f;
+  --ink-strong: #000000;
+  --ink-2: #424245;
+  --on-ink: #ffffff;
+  --mute: #6e6e73;
+  --mute-lg: #808085;
+  --mute-grouped: #6c6c70;
+  --note: #8e8e93;
+  --comparison: #c7c7cc;
+  --comparison-line: #aeaeb2;
+  --chevron: #c4c4c7;
+  --code-tone: #3a3a3c;
+  --promise-track: #e3e3e8;
+  --promise-track-gray: #dcdce1;
+  --error: #d9302c;
+  --error-ink: #c4201a;
+  --hair: rgba(0, 0, 0, 0.09);
+  --hair-strong: rgba(0, 0, 0, 0.14);
+  --separator: rgba(60, 60, 67, 0.16);
+  --fill-3: rgba(118, 118, 128, 0.12);
+  --model-band: rgba(26, 160, 83, 0.16);
+  --promo-column: rgba(0, 0, 0, 0.035);
+
+  /* Cores das provas: texto em -ink, fundo em -tint, a base só em pontos, ícones e gráficos */
+  --pub: #0a66e0;
+  --pub-ink: #0656c2;
+  --pub-tint: #e8f1fd;
+  --award: #f27d0c;
+  --award-ink: #a84d00;
+  --award-tint: #fff1e2;
+  --proj: #1aa053;
+  --proj-ink: #0b7a3d;
+  --proj-tint: #e6f6ec;
+  --blog: #e3337f;
+  --blog-ink: #b81e62;
+  --blog-tint: #fdeaf2;
+
+  /* Superfícies do navegador */
+  --selection: rgba(10, 102, 224, 0.18);
+  --scrollbar: rgba(0, 0, 0, 0.28);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.22);
+  --focus: var(--pub);
+  --focus-width: 2px;
+
+  /* Vidro: vira branco sólido com transparência reduzida */
+  --glass-bar: rgba(255, 255, 255, 0.78);
+  --glass-panel: rgba(255, 255, 255, 0.84);
+  --glass-strip: rgba(255, 255, 255, 0.86);
+  --glass-popover: rgba(255, 255, 255, 0.97);
+  --glass-bar-filter: saturate(180%) blur(20px);
+  --glass-panel-filter: saturate(180%) blur(24px);
+  --scrim: rgba(0, 0, 0, 0.28);
+
+  /* Sombras: só no que flutua sobre o conteúdo */
+  --shadow-bar: 0 1px 0 var(--hair);
+  --shadow-bar-phone: 0 0.5px 0 var(--separator);
+  --shadow-popover:
+    0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 18px 48px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-widget: 0 10px 30px rgba(0, 0, 0, 0.14), inset 0 0.5px 0 rgba(255, 255, 255, 0.7);
+  --shadow-rail-card: 0 12px 32px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.07);
+  --shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.12);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  --shadow-raised-phone: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+  --shadow-chip: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-inset-edge: 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --shadow-called: 0 0 0 6px rgba(29, 29, 31, 0.14);
+
+  /* Fontes */
+  --display: "Madefor Display", "Madefor Text", system-ui, sans-serif;
+  --text: "Madefor Text", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --math: "Noto Sans Math", math;
+
+  /* Tamanhos de texto, em rem para seguir a fonte escolhida no navegador (16px = 1rem) */
+  --fs-display: clamp(4rem, 6.6vw, 6.25rem);
+  --fs-display-phone: 2.875rem;
+  --fs-numeral: clamp(3.25rem, 4.4vw, 4.25rem);
+  --fs-numeral-phone: 2.125rem;
+  --fs-headline: 2.75rem;
+  --fs-page-title: clamp(2.5rem, 3.6vw, 3.25rem);
+  --fs-index-title-phone: 2.125rem;
+  --fs-name: 2.5rem;
+  --fs-title-lg: 1.875rem;
+  --fs-title: 1.375rem;
+  --fs-lede: 1.375rem;
+  --fs-lede-page: 1.1875rem;
+  --fs-lede-phone: 1.0625rem;
+  --fs-prose: 1.125rem;
+  --fs-body: 1.0625rem;
+  --fs-body-phone: 1rem;
+  --fs-list-title: 0.9375rem;
+  --fs-small: 0.875rem;
+  --fs-caption: 0.8125rem;
+  --fs-label: 0.8125rem;
+  --fs-info-label: 0.6875rem;
+  --fs-code: 0.8125rem;
+  --fs-code-phone: 0.75rem;
+  --fs-data: 0.78125rem;
+
+  /* Raios */
+  --r-pill: 999px;
+  --r-portrait: 32px;
+  --r-card-lg: 28px;
+  --r-tile: 24px;
+  --r-card: 22px;
+  --r-popover: 20px;
+  --r-tile-phone: 18px;
+  --r-track: 16px;
+  --r-group: 14px;
+  --r-item: 12px;
+  --r-segment-bar: 11px;
+  --r-thumb: 10px;
+  --r-segment: 9px;
+  --r-icon: 8px;
+  --r-segment-knob: 7px;
+  --r-squircle: 24%;
+
+  /* Espaços */
+  --space-hair: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-phone-gutter: 1.25rem;
+  --space-grid-gap: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-desktop-gutter: 3rem;
+  --space-notebook-gap: 3.5rem;
+  --space-case-section: 4.75rem;
+  --space-section: 8.5rem;
+  --space-close: 10.5rem;
+
+  /* Layout. O corte entre celular e desktop é 800px (media queries não leem var()). */
+  --stage-max: 1280px;
+  --column-phone: 430px;
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-hover: 150ms;
+  --dur-fade: 160ms;
+  --dur-pop: 180ms;
+  --dur-reveal: 360ms;
+  --dur-flash: 600ms;
+  --dur-flash-long: 1200ms;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bar: var(--bg);
+    --glass-panel: var(--bg);
+    --glass-strip: var(--bg);
+    --glass-popover: var(--bg);
+    --glass-bar-filter: none;
+    --glass-panel-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --mute: var(--ink-2);
+    --mute-lg: var(--ink-2);
+    --mute-grouped: var(--ink-2);
+    --hair: rgba(0, 0, 0, 0.32);
+    --hair-strong: rgba(0, 0, 0, 0.45);
+    --separator: rgba(60, 60, 67, 0.45);
+    --glass-bar: var(--bg);
+    --glass-panel: var(--bg);
+    --glass-strip: var(--bg);
+    --glass-popover: var(--bg);
+    --focus-width: 3px;
+  }
+}
