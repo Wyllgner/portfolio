@@ -1,0 +1,12 @@
+<footer class="site-footer">
+<div class="site-footer__inner stage">
+<p>© {{ stats.year }} {{ site.profile.name }}</p>
+<p>
+<a href="{{ t('footer.license_url') }}" rel="license">{{ t("footer.license") }}</a>
+{% if site.config.source %}
+<span aria-hidden="true">·</span>
+<a href="{{ site.config.source }}">{{ t("footer.source") }}</a>
+{% endif %}
+</p>
+</div>
+</footer>
