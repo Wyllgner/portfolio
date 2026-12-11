@@ -1,0 +1,27 @@
+# Dados do site
+
+Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se algo estiver errado, para e diz o arquivo e o campo.
+
+| Arquivo | O que guarda |
+|---|---|
+| `profile.yaml` | nome, cargo, cidade, apresentação, cartão "Agora", o que busco, contato, idiomas |
+| `path.yaml` | experiência e formação, com a faixa: `research` ou `industry` |
+| `tools.yaml` | ferramentas (nível e ano em que comecei), métodos e áreas |
+| `awards.yaml` | prêmios; `publication` liga o prêmio a uma chave do `.bib` |
+| `publications.bib` | as publicações, em BibTeX |
+| `publications.yaml` | o que o BibTeX não diz, pela chave: `kind`, `highlight`, `venue`, `why`, `pdf` |
+| `projects/<slug>/` | `pt.md` e/ou `en.md`, com frontmatter, e as imagens do projeto |
+| `posts/<AAAA-MM-DD-slug>/` | `pt.md` e/ou `en.md`, com frontmatter, e as figuras |
+
+## Como escrever
+
+- **Dois idiomas:** todo texto aceita uma string, igual nos dois, ou `{ pt: …, en: … }`.
+- **Datas:** `2022` ou `2022-03`; `end` vazio significa "atual". Nos posts, `date: 2026-03-14`, igual ao começo da pasta.
+- **Formatação:** só *itálico* e [links](https://exemplo.com) em Markdown. HTML é recusado.
+- **Aspas:** texto com `:` ou vírgula dentro de `{ }` vai entre aspas.
+- **Números:** nada de digitar contagens ou anos de experiência; o build calcula.
+- **Público:** este repositório é público. Nada de telefone, endereço, documento ou e-mail pessoal.
+
+## Tipos de publicação
+
+`kind` vem do tipo do BibTeX (`@article` → `journal`, `@inproceedings` → `conference`, `@incollection` → `chapter`). Use `publications.yaml` para `workshop`, `symposium` ou `abstract`. Contam como revisados por pares `journal`, `conference`, `workshop` e `symposium`; `pubstate = {accepted}` no `.bib` marca um artigo aceito, contado à parte.

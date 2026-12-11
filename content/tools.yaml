@@ -1,0 +1,47 @@
+tools:
+  - name: Python
+    level: advanced
+    since: 2022
+  - name: "PyTorch · TensorFlow"
+    level: intermediate
+    since: 2025
+  - name: "scikit-learn · pandas · NumPy"
+    level: advanced
+    since: 2023
+  - name: SQL
+    level: advanced
+    since: 2024
+  - name: "FastAPI · MLflow"
+    level: intermediate
+    since: 2025
+  - name: "Git · Docker"
+    level: advanced
+    since: 2023
+  - name: AWS
+    level: basic
+    since: 2025
+  - name: Power BI
+    level: intermediate
+    since: 2025
+  - name: LaTeX
+    level: advanced
+    since: 2023
+  - name: C/C++
+    level: intermediate
+    since: 2022
+  - name: PHP
+    level: intermediate
+    since: 2023
+
+methods:
+  - { pt: Teste metamórfico de agentes de IA, en: Metamorphic testing of AI agents }
+  - { pt: "Agentes com LLM: uso de ferramentas e RAG", en: "LLM agents: tool calling and RAG" }
+  - { pt: Realce e segmentação de imagens, en: Image enhancement and segmentation }
+  - { pt: Dados sintéticos por simulação estatística, en: Synthetic data through statistical simulation }
+  - { pt: ETL e painéis de indicadores, en: ETL and dashboards }
+  - { pt: Análise de dados geoespaciais, en: Geospatial data analysis }
+
+areas:
+  - { pt: Confiabilidade de LLMs e agentes, en: Reliable LLMs and agents }
+  - { pt: Sistemas multiagentes e multimodais, en: Multi-agent and multimodal systems }
+  - { pt: Visão computacional em saúde, en: Computer vision for health }
