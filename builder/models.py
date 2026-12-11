@@ -112,6 +112,10 @@ class YearMonth:
     def last_month(self) -> int:
         return self.year * 12 + (self.month or 12) - 1
 
+    @property
+    def iso(self) -> str:
+        return str(self.year) if self.month is None else f"{self.year}-{self.month:02d}"
+
     @classmethod
     def of(cls, day: date) -> Self:
         return cls(day.year, day.month)
@@ -252,6 +256,14 @@ class Experience(_Period):
     city: OptText = None
     highlights: list[Text] = Field(min_length=1, max_length=2)
 
+    @property
+    def title(self) -> Localized:
+        return self.role
+
+    @property
+    def place(self) -> Localized:
+        return self.org
+
 
 class Education(_Period):
     degree: Text
@@ -260,6 +272,14 @@ class Education(_Period):
     short: Text
     note: OptText = None
     thesis: OptText = None
+
+    @property
+    def title(self) -> Localized:
+        return self.degree
+
+    @property
+    def place(self) -> Localized:
+        return self.institution
 
 
 class CareerPath(Model):

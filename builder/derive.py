@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
+from builder.career import CareerMap, career_map
 from builder.load import ContentError, Site
 from builder.models import Lane, PubKind, Tool, YearMonth
 
@@ -22,6 +23,7 @@ class Stats:
     peer_reviewed_by_kind: dict[PubKind, int]
     publications_by_year: dict[int, int]
     open_source_projects: int
+    career: CareerMap
 
 
 def months_covered(periods: Iterable[tuple[YearMonth, YearMonth | None]], today: date) -> int:
@@ -83,4 +85,5 @@ def derive(site: Site, today: date) -> Stats:
             any(getattr(d.meta, "code", None) for d in project.versions.values())
             for project in site.projects
         ),
+        career=career_map(site.path, today),
     )
