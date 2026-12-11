@@ -1,0 +1,33 @@
+# Checagens em todo PR (seção 6 do plano). O ruleset da main exige o job "ci" passando.
+# Só leitura e só pull_request: nunca pull_request_target, que daria acesso a quem abre o PR.
+name: ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.14"
+          # sha256 oficial de uv-x86_64-unknown-linux-gnu.tar.gz 0.13.14; mude junto com a versão
+          checksum: "7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595"
+          require-checksums: "true"
+      - run: uv sync --locked
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+      - run: uv run --frozen python -m builder build
+      - run: uv run --frozen pytest
