@@ -1,0 +1,8 @@
+{% from "partials/icon.html" import icon %}
+<nav class="tabbar only-phone" aria-label="{{ t('nav.label') }}">
+<ul class="tabbar__list">
+{% for item in tabs %}
+<li><a class="tabbar__tab" href="{{ item.href }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>{{ icon(item.icon) }}{{ item.label }}</a></li>
+{% endfor %}
+</ul>
+</nav>

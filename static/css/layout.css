@@ -32,3 +32,18 @@
     margin-top: 1.875rem;
   }
 }
+
+@media (width < 800px) {
+  html,
+  body {
+    background: var(--grouped);
+  }
+
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  .has-tabbar {
+    padding-bottom: calc(var(--tabbar-room) + var(--safe-bottom));
+  }
+}
