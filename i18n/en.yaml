@@ -6,6 +6,11 @@ frame:
   home_of: home
   cv: Download CV
   cv_short: CV
+copy:
+  copy: Copy
+  done: Copied
+  selected: Selected
+  failed: Couldn’t copy. The text is selected.
 nav:
   label: Sections
   home: Home
