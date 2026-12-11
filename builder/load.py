@@ -22,6 +22,7 @@ from builder.models import (
     PubKind,
     Publication,
     PublicationExtra,
+    SiteConfig,
     Tools,
 )
 
@@ -84,6 +85,7 @@ class Entry:
 
 @dataclass(frozen=True)
 class Site:
+    config: SiteConfig
     profile: Profile
     path: CareerPath
     tools: Tools
@@ -148,7 +150,7 @@ class _UniqueKeyLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep)
 
 
-def _parse_yaml(text: str) -> Any:
+def parse_yaml(text: str) -> Any:
     return yaml.load(text, Loader=_UniqueKeyLoader)
 
 
@@ -158,7 +160,7 @@ def _read_yaml(path: Path, report: _Report, *, optional: bool = False) -> Any:
             report.add(path, "arquivo não encontrado")
         return None
     try:
-        return _parse_yaml(path.read_text(encoding="utf-8"))
+        return parse_yaml(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as error:
         report.add(path, f"YAML inválido: {_yaml_problem(error)}")
         return None
@@ -303,7 +305,7 @@ def _load_entries[M: (ProjectMeta, PostMeta)](
                 report.add(source, "falta o frontmatter entre linhas ---")
                 continue
             try:
-                data = _parse_yaml(parts[0])
+                data = parse_yaml(parts[0])
             except yaml.YAMLError as error:
                 report.add(source, f"frontmatter inválido: {_yaml_problem(error)}")
                 continue
@@ -344,6 +346,9 @@ def _check_unique_slugs(entries: list[Entry], folder: Path, report: _Report) -> 
 def load_site(root: Path) -> Site:
     """Lê content/ inteiro. Levanta ContentError com todos os problemas encontrados."""
     report = _Report(root.parent)
+    config = _validate(
+        SiteConfig, _read_yaml(root / "site.yaml", report), root / "site.yaml", report
+    )
     profile = _validate(
         Profile, _read_yaml(root / "profile.yaml", report), root / "profile.yaml", report
     )
@@ -370,6 +375,6 @@ def load_site(root: Path) -> Site:
                     document.source, f"a chave {paper} não existe em publications.bib", "paper"
                 )
 
-    if report.problems or not (profile and path and tools):
+    if report.problems or not (config and profile and path and tools):
         raise ContentError(report.problems or ["conteúdo incompleto"])
-    return Site(profile, path, tools, awards, publications, projects, posts)
+    return Site(config, profile, path, tools, awards, publications, projects, posts)

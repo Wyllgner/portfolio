@@ -23,6 +23,7 @@ Lane = Literal["research", "industry"]
 ToolLevel = Literal["advanced", "intermediate", "basic"]
 LanguageLevel = Literal["native", "fluent", "advanced", "intermediate", "basic"]
 PubKind = Literal["journal", "conference", "workshop", "symposium", "chapter", "abstract"]
+Section = Literal["home", "projects", "publications", "blog", "path", "recruiters"]
 
 HTML_TAG = re.compile(r"<[A-Za-z/!?]")
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -135,6 +136,40 @@ def _optional_year_month(value: Any) -> YearMonth | None:
 YM = Annotated[YearMonth, PlainValidator(_year_month)]
 OptYM = Annotated[YearMonth | None, PlainValidator(_optional_year_month)]
 Year = Annotated[int, Field(ge=1950, le=2100)]
+
+
+class SiteConfig(Model):
+    url: Url
+    published: list[Section] = Field(min_length=1)
+    menu: list[Section]
+    tabbar: list[Section]
+
+    @field_validator("url")
+    @classmethod
+    def _ends_with_slash(cls, value: str) -> str:
+        if not value.endswith("/"):
+            raise ValueError("termine o endereço com /")
+        return value
+
+    @field_validator("published", "menu", "tabbar")
+    @classmethod
+    def _unique(cls, value: list[str]) -> list[str]:
+        if len(set(value)) != len(value):
+            raise ValueError("seção repetida")
+        return value
+
+    @model_validator(mode="after")
+    def _home_published(self) -> Self:
+        if "home" not in self.published:
+            raise ValueError("home precisa estar em published")
+        return self
+
+    @property
+    def base_path(self) -> str:
+        return urlsplit(self.url).path or "/"
+
+    def is_published(self, section: Section) -> bool:
+        return section in self.published
 
 
 class NowItem(Model):
