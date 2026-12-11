@@ -1,0 +1,21 @@
+Fonts in this folder and their licenses. All are under the SIL Open Font License 1.1 (OFL).
+The OFL lets these fonts be bundled with the site; the license text must travel with them.
+License texts downloaded on 2026-12-10 from the official repositories listed below.
+
+wix-madefor-display-latin.woff2, wix-madefor-display-latin-ext.woff2,
+wix-madefor-text-latin.woff2, wix-madefor-text-latin-ext.woff2,
+wix-madefor-text-italic-latin.woff2, wix-madefor-text-italic-latin-ext.woff2
+  Wix Madefor Display and Wix Madefor Text, (c) 2023 The Wix Madefor Project Authors
+  License: OFL-wix-madefor.txt
+  From: https://github.com/google/fonts/tree/main/ofl/wixmadefordisplay (same text for wixmadefortext)
+
+jetbrains-mono-latin.woff2, jetbrains-mono-latin-ext.woff2
+  JetBrains Mono, (c) 2020 The JetBrains Mono Project Authors
+  License: OFL-jetbrains-mono.txt
+  From: https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt
+
+noto-sans-math.woff2
+  Noto Sans Math, (c) 2022 The Noto Project Authors
+  License: OFL-noto-sans-math.txt
+  From: https://github.com/google/fonts/tree/main/ofl/notosansmath
+  Origin of the font file: NOTO-SANS-MATH-ORIGIN.txt

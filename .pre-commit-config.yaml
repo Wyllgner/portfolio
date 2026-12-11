@@ -12,8 +12,10 @@ repos:
         args: ["--maxkb=5120", "--enforce-all"]
       - id: detect-private-key
       - id: end-of-file-fixer
+        exclude: ^static/fonts/.*\.txt$  # licenças ficam como foram baixadas
       - id: trailing-whitespace
         args: ["--markdown-linebreak-ext=md"]
+        exclude: ^static/fonts/.*\.txt$
       - id: mixed-line-ending
         args: ["--fix=lf"]
 
