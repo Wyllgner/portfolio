@@ -4,6 +4,7 @@ Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se al
 
 | Arquivo | O que guarda |
 |---|---|
+| `site.yaml` | endereço do site, seções publicadas e a ordem do menu e da barra de abas |
 | `profile.yaml` | nome, cargo, cidade, apresentação, cartão "Agora", o que busco, contato, idiomas |
 | `path.yaml` | experiência e formação, com a faixa: `research` ou `industry` |
 | `tools.yaml` | ferramentas (nível e ano em que comecei), métodos e áreas |
@@ -21,6 +22,10 @@ Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se al
 - **Aspas:** texto com `:` ou vírgula dentro de `{ }` vai entre aspas.
 - **Números:** nada de digitar contagens ou anos de experiência; o build calcula.
 - **Público:** este repositório é público. Nada de telefone, endereço, documento ou e-mail pessoal.
+
+## Endereço e seções
+
+`url` é o endereço completo, terminado em `/`. O caminho dele (`/portfolio/` hoje, `/` com domínio próprio) vira o prefixo de todo link. Uma seção só ganha página, entra no menu e recebe links quando está em `published`.
 
 ## Tipos de publicação
 
