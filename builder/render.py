@@ -8,10 +8,11 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from builder.assets import Assets
+from builder.career import map_css
 from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import Site
-from builder.models import LANGS, Lang, Section
+from builder.models import LANGS, Lang, Section, YearMonth
 from builder.routes import Route, alternates, section_path
 
 HTML_LANG: dict[Lang, str] = {"pt": "pt-BR", "en": "en"}
@@ -28,6 +29,12 @@ def token_colors(static: Path) -> dict[str, str]:
     """As cores do tokens.css, para o que não lê CSS (o favicon)."""
     root = (static / "css" / "tokens.css").read_text(encoding="utf-8").split("@media", 1)[0]
     return dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{3,8});", root))
+
+
+def year_month(value: YearMonth, months: list[str]) -> str:
+    if value.month is None:
+        return str(value.year)
+    return f"{months[value.month - 1]} {value.year}"
 
 
 def initials(name: str) -> str:
@@ -75,6 +82,7 @@ class Renderer:
             initials=initials(site.profile.name), color=token_colors(assets.static)
         )
         assets.add("favicon.svg", favicon.encode())
+        assets.add("css/career-map.css", map_css(stats.career).encode())
 
     def url(self, path: str) -> str:
         if path.startswith("/") or "://" in path:
@@ -105,6 +113,7 @@ class Renderer:
 
     def context(self, route: Route) -> dict[str, Any]:
         texts = self.strings[route.lang]
+        months = texts["date.months"].split()
 
         def t(key: str) -> str:
             if key not in texts:
@@ -125,6 +134,7 @@ class Renderer:
             "initials": initials(self.site.profile.name),
             "cv": None,
             "nav": lambda kind: self.nav(kind, route),
+            "ym": lambda value: year_month(value, months),
             "canonical": self.absolute(route.path),
             "alternates": {lang: self.url(r.path) for lang, r in pairs.items()},
             "hreflang": {HTML_LANG[lang]: self.absolute(r.path) for lang, r in pairs.items()},

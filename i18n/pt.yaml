@@ -7,6 +7,8 @@ frame:
   cv: Baixar CV
   cv_short: CV
   close: Fechar
+date:
+  months: jan. fev. mar. abr. maio jun. jul. ago. set. out. nov. dez.
 copy:
   copy: Copiar
   done: Copiado
@@ -27,3 +29,53 @@ footer:
   license: Textos sob licença CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.pt-br
   source: Código-fonte (MIT)
+path:
+  lede: Os dois caminhos lado a lado desde {since}, e o currículo completo logo abaixo.
+  map_title: Linha do tempo
+  map_note: Cada período leva ao item correspondente no currículo.
+  today: hoje
+  present: hoje
+  index: Nesta página
+  lane:
+    research: Pesquisa
+    industry: Indústria
+  experience:
+    id: experiencia
+    title: Experiência
+  education:
+    id: formacao
+    title: Formação
+  highlights:
+    id: destaques
+    title: Destaques
+    sub: As publicações e os prêmios que melhor resumem a pesquisa.
+    sub_awards: Os prêmios que melhor resumem a pesquisa.
+    publications: Publicações
+    awards: Prêmios
+  skills:
+    id: habilidades
+    title: Habilidades
+    methods: Métodos
+    tools: Ferramentas
+    areas: Áreas
+  languages:
+    id: idiomas
+    title: Idiomas
+  contact:
+    id: contato
+    title: Contato
+    email: E-mail
+    email_what: e-mail
+    email_done: E-mail copiado.
+  level:
+    native: Nativo
+    fluent: Fluente
+    advanced: Avançado
+    intermediate: Intermediário
+    basic: Básico
+  link:
+    linkedin: Perfil profissional
+    github: Código e repositórios
+    scholar: Artigos e citações
+    orcid: Registro de autor
+    lattes: Currículo Lattes

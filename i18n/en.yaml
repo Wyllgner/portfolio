@@ -7,6 +7,8 @@ frame:
   cv: Download CV
   cv_short: CV
   close: Close
+date:
+  months: Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
 copy:
   copy: Copy
   done: Copied
@@ -27,3 +29,53 @@ footer:
   license: Text licensed under CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.en
   source: Source code (MIT)
+path:
+  lede: The two paths side by side since {since}, with the full CV below.
+  map_title: Timeline
+  map_note: Each period leads to its entry in the CV.
+  today: today
+  present: present
+  index: On this page
+  lane:
+    research: Research
+    industry: Industry
+  experience:
+    id: experience
+    title: Experience
+  education:
+    id: education
+    title: Education
+  highlights:
+    id: highlights
+    title: Highlights
+    sub: The papers and awards that best sum up the research.
+    sub_awards: The awards that best sum up the research.
+    publications: Papers
+    awards: Awards
+  skills:
+    id: skills
+    title: Skills
+    methods: Methods
+    tools: Tools
+    areas: Areas
+  languages:
+    id: languages
+    title: Languages
+  contact:
+    id: contact
+    title: Contact
+    email: Email
+    email_what: email
+    email_done: Email copied.
+  level:
+    native: Native
+    fluent: Fluent
+    advanced: Advanced
+    intermediate: Intermediate
+    basic: Basic
+  link:
+    linkedin: Professional profile
+    github: Code and repositories
+    scholar: Papers and citations
+    orcid: Author record
+    lattes: Lattes CV (Brazilian academic record)

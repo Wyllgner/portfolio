@@ -11,7 +11,8 @@ from builder.build import I18N, STATIC, TEMPLATES
 from builder.derive import derive
 from builder.i18n import load_i18n
 from builder.load import load_site
-from builder.render import Renderer, initials
+from builder.models import YearMonth
+from builder.render import Renderer, initials, year_month
 from builder.routes import site_routes
 
 
@@ -148,3 +149,74 @@ def test_footer_has_year_license_and_source(renderer: Renderer) -> None:
 def test_monogram_initials() -> None:
     assert initials("Wyllgner França de Amorim") == "WA"
     assert initials("ana") == "A"
+
+
+@pytest.fixture
+def path_content(content: Path) -> Path:
+    edit(content, "site.yaml", "published: [home]", "published: [home, path]")
+    return content
+
+
+def path_page(content: Path, tmp_path: Path, lang: str = "pt") -> str:
+    renderer = make_renderer(content, tmp_path / "dist")
+    return renderer.page(next(r for r in renderer.routes if r.key == "path" and r.lang == lang))
+
+
+def test_year_month() -> None:
+    strings = load_i18n(I18N)
+    pt, en = (strings[lang]["date.months"].split() for lang in ("pt", "en"))
+    assert len(pt) == len(en) == 12
+    assert year_month(YearMonth(2025, 8), pt) == "ago. 2025"
+    assert year_month(YearMonth(2025, 5), en) == "May 2025"
+    assert year_month(YearMonth(2026), pt) == "2026"
+
+
+def test_path_links_every_period_to_its_entry(path_content: Path, tmp_path: Path) -> None:
+    content = path_content
+    html = path_page(content, tmp_path)
+    periods = re.findall(r'class="career-map__seg" href="#([\w-]+)"', html)
+    entries = re.findall(r'class="cv-entry cv-entry--\w+" id="([\w-]+)" tabindex="-1"', html)
+    assert sorted(periods) == sorted(entries) == ["empresa", "universidade", "universidade-2"]
+    assert re.search(r'href="/portfolio/css/career-map\.\w+\.css"', html)
+    assert '<time datetime="2023-07">jul. 2023</time> – hoje' in html
+    assert '<time datetime="2020">2020</time> – <time datetime="2024">2024</time>' in html
+    assert re.search(r'site-bar__title only-phone" aria-hidden="true">Trajetória<', html)
+
+
+def test_path_in_english(path_content: Path, tmp_path: Path) -> None:
+    content = path_content
+    html = path_page(content, tmp_path, "en")
+    assert 'id="experience"' in html
+    assert '<time datetime="2023-07">Jul 2023</time> – present' in html
+    assert "<title>Path · Ana Teste</title>" in html
+
+
+def test_path_highlights_follow_the_data(path_content: Path, tmp_path: Path) -> None:
+    content = path_content
+    html = path_page(content, tmp_path)
+    assert 'id="destaques"' not in html
+    assert 'href="#destaques"' not in html
+
+    edit(content, "awards.yaml", "  year: 2025\n", "  year: 2025\n  highlight: true\n")
+    html = path_page(content, tmp_path / "2")
+    assert 'href="#destaques"' in html
+    assert "Os prêmios que melhor resumem a pesquisa." in html
+    assert "Um Artigo" not in html
+
+    write(content, "publications.yaml", "teste2025:\n  highlight: true\n")
+    html = path_page(content, tmp_path / "3")
+    assert "As publicações e os prêmios que melhor resumem a pesquisa." in html
+    assert re.search(r"Um Artigo</p>.*tag--award\">Menção honrosa<", html, re.S)
+
+
+def test_path_contact(path_content: Path, tmp_path: Path) -> None:
+    content = path_content
+    html = path_page(content, tmp_path)
+    assert "mailto:" not in html
+    assert '<a href="https://github.com/exemplo" rel="me">Código e repositórios' in html
+    assert "LinkedIn" not in html
+
+    edit(content, "profile.yaml", 'email: ""', "email: ana@exemplo.com")
+    html = path_page(content, tmp_path / "2")
+    assert 'href="mailto:ana@exemplo.com"' in html
+    assert 'data-copy="ana@exemplo.com" data-copy-select="#contact-email"' in html
