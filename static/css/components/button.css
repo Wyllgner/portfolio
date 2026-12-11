@@ -1,0 +1,120 @@
+/* Pílulas do DESIGN.md › Buttons. A tinta é a ação principal; as outras cedem o lugar. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 1rem 0 0.875rem;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fade) ease,
+    box-shadow var(--dur-fade) ease,
+    transform var(--dur-press) var(--ease-out);
+
+  &:hover {
+    background: var(--ink-strong);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  & svg {
+    width: 1.05em;
+    height: 1.05em;
+    flex: none;
+  }
+}
+
+.button--md {
+  min-height: 2.875rem;
+  padding: 0 1.375rem;
+  font-size: var(--fs-body-phone);
+}
+
+.button--lg {
+  min-height: 3.375rem;
+  padding: 0 1.75rem 0 1.5rem;
+  font-size: var(--fs-body);
+}
+
+.button--soft {
+  background: var(--surface);
+  color: var(--ink);
+
+  &:hover {
+    background: var(--surface-pressed);
+  }
+}
+
+.button--white {
+  background: var(--bg);
+  color: var(--ink);
+
+  &:hover {
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--hair-strong);
+  }
+}
+
+.button--wide {
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  border-radius: var(--r-group);
+  font-size: var(--fs-body);
+}
+
+.button--mini {
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+
+  &:hover {
+    background: var(--surface-pressed);
+  }
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ink-2);
+  font-size: var(--fs-list-title);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--dur-hover) ease;
+
+  & svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:active {
+    transform: none;
+  }
+
+  .text-link:hover svg {
+    transform: none;
+  }
+}
