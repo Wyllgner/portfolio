@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="{{ html_lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{% block title %}{% endblock %}</title>
+<link rel="canonical" href="{{ canonical }}">
+{% for code, href in hreflang.items() %}
+<link rel="alternate" hreflang="{{ code }}" href="{{ href }}">
+{% endfor %}
+<link rel="alternate" hreflang="x-default" href="{{ x_default }}">
+</head>
+<body>
+{% include "partials/header.html" %}
+<main id="conteudo">
+{% block main %}{% endblock %}
+</main>
+</body>
+</html>
