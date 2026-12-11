@@ -1,0 +1,34 @@
+/* Palco do desktop: até 1280px, 12 colunas. No celular: uma coluna de até 430px. */
+.stage {
+  width: min(var(--stage-max), 100% - 2 * var(--space-desktop-gutter));
+  margin-inline: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-grid-gap);
+}
+
+.section + .section {
+  margin-top: var(--space-section);
+}
+
+@media (width < 800px) {
+  .stage {
+    width: min(var(--column-phone), 100%);
+    padding-inline: var(--space-phone-gutter);
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid > * {
+    grid-column: 1 / -1;
+  }
+
+  .section + .section {
+    margin-top: 1.875rem;
+  }
+}
