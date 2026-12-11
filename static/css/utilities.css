@@ -1,0 +1,25 @@
+/* Quando o HTML não pode ser o mesmo, os dois vão na página e só um aparece (seção 3.6). */
+@media (width < 800px) {
+  .only-desktop {
+    display: none !important;
+  }
+}
+
+@media (width >= 800px) {
+  .only-phone {
+    display: none !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
