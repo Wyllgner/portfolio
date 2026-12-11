@@ -6,6 +6,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 VALID = {
+    "site.yaml": """\
+url: https://exemplo.github.io/portfolio/
+published: [home]
+menu: [projects, publications, path, blog]
+tabbar: [home, projects, publications, blog]
+""",
     "profile.yaml": """\
 name: Ana Teste
 role: { pt: Cientista de dados, en: Data scientist }
