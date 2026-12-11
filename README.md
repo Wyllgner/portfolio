@@ -13,10 +13,13 @@ Precisa do [uv](https://docs.astral.sh/uv/) e do Python 3.12.
 ```sh
 make setup   # instala as dependências travadas e o pre-commit
 make dev     # serve em http://127.0.0.1:8000/portfolio/ e regenera ao salvar
+             # e mostra as amostras em /portfolio/_kit/, que nunca vão para o site
 make build   # gera dist/
 make test    # testes
 make check   # estilo, build e testes
 ```
+
+Para comparar com o protótipo, aponte para a pasta dele: `PROTOTIPOS=/caminho/para/design make dev`. A página `/_kit/` mostra cores, tipos, botões, raios, espaços e sombras ao lado do protótipo do celular.
 
 ## Pastas
 
