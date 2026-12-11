@@ -4,6 +4,7 @@ import shutil
 from datetime import date
 from pathlib import Path
 
+from builder.assets import Assets
 from builder.derive import derive
 from builder.i18n import load_i18n
 from builder.load import load_site
@@ -15,6 +16,8 @@ DEFAULT_OUT = ROOT / "dist"
 CONTENT = ROOT / "content"
 TEMPLATES = ROOT / "templates"
 I18N = ROOT / "i18n"
+STATIC = ROOT / "static"
+CACHE = ROOT / ".cache" / "img"
 
 
 class UnsafeOutputDirError(ValueError):
@@ -31,20 +34,28 @@ def _check_out_dir(out_dir: Path) -> Path:
 def build(
     out_dir: Path = DEFAULT_OUT, content: Path = CONTENT, today: date | None = None
 ) -> list[Path]:
-    """Apaga e recria out_dir com o site gerado. Devolve os arquivos gravados."""
+    """Gera o site numa pasta temporária e só então troca out_dir por ela."""
     out = _check_out_dir(out_dir)
     site = load_site(content)
     stats = derive(site, today or date.today())
     routes = site_routes(site)
-    renderer = Renderer(TEMPLATES, site, stats, load_i18n(I18N), routes)
-    pages = {route.output: renderer.page(route) for route in routes}
+    strings = load_i18n(I18N)
 
+    temp = out.with_name(f".{out.name}.tmp")
+    if temp.exists():
+        shutil.rmtree(temp)
+    try:
+        assets = Assets(STATIC, temp, site.config.base_path, CACHE)
+        assets.build()
+        renderer = Renderer(TEMPLATES, site, stats, strings, routes, assets)
+        for route in routes:
+            target = temp / route.output
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(renderer.page(route), encoding="utf-8")
+    except BaseException:
+        shutil.rmtree(temp, ignore_errors=True)
+        raise
     if out.exists():
         shutil.rmtree(out)
-    written = []
-    for name, html in pages.items():
-        target = out / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(html, encoding="utf-8")
-        written.append(target)
-    return written
+    temp.rename(out)
+    return sorted(p for p in out.rglob("*") if p.is_file())

@@ -11,9 +11,14 @@
 <link rel="alternate" hreflang="{{ code }}" href="{{ href }}">
 {% endfor %}
 <link rel="alternate" hreflang="x-default" href="{{ x_default }}">
+<link rel="preload" href="{{ asset('fonts/wix-madefor-display-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ asset('fonts/wix-madefor-text-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset('css/site.css') }}">
+<script type="module" src="{{ asset('js/main.js') }}"></script>
 </head>
 <body>
 {% include "partials/header.html" %}
+
 <main id="conteudo">
 {% block main %}{% endblock %}
 </main>

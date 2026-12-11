@@ -1,0 +1,7 @@
+{# img vem de image("img/arquivo.jpg"); eager só para a imagem principal da primeira tela. #}
+{% macro picture(img, alt, sizes="100vw", eager=false, class="") %}
+<picture>
+<source type="image/webp" srcset="{{ img.srcset('webp') }}" sizes="{{ sizes }}">
+<img src="{{ img.fallback.url }}" srcset="{{ img.srcset('jpeg') }}" sizes="{{ sizes }}" width="{{ img.width }}" height="{{ img.height }}" alt="{{ alt }}"{% if class %} class="{{ class }}"{% endif %}{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+</picture>
+{% endmacro %}
