@@ -24,5 +24,8 @@ rascunhos/
 # Cache das imagens geradas pelo build
 .cache/
 
+# Resultados do Lighthouse CI
+.lighthouseci/
+
 # Ferramentas das checagens (npm ci em tools/checks)
 node_modules/

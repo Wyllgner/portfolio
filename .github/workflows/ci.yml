@@ -15,7 +15,7 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,3 +31,11 @@ jobs:
       - run: uv run --frozen ruff format --check .
       - run: uv run --frozen python -m builder build
       - run: uv run --frozen pytest
+      # Site gerado: links, âncoras, orçamento; HTML válido; axe; Lighthouse (seção 6 do plano).
+      # npm ci confere o package-lock; --ignore-scripts não roda nada dos pacotes na instalação.
+      - run: uv run --frozen python -m builder check
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/checks
+      - run: java -jar tools/checks/node_modules/vnu-jar/build/dist/vnu.jar --errors-only --skip-non-html dist/
+      - run: uv run --frozen playwright install --with-deps chromium
+      - run: uv run --frozen pytest -m browser
+      - run: uv run --frozen python -m scripts.lighthouse
