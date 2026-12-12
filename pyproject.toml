@@ -7,10 +7,14 @@ license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "jinja2>=3.1.5",
+    "latex2mathml>=3.77",
+    "markdown-it-py>=3",
+    "mdit-py-plugins>=0.4",
     "pikepdf>=10.18",
     "pillow>=11",
     "pybtex>=0.25",
     "pydantic>=2.10",
+    "pygments>=2.18",
     "pyyaml>=6.0.2",
 ]
 
