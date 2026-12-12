@@ -1,0 +1,18 @@
+/* Itens em linha separados por ponto médio, que o leitor de tela não lê. */
+.inline-list {
+  display: inline;
+
+  & li {
+    display: inline;
+  }
+
+  & li:not(:last-child)::after {
+    content: "·" / "";
+    margin-inline: 0.5rem 0.25rem;
+    color: var(--comparison-line);
+  }
+}
+
+.inline-list--names li {
+  white-space: nowrap;
+}
