@@ -75,10 +75,10 @@
 </section>
 
 <div class="cv stage">
-<nav class="cv-index" aria-labelledby="cv-index-title" data-behavior="cv-index">
+<nav class="cv-index" aria-labelledby="cv-index-title" data-behavior="page-index">
 <h2 class="cv-index__title" id="cv-index-title">{{ t("path.index") }}</h2>
 <div class="cv-index__list">
-<span class="cv-index__pill" aria-hidden="true"></span>
+<span class="cv-index__pill" data-pill aria-hidden="true"></span>
 <ol class="cv-index__items">
 {% for key in sections %}
 <li><a class="cv-index__link" href="#{{ t('path.' ~ key ~ '.id') }}">{{ t("path." ~ key ~ ".title") }}</a></li>

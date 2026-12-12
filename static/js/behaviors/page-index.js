@@ -9,7 +9,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 export function init(nav) {
   const links = /** @type {HTMLAnchorElement[]} */ ([...nav.querySelectorAll('a[href^="#"]')]);
   const sections = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
-  const pill = /** @type {HTMLElement | null} */ (nav.querySelector('.cv-index__pill'));
+  const pill = /** @type {HTMLElement | null} */ (nav.querySelector('[data-pill]'));
   const strip = nav.querySelector('ol');
   let current = -1;
   let frame = 0;
