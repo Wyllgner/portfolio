@@ -80,6 +80,10 @@ button.group__row:active {
   background: var(--proj);
 }
 
+.group__tile--blog {
+  background: var(--blog);
+}
+
 .group__tile--award {
   border-radius: 50%;
   background: var(--award);

@@ -79,6 +79,7 @@ def build(
             target = temp / route.output
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(renderer.page(route), encoding="utf-8")
+        (temp / "404.html").write_text(renderer.not_found(), encoding="utf-8")
         known = routes_json(site, stats, strings, site.config.base_path)
         (temp / "routes.json").write_text(
             json.dumps(known, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"

@@ -21,6 +21,11 @@ def test_both_languages_are_built(site: Path) -> None:
     assert (site / "en" / "index.html").is_file()
 
 
+def test_not_found_page_and_its_routes_are_built(site: Path) -> None:
+    assert '<meta name="robots" content="noindex">' in (site / "404.html").read_text("utf-8")
+    assert (site / "routes.json").read_text("utf-8").startswith('{"pt":[{"page":"home"')
+
+
 def test_build_replaces_old_output(tmp_path: Path) -> None:
     out = tmp_path / "dist"
     out.mkdir()
