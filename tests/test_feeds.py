@@ -41,6 +41,14 @@ def test_path_brings_its_entries(content: Path) -> None:
     assert inside[2]["words"] == "Bacharelado BSc Universidade"
 
 
+def test_publications_bring_their_papers(content: Path) -> None:
+    edit(content, "site.yaml", "published: [home]", "published: [home, publications]")
+    inside = [item for item in known(content)["en"] if item.get("in") == "publications"]
+    assert [item["title"] for item in inside] == ["Aceito", "Um Artigo"]
+    assert inside[1]["url"] == "/portfolio/en/publications/#teste2025"
+    assert inside[1]["words"] == "Um Artigo Anais do Evento"
+
+
 def test_sitemap_lists_each_page_with_its_languages(content: Path) -> None:
     edit(content, "site.yaml", "published: [home]", "published: [home, path]")
     routes = site_routes(load_site(content))
