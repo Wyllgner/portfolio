@@ -242,6 +242,49 @@ pubs:
   see_award: See it in the awards list
   open_pdf: Open PDF
   close: The CV lists the same papers and awards, ready to attach to an application.
+blog:
+  lede: I write to think out loud.
+  lede_more: Long essays and short notes on what I study and build.
+  name: "{name}’s blog"
+  subscribe: Get the next posts
+  subscribe_lede: Subscribe to the RSS feed in any feed reader, with no e-mail and no sign-up.
+  subscribe_button: Subscribe via RSS
+  subscribe_row: Subscribe via RSS
+  subscribe_sub: In any feed reader
+  kind:
+    essay: Essay
+    note: Note
+  kinds:
+    essay: Essays
+    note: Notes
+  hash:
+    essay: essays
+    note: notes
+  all: All
+  filter: Filter by type
+  minutes: "{n} min"
+  minutes_long: "{n} min read"
+  read: Read the essay
+post:
+  crumb: You are here
+  contents: Contents
+  abstract: Abstract
+  keywords: Keywords
+  notes: Notes
+  see_note: See it in the notes
+  cite: How to cite
+  cite_format: Citation format
+  cite_text: Text
+  cite_bibtex: BibTeX
+  cite_what: the citation
+  cite_done: Citation copied
+  author: Written by
+  write: Write to me
+  see_path: See my path
+  related: Read next
+  all_posts: All posts
+  copy_code: Copy code
+  code_done: Code copied
 seo:
   image_alt: "Portrait of {name} next to the name, the role and the line “{headline}”"
 md:
