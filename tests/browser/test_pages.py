@@ -54,6 +54,8 @@ def _audit(browser: Browser, url: str, size: tuple[int, int]) -> list[str]:
     )
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(url, wait_until="networkidle")
+    # A entrada do Início anima a opacidade; o contraste vale para o estado final.
+    page.evaluate("Promise.all(document.getAnimations().map((a) => a.finished))")
     result = page.evaluate(
         f"axe.run(document, {{runOnly: {{type: 'tag', values: {json.dumps(AXE_TAGS)}}}}})"
     )
