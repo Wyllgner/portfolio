@@ -278,7 +278,7 @@ def _footnote_open(
     self: RendererHTML, tokens: list[Token], idx: int, options: OptionsDict, env: EnvType
 ) -> str:
     n = tokens[idx].meta["id"] + 1
-    return f'<li id="ref-{n}"><span class="sec-num">{n}</span>'
+    return f'<li id="ref-{n}" tabindex="-1"><span class="sec-num">{n}</span>'
 
 
 def _footnote_anchor(

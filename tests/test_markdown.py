@@ -108,7 +108,7 @@ def test_footnotes_come_apart_with_a_way_back() -> None:
     ]
     assert "<ol" not in rendered.html
     assert rendered.notes.startswith(
-        '<ol class="refs">\n<li id="ref-1"><span class="sec-num">1</span>'
+        '<ol class="refs">\n<li id="ref-1" tabindex="-1"><span class="sec-num">1</span>'
     )
     assert re.findall(r'<a class="back" href="#([^"]+)"', rendered.notes) == [
         "fn-1",
