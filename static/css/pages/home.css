@@ -12,6 +12,59 @@
   padding-block: 1.75rem 2.25rem;
 }
 
+/* Faixa para recrutadores, acima da barra (só no Início do desktop) */
+.ribbon {
+  background: var(--surface);
+}
+
+.ribbon__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: var(--ribbon-height);
+  padding: 0 1.5rem;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+
+  & b {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--hair-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--dur-hover) ease;
+  }
+
+  & svg {
+    width: 14px;
+    height: 14px;
+    color: var(--ink);
+    transition: transform 200ms var(--ease-out);
+  }
+
+  &:hover b {
+    text-decoration-color: currentColor;
+  }
+
+  &:hover svg {
+    transform: translateX(2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -4px;
+    border-radius: var(--r-icon);
+  }
+}
+
+@media (width >= 800px) {
+  .ribbon ~ main .hero {
+    height: calc(100svh - var(--bar-height) - var(--ribbon-height));
+  }
+}
+
 .hero__photo {
   position: relative;
   grid-column: 8 / -1;
@@ -84,6 +137,12 @@
   align-items: flex-start;
   gap: 1rem;
   padding-bottom: 0.25rem;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
 }
 
 .hero__meta {
@@ -424,6 +483,12 @@ a.proof {
 
   .proofs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
   }
 
   .now__item {

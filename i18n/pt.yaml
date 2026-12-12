@@ -112,6 +112,10 @@ home:
   map_note: Cada período leva à sua entrada na Trajetória.
   talk: Vamos conversar.
   contact: Contato
+  rec_label: Para recrutadores
+  rec_lead: Recrutando?
+  rec_ribbon: Veja a versão rápida para recrutadores
+  rec_quick: Versão rápida para recrutadores
 footer:
   license: Textos sob licença CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.pt-br
