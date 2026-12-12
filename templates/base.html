@@ -33,6 +33,9 @@
 <link rel="preload" href="{{ asset('fonts/wix-madefor-display-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ asset('fonts/wix-madefor-text-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+{% if page_css %}
+<link rel="stylesheet" href="{{ page_css }}">
+{% endif %}
 {% if feed %}
 <link rel="alternate" type="application/rss+xml" title="{{ t('blog.name').format(name=site.profile.name) }}" href="{{ feed }}">
 {% endif %}

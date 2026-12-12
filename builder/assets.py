@@ -1,6 +1,7 @@
 """Arquivos estáticos: CSS em camadas, JS, fontes, ícones e imagens, com hash para o cache.
 
-CSS e JS vão juntos para a/<hash>/; fontes, ícones e imagens levam o hash no nome.
+CSS e JS vão juntos para a/<hash>/; fontes, ícones e imagens levam o hash no nome. O CSS de
+static/css/pages/ não entra no site.css: cada página carrega só o seu.
 """
 
 import hashlib
@@ -21,6 +22,10 @@ WEBP_QUALITY = 80
 JPEG_QUALITY = 82
 SRGB = ImageCms.createProfile("sRGB")
 CSS_URL = re.compile(r"""url\(\s*(['"]?)([^'")]+)\1\s*\)""")
+
+
+def _own(path: Path) -> bool:
+    return path.parent.name == "pages"
 
 
 def digest(data: bytes) -> str:
@@ -57,15 +62,19 @@ class Assets:
 
     def build(self) -> None:
         css = self._css()
+        pages = self._page_css()
         js = sorted(
             p for p in (self.static / "js").rglob("*") if p.is_file() and not p.name.startswith(".")
         )
         bundle = hashlib.sha256(css.encode())
+        for name, text in pages.items():
+            bundle.update(name.encode() + text.encode())
         for path in js:
             bundle.update(path.relative_to(self.static).as_posix().encode() + path.read_bytes())
         folder = f"a/{bundle.hexdigest()[:10]}/"
-        self._write(f"{folder}css/site.css", css.encode())
-        self.urls["css/site.css"] = self.base + f"{folder}css/site.css"
+        for name, text in {"css/site.css": css, **pages}.items():
+            self._write(folder + name, text.encode())
+            self.urls[name] = self.base + folder + name
         for path in js:
             name = path.relative_to(self.static).as_posix()
             self._write(folder + name, path.read_bytes())
@@ -74,6 +83,10 @@ class Assets:
             self._write(f"fonts/{license_file.name}", license_file.read_bytes())
         if self.problems:
             raise ContentError(self.problems)
+
+    def page_css(self, page: str) -> str | None:
+        """URL do CSS próprio de uma página (static/css/pages/<page>.css), se ela tiver um."""
+        return self.urls.get(f"css/pages/{page}.css")
 
     def url(self, name: str) -> str:
         """URL final de um arquivo de static/, copiado com hash no nome na primeira vez."""
@@ -124,18 +137,28 @@ class Assets:
 
     def _css(self) -> str:
         parts = [f"@layer {', '.join(LAYERS)};"]
-        for layer, path in self._css_files():
-            rel = path.relative_to(self.static).as_posix()
-            text = self._rewrite_urls(path.read_text(encoding="utf-8"), path, rel)
-            if "@import" in text:
-                self.problems.append(f"static/{rel}: @import não é permitido; crie outro arquivo")
-            body = text.strip()
-            parts.append(
-                f"/* {rel} */\n{body}"
-                if layer is None
-                else f"/* {rel} */\n@layer {layer} {{\n{body}\n}}"
-            )
+        parts += [self._layered(layer, path) for layer, path in self._css_files() if not _own(path)]
         return "\n\n".join(parts) + "\n"
+
+    def _page_css(self) -> dict[str, str]:
+        """O CSS de cada página, na camada pages, que o site.css já pôs na ordem."""
+        return {
+            f"css/pages/{path.stem}.css": self._layered(layer, path) + "\n"
+            for layer, path in self._css_files()
+            if _own(path)
+        }
+
+    def _layered(self, layer: str | None, path: Path) -> str:
+        rel = path.relative_to(self.static).as_posix()
+        text = self._rewrite_urls(path.read_text(encoding="utf-8"), path, rel)
+        if "@import" in text:
+            self.problems.append(f"static/{rel}: @import não é permitido; crie outro arquivo")
+        body = text.strip()
+        return (
+            f"/* {rel} */\n{body}"
+            if layer is None
+            else f"/* {rel} */\n@layer {layer} {{\n{body}\n}}"
+        )
 
     def _rewrite_urls(self, text: str, path: Path, rel: str) -> str:
         def replace(match: re.Match[str]) -> str:

@@ -14,7 +14,7 @@ from builder.i18n import load_i18n
 from builder.load import load_site
 from builder.models import YearMonth
 from builder.render import Renderer, initials, year_month
-from builder.routes import site_routes
+from builder.routes import not_found_route, site_routes
 
 CVS = {
     lang: Cv(lang, f"cv/ana-teste-cv-{lang}.pdf", b"", 2, YearMonth(2026, 12))
@@ -84,6 +84,13 @@ def test_head_points_to_both_languages(renderer: Renderer) -> None:
     assert 'hreflang="x-default" href="https://exemplo.github.io/portfolio/"' in html
     assert 'hreflang="en">EN<span class="sr-only"> English</span></a>' in html
     assert 'aria-current="true">PT<span class="sr-only"> Português</span></span>' in html
+
+
+def test_each_page_loads_only_its_own_css(renderer: Renderer) -> None:
+    for page, sheet in (("home", "home"), ("404", "not-found")):
+        route = next(r for r in [*renderer.routes, not_found_route("pt")] if r.page == page)
+        sheets = re.findall(r'<link rel="stylesheet" href="([^"]+)">', renderer.page(route))
+        assert [s.rsplit("/css/", 1)[1] for s in sheets[:2]] == ["site.css", f"pages/{sheet}.css"]
 
 
 def test_picture_macro(renderer: Renderer, tmp_path: Path) -> None:
