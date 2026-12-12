@@ -31,3 +31,30 @@ Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se al
 ## Tipos de publicação
 
 `kind` vem do tipo do BibTeX (`@article` → `journal`, `@inproceedings` → `conference`, `@incollection` → `chapter`). Use `publications.yaml` para `workshop`, `symposium` ou `abstract`. Contam como revisados por pares `journal`, `conference`, `workshop` e `symposium`; `pubstate = {accepted}` no `.bib` marca um artigo aceito, contado à parte.
+
+## Posts
+
+Cada post é uma pasta `posts/AAAA-MM-DD-slug/` com `pt.md`, `en.md` ou os dois. O endereço é o `slug` da pasta (`blog/intervalos/`, `en/blog/intervalos/`); um post sem tradução fica só no blog do seu idioma.
+
+```markdown
+---
+title: Por que o intervalo de previsão mente
+summary: Uma frase; vira o resumo do ensaio, a linha do índice, a descrição da página e o item do RSS.
+date: 2026-03-14
+kind: essay            # essay (ensaio) ou note (nota)
+keywords: [incerteza, calibração]   # opcional; só os ensaios mostram
+cover: figura.png      # opcional; a capa do índice, sempre com cover_alt
+cover_alt: Cobertura prometida contra cobertura real
+---
+```
+
+No texto:
+
+- **Seções:** `## Título` vira uma seção numerada; com duas ou mais, o post ganha sumário.
+- **Figura:** uma imagem sozinha no parágrafo, com legenda: `![texto alternativo](figura.png "Legenda")`.
+- **Notas:** `texto.[^1]` e, no fim, `[^1]: A nota.` Abrem no lugar e ficam listadas no fim do post.
+- **Matemática:** `$c$` no meio da frase; `$$ … $$` em linhas próprias vira uma equação numerada, e `$$ (nome)` no fim dá a ela o endereço `#eq-nome`.
+- **Código:** ```` ```python cobertura.py ```` com o nome do arquivo ganha cabeçalho e botão de copiar.
+- **Tabelas:** a tabela do Markdown; a última coluna sai em destaque.
+
+O tempo de leitura é calculado (200 palavras por minuto). O ensaio mais novo vira a capa do blog.
