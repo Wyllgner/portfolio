@@ -7,6 +7,8 @@
 {% set pubs = site.publications | selectattr("highlight") | list %}
 {% set awards = site.awards | selectattr("highlight") | list %}
 {% set sections = ["experience", "education"] + (["highlights"] if pubs or awards else []) + ["skills", "languages", "contact"] %}
+{% set cv_file = cvs.get(lang) %}
+{% set others = cvs.values() | rejectattr("lang", "equalto", lang) | list %}
 {% set services = {"linkedin": "LinkedIn", "github": "GitHub", "scholar": "Google Scholar", "orcid": "ORCID", "lattes": "Lattes"} %}
 {% block title %}{{ t("nav.path") }} · {{ site.profile.name }}{% endblock %}
 {% block description %}{{ site.profile.role.get(lang) }}. {{ lede }}{% endblock %}
@@ -40,14 +42,30 @@
 {% if sub %}<p class="cv-section__sub">{{ sub }}</p>{% endif %}
 {% endmacro %}
 
+{% macro cv_meta(file) %}{{ t("cv.pages_one") if file.pages == 1 else t("cv.pages").format(n=file.pages) }} · {{ t("cv.updated").format(date=ym(file.updated)) }}{% endmacro %}
+
 {% macro inline_list(items, class="") %}
 <ul class="inline-list{% if class %} {{ class }}{% endif %}">{% for item in items %}<li>{{ item }}</li>{{ " " if not loop.last }}{% endfor %}</ul>
 {% endmacro %}
 
 {% block main %}
 <section class="path-head stage">
+<div>
 <h1 class="t-page-title">{{ t("nav.path") }}</h1>
 <p class="path-head__lede t-lede-page">{{ site.profile.role.get(lang) }}. <span>{{ lede }}</span></p>
+</div>
+{% if cv_file %}
+<div class="cv-download only-desktop">
+<a class="button button--md" href="{{ url(cv_file.path) }}" download>{{ icon("i-down") }}{{ t("cv.download") }}</a>
+<p class="cv-download__meta">{{ cv_meta(cv_file) }}{% for other in others %} · <a href="{{ url(other.path) }}" hreflang="{{ html_langs[other.lang] }}" download>{{ t("cv.other") }}</a>{% endfor %}</p>
+</div>
+<div class="group cv-download-group only-phone">
+<a class="group__row" href="{{ url(cv_file.path) }}" download><span class="group__tile">{{ icon("i-down") }}</span><span class="group__text"><b class="group__title">{{ t("cv.download") }}</b><span class="group__sub">{{ cv_meta(cv_file) }}</span></span></a>
+{% for other in others %}
+<a class="group__row" href="{{ url(other.path) }}" hreflang="{{ html_langs[other.lang] }}" download><span class="group__tile group__tile--soft">{{ icon("i-doc") }}</span><span class="group__text"><b class="group__title">{{ t("cv.other_title") }}</b></span><span class="group__end">{{ icon("i-down") }}</span></a>
+{% endfor %}
+</div>
+{% endif %}
 </section>
 
 <section class="career-map stage" aria-labelledby="career-map-title" data-behavior="career-map">
