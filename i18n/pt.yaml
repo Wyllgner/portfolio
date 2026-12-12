@@ -77,9 +77,41 @@ nav:
   path: Trajetória
   blog: Blog
   recruiters: Para recrutadores
-soon:
-  title: Em breve
-  body: Este site está em construção.
+home:
+  papers: artigos revisados por pares
+  papers_one: artigo revisado por pares
+  awards: prêmios e distinções
+  awards_one: prêmio
+  kind:
+    journal: "{n} em periódicos"
+    journal_one: "{n} em periódico"
+    conference: "{n} em conferências"
+    conference_one: "{n} em conferência"
+    workshop: "{n} em workshops"
+    workshop_one: "{n} em workshop"
+    symposium: "{n} em simpósios"
+    symposium_one: "{n} em simpósio"
+  pair: "{first} e {last}"
+  since: "Desde {year}"
+  papers_all: Ver todas as publicações
+  papers_scholar: Ver todas no Google Scholar
+  awards_all: Ver os destaques na Trajetória
+  pdf: PDF
+  online: Ver online
+  now: Agora
+  strip: Em resumo
+  experience: Experiência
+  experience_value: "{n} anos"
+  experience_value_one: "{n} ano"
+  experience_note: pesquisa e indústria
+  base: Base
+  languages: Idiomas
+  path_sub: "Os dois caminhos lado a lado, desde {since}."
+  path_all: Trajetória completa
+  path_all_short: Completa
+  map_note: Cada período leva à sua entrada na Trajetória.
+  talk: Vamos conversar.
+  contact: Contato
 footer:
   license: Textos sob licença CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.pt-br
