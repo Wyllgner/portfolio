@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "partials/icon.html" import icon %}
 {% from "partials/copy.html" import copy_button with context %}
+{% from "partials/cv.html" import cv_meta with context %}
 {% set career = stats.career %}
 {% set nav_title = t("nav.path") %}
 {% set lede = t("path.lede").format(since=stats.since) %}
@@ -41,8 +42,6 @@
 <h2 class="cv-section__title" id="{{ t('path.' ~ key ~ '.id') }}-title">{{ t("path." ~ key ~ ".title") }}</h2>
 {% if sub %}<p class="cv-section__sub">{{ sub }}</p>{% endif %}
 {% endmacro %}
-
-{% macro cv_meta(file) %}{{ t("cv.pages_one") if file.pages == 1 else t("cv.pages").format(n=file.pages) }} · {{ t("cv.updated").format(date=ym(file.updated)) }}{% endmacro %}
 
 {% macro inline_list(items, class="") %}
 <ul class="inline-list{% if class %} {{ class }}{% endif %}">{% for item in items %}<li>{{ item }}</li>{{ " " if not loop.last }}{% endfor %}</ul>

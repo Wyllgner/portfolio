@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +18,7 @@ from builder.models import LANGS, Lang, Section, YearMonth
 from builder.routes import Route, alternates, section_path
 
 HTML_LANG: dict[Lang, str] = {"pt": "pt-BR", "en": "en"}
-PARENT_SECTION: dict[str, Section] = {"project": "projects", "post": "blog"}
+PARENT_SECTION: dict[str, Section] = {"project": "projects", "post": "blog", "recruiters": "home"}
 TAB_ICONS: dict[Section, str] = {
     "home": "t-home",
     "projects": "t-work",
@@ -36,6 +37,10 @@ def year_month(value: YearMonth, months: list[str]) -> str:
     if value.month is None:
         return str(value.year)
     return f"{months[value.month - 1]} {value.year}"
+
+
+def day_month_year(value: date, months: list[str]) -> str:
+    return f"{value.day} {months[value.month - 1]} {value.year}"
 
 
 def initials(name: str) -> str:
@@ -65,9 +70,11 @@ class Renderer:
         routes: list[Route],
         assets: Assets,
         cvs: dict[Lang, Cv] | None = None,
+        updated: date | None = None,
     ) -> None:
+        """updated: o último commit dos dados que entram no CV e no resumo dos recrutadores."""
         self.site, self.stats, self.strings, self.routes = site, stats, strings, routes
-        self.assets, self.cvs = assets, cvs or {}
+        self.assets, self.cvs, self.updated = assets, cvs or {}, updated
         self.env = Environment(
             loader=FileSystemLoader(templates),
             autoescape=True,
@@ -122,6 +129,10 @@ class Renderer:
                 raise KeyError(f"i18n: a chave {key} não existe")
             return texts[key]
 
+        def count(n: int, key: str) -> str:
+            """Texto com número: a chave key_one quando é 1, key nos outros casos."""
+            return (t(f"{key}_one") if n == 1 else t(key)).format(n=n)
+
         pairs = alternates(route, [*self.routes, route])
         return {
             "site": self.site,
@@ -132,12 +143,17 @@ class Renderer:
             "html_langs": HTML_LANG,
             "language_names": {lang: self.strings[lang]["language.name"] for lang in LANGS},
             "t": t,
+            "count": count,
             "home": self.url(section_path("home", route.lang)),
             "initials": initials(self.site.profile.name),
             "cv": self.url(self.cvs[route.lang].path) if route.lang in self.cvs else None,
             "cvs": self.cvs,
             "nav": lambda kind: self.nav(kind, route),
+            "section_url": lambda section: self.link(section, route.lang),
             "ym": lambda value: year_month(value, months),
+            "dmy": lambda value: day_month_year(value, months),
+            "updated": self.updated,
+            "absolute": self.absolute,
             "canonical": self.absolute(route.path),
             "alternates": {lang: self.url(r.path) for lang, r in pairs.items()},
             "hreflang": {HTML_LANG[lang]: self.absolute(r.path) for lang, r in pairs.items()},
