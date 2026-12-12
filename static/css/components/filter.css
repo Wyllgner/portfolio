@@ -1,0 +1,102 @@
+/* Filtro por tipo (DESIGN.md › Type filter): um controle segmentado cujo botão branco desliza
+   até a escolha. Sem JS ele não filtra, então some. */
+.filter {
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+
+.filter__knob {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  box-shadow: var(--shadow-raised);
+  visibility: hidden;
+
+  .filter.is-ready & {
+    visibility: visible;
+  }
+
+  .filter.is-animated & {
+    transition:
+      transform 220ms var(--ease-out),
+      width 220ms var(--ease-out);
+  }
+}
+
+.filter__option {
+  position: relative;
+  height: 2.125rem;
+  padding: 0 0.875rem;
+  border-radius: var(--r-pill);
+  color: var(--mute);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--dur-hover) ease;
+
+  &:hover,
+  &[aria-pressed="true"] {
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.filter__count {
+  font-weight: 500;
+}
+
+[data-kind].is-back {
+  animation: filter-back 150ms ease;
+}
+
+@keyframes filter-back {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (width < 800px) {
+  .filter {
+    display: flex;
+    padding: 2px;
+    border-radius: var(--r-segment);
+    background: var(--fill-3);
+  }
+
+  .filter__knob {
+    top: 2px;
+    bottom: 2px;
+    border-radius: var(--r-segment-knob);
+    box-shadow: var(--shadow-raised-phone);
+  }
+
+  .filter__option {
+    flex: 1;
+    height: 1.875rem;
+    padding: 0 0.5rem;
+    border-radius: var(--r-segment-knob);
+    color: var(--ink-2);
+    font-size: var(--fs-label);
+  }
+}
+
+@media (scripting: none) {
+  .filter {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-kind].is-back {
+    animation: none;
+  }
+}

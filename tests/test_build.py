@@ -3,6 +3,7 @@ from html import escape, unescape
 from pathlib import Path
 
 import pytest
+from blog_posts import add_posts
 from conftest import edit
 from PIL import Image
 
@@ -92,6 +93,22 @@ def test_internal_links_work_with_any_base_path(
     build(out, content)
     assert check_site(out, url) == []
     assert f'href="{base}en/"' in (out / "index.html").read_text(encoding="utf-8")
+
+
+def test_blog_has_its_posts_and_a_feed_per_language(content: Path, tmp_path: Path) -> None:
+    add_posts(content)
+    out = tmp_path / "dist"
+    build(out, content)
+    assert check_site(out, "https://exemplo.github.io/portfolio/") == []
+    for folder in ("blog", "en/blog"):
+        assert (out / folder / "rss.xml").read_text("utf-8").startswith("<?xml")
+        assert (out / folder / "intervalos" / "index.html").is_file()
+    assert not (out / "en/blog/cinco-linhas").exists()
+
+
+def test_unpublished_blog_has_no_feed(site: Path) -> None:
+    assert not (site / "blog").exists()
+    assert "rss" not in (site / "index.html").read_text("utf-8")
 
 
 def test_templates_never_write_root_paths() -> None:

@@ -1,0 +1,537 @@
+/* Índice do blog (DESIGN.md › Blog index): a capa do ensaio mais novo, o filtro e os posts
+   por ano */
+.blog {
+  padding-top: 2.5rem;
+}
+
+.blog-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3rem;
+}
+
+.blog-head__lede {
+  max-width: 34em;
+  margin-top: 0.875rem;
+  color: var(--ink);
+
+  & span {
+    color: var(--mute);
+  }
+}
+
+.blog-sub {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  text-align: right;
+}
+
+.blog-sub__title,
+.blog-sub__help {
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+
+.blog-sub__help {
+  max-width: 21em;
+  line-height: 1.45;
+}
+
+/* A capa: a figura do ensaio e o título, a célula inteira é o link */
+.blog-cover {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 35rem) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  margin-top: 2.25rem;
+  padding: 1.25rem 3rem 1.25rem 1.25rem;
+  border-radius: var(--r-card);
+  background: var(--surface);
+
+  &:has(.blog-cover__title a:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+.blog-cover--text {
+  grid-template-columns: minmax(0, 46rem);
+  padding: 2rem 3rem;
+}
+
+.blog-cover__figure {
+  overflow: hidden;
+  border-radius: var(--r-track);
+  background: var(--bg);
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.blog-cover__when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+
+.blog-cover__title {
+  margin-top: 0.75rem;
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+
+  & a {
+    color: var(--ink);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--r-card);
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+}
+
+.blog-cover__dek {
+  margin-top: 0.625rem;
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.blog-cover__read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 1.125rem;
+  color: var(--ink);
+  font-size: var(--fs-list-title);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--hair-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--dur-hover) ease;
+
+  .blog-cover:hover & {
+    text-decoration-color: currentColor;
+  }
+
+  & svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* A lista: anos, e o filtro no alto à direita, na altura do primeiro ano */
+.blog-list {
+  position: relative;
+  margin-top: 2.75rem;
+
+  & > .filter {
+    position: absolute;
+    top: -0.25rem;
+    right: 0;
+    z-index: 1;
+  }
+}
+
+.blog-year + .blog-year {
+  margin-top: 2.75rem;
+}
+
+.blog-year__title {
+  margin-bottom: 0.375rem;
+  font-family: var(--display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.blog-row {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--hair);
+  }
+}
+
+.blog-row__link {
+  display: grid;
+  grid-template-columns: 4.5rem 6.5rem minmax(0, 1fr) 9.375rem;
+  gap: 1.5rem;
+  align-items: center;
+  margin: 0 -0.75rem;
+  padding: 0.875rem 0.75rem;
+  border-radius: var(--r-track);
+  color: var(--ink);
+  transition: background-color var(--dur-hover) ease;
+
+  &:hover {
+    background: var(--surface);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.blog-row__thumb {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 3.375rem;
+  overflow: hidden;
+  border-radius: var(--r-thumb);
+  background: var(--surface);
+  transition: background-color var(--dur-hover) ease;
+
+  .blog-row__link:hover & {
+    background: var(--bg);
+  }
+
+  & picture,
+  & img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.blog-row__thumb--none {
+  background: none;
+
+  .blog-row__link:hover & {
+    background: none;
+  }
+}
+
+.blog-row__date {
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+
+.blog-row__title {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+
+.blog-row__dek {
+  display: block;
+  margin-top: 3px;
+  color: var(--mute);
+  font-size: var(--fs-list-title);
+  line-height: 1.45;
+}
+
+.blog-row__meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  color: var(--mute);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+}
+
+/* Só notas: a coluna das miniaturas sai e a grade se fecha */
+:is(.blog-list--notes, .blog-list[data-filter="note"]) {
+  & .blog-row__link {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 9.375rem;
+  }
+
+  & .blog-row__thumb {
+    display: none;
+  }
+}
+
+@media (width < 1100px) {
+  .blog-cover {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+
+  .blog-row__link {
+    grid-template-columns: 4.5rem 5.5rem minmax(0, 1fr) 8.75rem;
+    gap: 1.25rem;
+  }
+
+  :is(.blog-list--notes, .blog-list[data-filter="note"]) .blog-row__link {
+    grid-template-columns: 5.5rem minmax(0, 1fr) 8.75rem;
+  }
+}
+
+@media (width < 900px) {
+  .blog-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .blog-sub {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .blog-cover,
+  .blog-cover--text {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1rem 1rem 1.75rem;
+  }
+
+  .blog-cover__figure {
+    order: 2;
+  }
+
+  .blog-list > .filter {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .blog-row__link,
+  :is(.blog-list--notes, .blog-list[data-filter="note"]) .blog-row__link {
+    grid-template:
+      "thumb main main" auto
+      "thumb date meta" auto / 4.5rem auto minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+  }
+
+  .blog-row__thumb {
+    grid-area: thumb;
+    align-self: start;
+  }
+
+  .blog-row__main {
+    grid-area: main;
+  }
+
+  .blog-row__date {
+    grid-area: date;
+  }
+
+  .blog-row__meta {
+    grid-area: meta;
+    justify-content: flex-start;
+  }
+}
+
+/* Celular: a capa num cartão branco, listas agrupadas por ano sob cabeçalhos presos */
+@media (width < 800px) {
+  .blog {
+    padding-top: 0.375rem;
+  }
+
+  .blog-head {
+    display: block;
+  }
+
+  .blog-head__lede {
+    margin-top: 0.375rem;
+
+    & span {
+      color: var(--mute-grouped);
+    }
+  }
+
+  .blog-sub-group {
+    margin-top: 1.375rem;
+  }
+
+  .blog-cover,
+  .blog-cover--text {
+    display: block;
+    margin-top: 1.375rem;
+    padding: 0;
+    overflow: hidden;
+    background: var(--bg);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-press) var(--ease-out);
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+
+  .blog-cover__figure {
+    margin: 1.125rem 0.875rem 0.25rem 0.75rem;
+    border-radius: var(--r-group);
+  }
+
+  .blog-cover__text {
+    padding: 0.75rem 1rem 1.125rem;
+  }
+
+  .blog-cover__title {
+    font-size: var(--fs-title);
+  }
+
+  .blog-cover__dek {
+    font-size: var(--fs-list-title);
+  }
+
+  .blog-cover__read {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.875rem;
+    padding-top: 0.75rem;
+    border-top: 0.5px solid var(--separator);
+    text-decoration: none;
+
+    & svg {
+      color: var(--chevron);
+    }
+  }
+
+  .blog-list {
+    margin-top: 1.625rem;
+  }
+
+  .blog-list > .filter {
+    margin-bottom: 1.375rem;
+  }
+
+  .blog-year + .blog-year {
+    margin-top: 1.125rem;
+  }
+
+  .blog-year__title {
+    position: sticky;
+    top: calc(var(--bar-height-phone) + var(--safe-top));
+    z-index: 20;
+    margin: 0 calc(-1 * var(--space-phone-gutter)) 0.625rem;
+    padding: 0.5rem 1.5rem 0.375rem;
+    background: var(--glass-grouped);
+    -webkit-backdrop-filter: var(--glass-bar-filter);
+    backdrop-filter: var(--glass-bar-filter);
+    font-size: var(--fs-title);
+  }
+
+  .blog-rows {
+    overflow: hidden;
+    border-radius: var(--r-group);
+    background: var(--bg);
+  }
+
+  .blog-row::before {
+    inset: 0 0 auto 1rem;
+    height: 0.5px;
+    background: var(--separator);
+  }
+
+  .blog-row:first-child::before,
+  .blog-row:not([hidden]) ~ .blog-row[hidden] + .blog-row::before {
+    display: none;
+  }
+
+  .blog-row__link,
+  :is(.blog-list--notes, .blog-list[data-filter="note"]) .blog-row__link {
+    grid-template:
+      "main main main thumb" auto
+      "tag date min thumb" auto / auto auto minmax(0, 1fr) auto;
+    gap: 0.375rem 0.5rem;
+    margin: 0;
+    padding: 0.75rem 0.875rem 0.75rem 1rem;
+    border-radius: 0;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover {
+      background: none;
+    }
+
+    &:active {
+      background: var(--row-pressed);
+    }
+  }
+
+  .blog-row__main {
+    grid-area: main;
+  }
+
+  .blog-row__meta {
+    display: contents;
+  }
+
+  .blog-row__meta .tag {
+    grid-area: tag;
+  }
+
+  .blog-row__date {
+    grid-area: date;
+    color: var(--mute-grouped);
+    font-size: var(--fs-label);
+  }
+
+  .blog-row__meta > .num {
+    grid-area: min;
+    color: var(--mute-grouped);
+    font-size: var(--fs-label);
+
+    &::before {
+      content: "· ";
+    }
+  }
+
+  .blog-row__title {
+    font-size: var(--fs-list-title);
+  }
+
+  .blog-row__dek {
+    color: var(--mute-grouped);
+    font-size: var(--fs-label);
+  }
+
+  .blog-row__thumb {
+    grid-area: thumb;
+    align-self: center;
+    width: 4rem;
+    height: 3rem;
+    background: var(--grouped);
+
+    .blog-row__link:hover & {
+      background: var(--grouped);
+    }
+  }
+
+  .blog-row__thumb--none,
+  .blog-row__link:hover .blog-row__thumb--none {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .blog-year__title {
+    background: var(--grouped);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
