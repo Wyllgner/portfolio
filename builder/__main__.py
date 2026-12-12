@@ -1,11 +1,13 @@
-"""Linha de comando: python -m builder build | serve | check."""
+"""Linha de comando: python -m builder build | serve | check | cv-check."""
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
-from builder.build import CONTENT, DEFAULT_OUT, build
+from builder.build import CONTENT, DEFAULT_OUT, ROOT, build
 from builder.check import check_site
+from builder.cv import stale
 from builder.load import ContentError, load_site
 from builder.serve import serve
 
@@ -25,6 +27,8 @@ def main(argv: list[str] | None = None) -> int:
     check_cmd = commands.add_parser("check", help="links, âncoras e orçamento do dist/")
     check_cmd.add_argument("--out", type=Path, default=DEFAULT_OUT)
 
+    commands.add_parser("cv-check", help="avisa se os dados do CV mudaram depois dos PDFs")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
@@ -32,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{len(files)} arquivo(s) em {args.out}")
         elif args.command == "serve":
             serve(args.out, args.port)
+        elif args.command == "cv-check":
+            _cv_check()
         else:
             return _check(args.out)
     except ContentError as error:
@@ -49,6 +55,17 @@ def _check(out: Path) -> int:
     pages = len(list(out.rglob("*.html")))
     print(f"{pages} página(s) conferida(s), {len(problems)} problema(s)")
     return 1 if problems else 0
+
+
+def _cv_check() -> None:
+    """Só avisa: o PDF sai do LaTeX e cabe a você recompilar (seção 3.9 do plano)."""
+    changed = stale(ROOT)
+    actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    for name in changed:
+        message = f"{name} mudou depois do último PDF do CV; recompile o LaTeX e copie os PDFs"
+        print(f"::warning file={name},title=CV desatualizado?::{message}" if actions else message)
+    if not changed:
+        print("CV em dia com os dados")
 
 
 if __name__ == "__main__":

@@ -29,8 +29,9 @@ Para comparar com o protótipo, aponte para a pasta dele: `PROTOTIPOS=/caminho/p
 | `content/` | os dados e os textos do site; as regras estão em [`content/README.md`](content/README.md) |
 | `templates/` | as páginas, em Jinja; todo link passa por `url()`, nunca começa com `/` |
 | `static/` | CSS (por camadas), JS, fontes com as licenças, ícones e imagens originais; o build põe hash nos nomes |
+| `static/cv/` | `cv-pt.pdf` e `cv-en.pdf`, compilados do LaTeX (que fica fora deste repositório); o build deixa só título e autor nos metadados e publica em `cv/<nome>-cv-<idioma>.pdf`. `make cv-check` avisa se os dados mudaram depois deles |
 | `i18n/` | os textos da interface, `pt.yaml` e `en.yaml`, com as mesmas chaves |
-| `builder/` | o gerador: `python -m builder build` ou `serve` |
+| `builder/` | o gerador: `python -m builder build`, `serve`, `check` ou `cv-check` |
 | `tests/` | testes do gerador e dos hooks |
 | `scripts/` | hooks do pre-commit |
 | `dist/` | o site gerado; não vai para o git |

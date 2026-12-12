@@ -1,5 +1,5 @@
 # Atalhos do projeto. Precisa do uv: https://docs.astral.sh/uv/
-.PHONY: setup tools dev build test lint check site-check clean
+.PHONY: setup tools dev build test lint check site-check cv-check clean
 
 setup:  ## instala as dependências travadas e o pre-commit
 	uv sync --locked
@@ -22,13 +22,16 @@ lint:  ## estilo e formatação
 	uv run ruff check .
 	uv run ruff format --check .
 
-check: lint build test site-check  ## tudo o que o CI confere
+check: lint build cv-check test site-check  ## tudo o que o CI confere
 
 site-check: build  ## links, orçamento, HTML, axe e Lighthouse do dist/; precisa de make tools
 	uv run python -m builder check
 	java -jar tools/checks/node_modules/vnu-jar/build/dist/vnu.jar --errors-only --skip-non-html dist/
 	uv run pytest -m browser
 	uv run python -m scripts.lighthouse
+
+cv-check:  ## avisa se os dados do CV mudaram depois dos PDFs (não falha)
+	uv run python -m builder cv-check
 
 clean:  ## apaga dist/
 	rm -rf dist
