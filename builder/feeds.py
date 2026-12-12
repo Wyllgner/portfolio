@@ -55,6 +55,11 @@ def routes_json(site: Site, stats: Stats, strings: Strings, url: str) -> dict[La
             for anchor, school in stats.career.education:
                 words = [*_both(school.degree), *_both(school.institution), *_both(school.short)]
                 items.append(_inside("path", school.short.get(lang), path + "#" + anchor, words))
+        if site.config.is_published("publications"):
+            page = url + section_path("publications", lang)
+            for pub in site.publications:
+                words = [pub.title, pub.venue, *(_both(pub.venue_short) if pub.venue_short else [])]
+                items.append(_inside("publications", pub.title, page + "#" + pub.key, words))
         result[lang] = items
     return result
 
