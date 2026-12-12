@@ -48,7 +48,6 @@ export function init(button) {
     status.setAttribute('role', 'status');
     document.body.append(status);
   }
-  button.hidden = false;
   const label = button.querySelector('[data-copy-label]');
   const idle = label ? [...label.childNodes].map((node) => node.cloneNode(true)) : [];
   /** @type {number | undefined} */

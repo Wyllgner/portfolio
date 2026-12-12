@@ -39,6 +39,13 @@
   }
 }
 
+/* Sem JS não copia: some (e não aparece depois, empurrando a página, quando o JS chega). */
+@media (scripting: none) {
+  [data-behavior="copy"] {
+    display: none !important;
+  }
+}
+
 .copy__done,
 .is-done .copy__icon {
   display: none;
