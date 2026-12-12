@@ -206,3 +206,5 @@ nf:
     blog: Ensaios e notas sobre o que estudo
     path: "Pesquisa e indústria desde {since}, e o CV"
     recruiters: O essencial em uma página, com contato
+seo:
+  image_alt: "Retrato de {name} ao lado do nome, do cargo e da frase “{headline}”"

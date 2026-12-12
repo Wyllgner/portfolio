@@ -14,6 +14,21 @@
 <link rel="alternate" hreflang="{{ code }}" href="{{ href }}">
 {% endfor %}
 <link rel="alternate" hreflang="x-default" href="{{ x_default }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.profile.name }}">
+<meta property="og:title" content="{{ self.title() | trim }}">
+<meta property="og:description" content="{{ self.description() | trim }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:locale" content="{{ og_locales[lang] }}">
+{% for code in alternates if code != lang %}
+<meta property="og:locale:alternate" content="{{ og_locales[code] }}">
+{% endfor %}
+<meta property="og:image" content="{{ share_image }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ t('seo.image_alt').format(name=site.profile.name, headline=site.profile.headline.get(lang)) }}">
+<meta name="twitter:card" content="summary_large_image">
 {% endblock %}
 <link rel="preload" href="{{ asset('fonts/wix-madefor-display-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ asset('fonts/wix-madefor-text-latin.woff2') }}" as="font" type="font/woff2" crossorigin>

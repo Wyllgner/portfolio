@@ -19,6 +19,7 @@ from builder.models import LANGS, Lang, Section, YearMonth
 from builder.routes import Route, alternates, not_found_route, section_path
 
 HTML_LANG: dict[Lang, str] = {"pt": "pt-BR", "en": "en"}
+OG_LOCALE: dict[Lang, str] = {"pt": "pt_BR", "en": "en_US"}
 PARENT_SECTION: dict[str, Section] = {"project": "projects", "post": "blog", "recruiters": "home"}
 TAB_ICONS: dict[Section, str] = {
     "home": "t-home",
@@ -102,6 +103,11 @@ class Renderer:
     def absolute(self, path: str) -> str:
         return self.site.config.url + path.removeprefix("/")
 
+    def share_image(self, lang: Lang) -> str:
+        """O cartão de compartilhamento do idioma (make og), com endereço completo."""
+        url = self.assets.url(f"img/og-{lang}.jpg")
+        return self.absolute(url.removeprefix(self.site.config.base_path))
+
     def link(self, section: Section, lang: Lang) -> str | None:
         published = self.site.config.is_published(section)
         return self.url(section_path(section, lang)) if published else None
@@ -159,6 +165,8 @@ class Renderer:
             "alternates": {lang: self.url(r.path) for lang, r in pairs.items()},
             "hreflang": {HTML_LANG[lang]: self.absolute(r.path) for lang, r in pairs.items()},
             "x_default": self.absolute(pairs["pt"].path),
+            "og_locales": OG_LOCALE,
+            "share_image": self.share_image(route.lang),
         }
 
     def page(self, route: Route, extra: dict[str, Any] | None = None) -> str:

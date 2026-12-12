@@ -1,5 +1,5 @@
 # Atalhos do projeto. Precisa do uv: https://docs.astral.sh/uv/
-.PHONY: setup tools dev build test lint check site-check cv-check clean
+.PHONY: setup tools dev build test lint check site-check cv-check og clean
 
 setup:  ## instala as dependências travadas e o pre-commit
 	uv sync --locked
@@ -32,6 +32,9 @@ site-check: build  ## links, orçamento, HTML, axe e Lighthouse do dist/; precis
 
 cv-check:  ## avisa se os dados do CV mudaram depois dos PDFs (não falha)
 	uv run python -m builder cv-check
+
+og:  ## fotografa o cartão de compartilhamento em static/img/og-pt.jpg e og-en.jpg; precisa de make tools
+	uv run python -m scripts.og
 
 clean:  ## apaga dist/
 	rm -rf dist
