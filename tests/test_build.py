@@ -26,6 +26,12 @@ def test_not_found_page_and_its_routes_are_built(site: Path) -> None:
     assert (site / "routes.json").read_text("utf-8").startswith('{"pt":[{"page":"home"')
 
 
+def test_sitemap_and_robots_are_built(site: Path) -> None:
+    sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
+    assert sitemap.count("<url>") == len(list(site.rglob("index.html")))
+    assert "Sitemap: https://" in (site / "robots.txt").read_text(encoding="utf-8")
+
+
 def test_build_replaces_old_output(tmp_path: Path) -> None:
     out = tmp_path / "dist"
     out.mkdir()

@@ -1,13 +1,17 @@
 from datetime import date
 from pathlib import Path
+from xml.etree import ElementTree
 
 from conftest import edit
 
 from builder.build import I18N
 from builder.derive import derive
-from builder.feeds import routes_json
+from builder.feeds import robots_txt, routes_json, sitemap_xml
 from builder.i18n import load_i18n
 from builder.load import load_site
+from builder.routes import site_routes
+
+NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "xhtml": "http://www.w3.org/1999/xhtml"}
 
 
 def known(content: Path) -> dict:
@@ -35,3 +39,29 @@ def test_path_brings_its_entries(content: Path) -> None:
     assert inside[0]["url"].startswith("/portfolio/en/path/#")
     assert inside[0]["words"] == "Pesquisadora Researcher Universidade"
     assert inside[2]["words"] == "Bacharelado BSc Universidade"
+
+
+def test_sitemap_lists_each_page_with_its_languages(content: Path) -> None:
+    edit(content, "site.yaml", "published: [home]", "published: [home, path]")
+    routes = site_routes(load_site(content))
+    xml = sitemap_xml(routes, "https://exemplo.github.io/portfolio/")
+    root = ElementTree.fromstring(xml)
+    urls = root.findall("sm:url", NS)
+    assert [u.findtext("sm:loc", namespaces=NS) for u in urls] == [
+        "https://exemplo.github.io/portfolio/",
+        "https://exemplo.github.io/portfolio/en/",
+        "https://exemplo.github.io/portfolio/trajetoria/",
+        "https://exemplo.github.io/portfolio/en/path/",
+    ]
+    links = {link.get("hreflang"): link.get("href") for link in urls[3].findall("xhtml:link", NS)}
+    assert links == {
+        "pt-BR": "https://exemplo.github.io/portfolio/trajetoria/",
+        "en": "https://exemplo.github.io/portfolio/en/path/",
+        "x-default": "https://exemplo.github.io/portfolio/trajetoria/",
+    }
+
+
+def test_robots_points_to_the_sitemap() -> None:
+    assert robots_txt("https://exemplo.com.br/") == (
+        "User-agent: *\nAllow: /\n\nSitemap: https://exemplo.com.br/sitemap.xml\n"
+    )
