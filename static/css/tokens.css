@@ -67,6 +67,11 @@
   --tabbar-solid: #f9f9fb;
   --scrim: rgba(0, 0, 0, 0.28);
 
+  /* Controles sobre foto: vidro escuro, com o botão escolhido em branco */
+  --glass-dark: rgba(0, 0, 0, 0.42);
+  --glass-dark-filter: blur(14px);
+  --knob-on-dark: rgba(255, 255, 255, 0.94);
+
   /* Avatar sem foto: o monograma dos Contatos */
   --monogram-top: #7f838c;
   --monogram-bottom: #62666e;
@@ -184,6 +189,8 @@
     --glass-tabbar: var(--tabbar-solid);
     --glass-bar-filter: none;
     --glass-panel-filter: none;
+    --glass-dark: rgba(0, 0, 0, 0.55);
+    --glass-dark-filter: none;
   }
 }
 

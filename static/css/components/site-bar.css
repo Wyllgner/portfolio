@@ -217,4 +217,35 @@
       display: none;
     }
   }
+
+  /* Sobre a foto do Início: idioma em vidro escuro; o CV volta quando a capa sai da tela */
+  .site-bar--cover .site-bar__cv {
+    transition:
+      opacity var(--dur-pop) ease,
+      transform 260ms var(--ease-out);
+  }
+
+  .site-bar--cover.is-top {
+    .lang-switch {
+      background: var(--glass-dark);
+      -webkit-backdrop-filter: var(--glass-dark-filter);
+      backdrop-filter: var(--glass-dark-filter);
+    }
+
+    .lang-switch__item {
+      color: var(--on-ink);
+
+      &[aria-current] {
+        background: var(--knob-on-dark);
+        color: var(--ink);
+      }
+    }
+
+    .site-bar__cv {
+      opacity: 0;
+      transform: scale(0.8);
+      pointer-events: none;
+      visibility: hidden;
+    }
+  }
 }
