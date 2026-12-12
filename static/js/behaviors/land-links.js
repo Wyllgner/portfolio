@@ -1,9 +1,10 @@
 // @ts-check
-// Artigos e prêmios apontam uns para os outros: a etiqueta de prêmio leva ao prêmio, "Ver o
-// artigo" leva ao artigo, e o alvo acende na cor dele. Na folha do celular, o prêmio fecha a
-// folha antes de ir. Quem chega por um endereço com âncora também vê o alvo acender.
+// Links que pousam (data-land): levam o alvo ao meio da tela e o acendem na cor dele. Num
+// popover ou numa folha, fecham primeiro e só então vão. Quem chega por um endereço que
+// aponta para um alvo de pouso (tabindex="-1") também o vê acender.
 
 import { jump, target } from '../land.js';
+import { hide } from './popover.js';
 
 /** @param {HTMLElement} root */
 export function init(root) {
@@ -18,9 +19,10 @@ export function init(root) {
       /** @type {HTMLElement | null} */ (sheet.querySelector('[data-sheet-close]'))?.click();
       return;
     }
+    if (hit.link.closest('[popover]')) hide();
     jump(hit.found, hit.link.hash);
   });
 
   const arrived = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (arrived && arrived.matches('.paper, .award')) jump(arrived, location.hash);
+  if (arrived && arrived.getAttribute('tabindex') === '-1') jump(arrived, location.hash);
 }

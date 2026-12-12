@@ -79,6 +79,17 @@ function listen() {
   desktop.addEventListener('change', () => close());
 }
 
+/** Abre um painel a partir de um gatilho; o mesmo gatilho de novo fecha. */
+export function show(/** @type {HTMLElement} */ trigger, /** @type {HTMLElement} */ panel) {
+  listen();
+  if (current?.trigger === trigger) close();
+  else open(trigger, panel);
+}
+
+export function hide() {
+  close();
+}
+
 /** @param {HTMLElement} trigger */
 export function init(trigger) {
   const panel = document.getElementById(trigger.dataset.popover ?? '');

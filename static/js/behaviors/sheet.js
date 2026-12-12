@@ -128,6 +128,21 @@ function setup(sheet) {
   const body = sheet.querySelector('.sheet__body');
 
   sheet.querySelector('[data-sheet-close]')?.addEventListener('click', () => close(sheet, state));
+  // Um link da folha para dentro da página (data-sheet-go) fecha a folha e então vai.
+  sheet.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[data-sheet-go]') : null;
+    if (!(link instanceof HTMLAnchorElement)) return;
+    event.preventDefault();
+    sheet.addEventListener(
+      'close',
+      () => {
+        document.getElementById(decodeURIComponent(link.hash.slice(1)))?.scrollIntoView();
+        history.replaceState(history.state, '', link.hash);
+      },
+      { once: true },
+    );
+    close(sheet, state);
+  });
   sheet.addEventListener('cancel', (event) => {
     event.preventDefault();
     close(sheet, state);
@@ -204,6 +219,12 @@ function setup(sheet) {
   };
   sheet.addEventListener('pointerup', release);
   sheet.addEventListener('pointercancel', release);
+}
+
+/** Abre a folha a partir de um gatilho, sem depender de data-sheet. */
+export function show(/** @type {HTMLDialogElement} */ sheet, /** @type {HTMLElement} */ trigger) {
+  if (!states.has(sheet)) setup(sheet);
+  open(sheet, trigger);
 }
 
 /** @param {HTMLElement} trigger */
