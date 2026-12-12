@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "partials/icon.html" import icon %}
+{% from "partials/picture.html" import picture %}
+{% from "partials/copy.html" import copy_button with context %}
+{% from "partials/sheet.html" import sheet with context %}
+{% from "partials/blog.html" import kind_tag, minutes, day_month with context %}
+{% set item = page.item %}
+{% set post = item.post %}
+{% set meta = post.meta %}
+{% set body = page.body %}
+{% set cite = page.cite %}
+{% set essay = post.kind == "essay" %}
+{% set blog_url = section_url("blog") %}
+{% set back = {"href": blog_url, "label": t("nav.blog")} %}
+{% set nav_title = t("blog.kind." ~ post.kind) %}
+{% set photo = image(site.profile.photo.file) %}
+{% set ns = namespace(toc=[]) %}
+{% if essay %}{% set ns.toc = ns.toc + [("resumo", "", t("post.abstract"))] %}{% endif %}
+{% for heading in body.headings %}{% set ns.toc = ns.toc + [(heading.id, loop.index, heading.text)] %}{% endfor %}
+{% if body.notes %}{% set ns.toc = ns.toc + [("notas", "", t("post.notes"))] %}{% endif %}
+{% set ns.toc = ns.toc + [("citar", "", t("post.cite"))] %}
+{% set toc = ns.toc if body.headings | length >= 2 else [] %}
+{% block title %}{{ meta.title }} · {{ site.profile.name }}{% endblock %}
+{% block description %}{{ meta.summary }}{% endblock %}
+
+{% macro toc_link(anchor, n, text, class, go=false) %}<a class="{{ class }}" href="#{{ anchor }}"{% if go %} data-sheet-go{% endif %}><span class="sec-num num">{{ n }}</span><span>{{ text }}</span></a>{% endmacro %}
+
+{% block main %}
+<div class="post stage" data-behavior="land-links">
+<nav class="post-crumb only-desktop" aria-label="{{ t('post.crumb') }}"><a href="{{ blog_url }}">{{ icon("i-left") }}{{ t("nav.blog") }}</a><span aria-hidden="true">/</span><span>{{ t("blog.kinds." ~ post.kind) }}</span></nav>
+
+<div class="post-grid{% if not toc %} post-grid--single{% endif %}">
+{% if toc %}
+<nav class="post-toc" aria-labelledby="post-toc-title" data-behavior="page-index" id="sumario">
+<h2 class="post-toc__title" id="post-toc-title">{{ t("post.contents") }}</h2>
+<ol class="post-toc__items">
+{% for anchor, n, text in toc %}
+<li>{{ toc_link(anchor, n, text, "post-toc__link") }}</li>
+{% endfor %}
+</ol>
+{% if feed %}
+<p class="post-toc__foot"><a href="{{ feed }}" type="application/rss+xml">{{ icon("i-rss") }}{{ t("blog.subscribe_button") }}</a></p>
+{% endif %}
+</nav>
+{% endif %}
+
+<article class="post-doc">
+<p class="post-meta">{{ kind_tag(post.kind) }}<time datetime="{{ meta.date.isoformat() }}">{{ dmy(meta.date) }}</time><span aria-hidden="true">·</span><span>{{ minutes(post, long=true) }}</span></p>
+<h1 class="post-title">{{ meta.title }}</h1>
+<p class="post-by">{{ picture(photo, "", sizes="26px", class="post-by__photo") }}{{ site.profile.name }}</p>
+
+{% if toc %}
+<div class="post-tocbar only-phone">
+<a class="post-tocpill" href="#{{ toc[0][0] }}" data-behavior="sheet" data-sheet="folha-sumario"><span class="sr-only">{{ t("post.contents") }}: </span><span class="sec-num num" data-index-num></span><span class="post-tocpill__title" data-index-label>{{ t("post.contents") }}</span>{{ icon("i-chevd") }}</a>
+</div>
+{% endif %}
+
+{% if essay %}
+<section class="post-abstract" id="resumo" aria-labelledby="resumo-title">
+<h2 class="post-abstract__title" id="resumo-title">{{ t("post.abstract") }}</h2>
+<p>{{ meta.summary }}</p>
+{% if meta.keywords %}
+<p class="post-abstract__keywords"><b>{{ t("post.keywords") }}</b> {{ meta.keywords | join(" · ") }}</p>
+{% endif %}
+</section>
+{% endif %}
+
+<div class="post-body article article--numbered t-prose" data-behavior="notes code-copy">
+{{ body.html }}
+</div>
+
+{% if body.notes %}
+<section class="post-notes" id="notas" aria-labelledby="notas-title">
+<h2 class="post-section-title" id="notas-title">{{ t("post.notes") }}</h2>
+{{ body.notes }}
+</section>
+{% endif %}
+
+<section class="post-cite" id="citar" aria-labelledby="citar-title">
+<h2 class="post-section-title" id="citar-title">{{ t("post.cite") }}</h2>
+<div class="cite">
+<fieldset class="cite__formats">
+<legend class="sr-only">{{ t("post.cite_format") }}</legend>
+<input class="sr-only" type="radio" name="cite" id="cite-text" checked><label for="cite-text">{{ t("post.cite_text") }}</label>
+<input class="sr-only" type="radio" name="cite" id="cite-bib"><label for="cite-bib">{{ t("post.cite_bibtex") }}</label>
+</fieldset>
+<div class="cite__panel cite__panel--text">
+<p class="cite__text" id="cite-text-body">{{ cite.before }}<i>{{ cite.source }}</i>{{ cite.after }}</p>
+{{ copy_button(cite.text, t("post.cite_what"), t("post.cite_done"), select="#cite-text-body", class="cite__copy") }}
+</div>
+<div class="cite__panel cite__panel--bib">
+<pre class="code cite__bib" id="cite-bib-body" tabindex="0"><code>{{ cite.bibtex }}</code></pre>
+{{ copy_button(cite.bibtex, t("post.cite_what"), t("post.cite_done"), select="#cite-bib-body", class="cite__copy") }}
+</div>
+</div>
+</section>
+
+<div class="post-close">
+<section class="post-author" aria-label="{{ t('post.author') }}">
+<div class="post-author__top">{{ picture(photo, "", sizes="48px", class="post-author__photo") }}<b>{{ site.profile.name }}</b></div>
+<p>{{ site.profile.role.get(lang) }}.</p>
+{% if site.profile.email or section_url("path") %}
+<p class="post-author__actions">
+{% if site.profile.email %}<a class="button button--md" href="mailto:{{ site.profile.email }}">{{ icon("i-mail") }}{{ t("post.write") }}</a>{% endif %}
+{% if section_url("path") %}<a class="text-link" href="{{ section_url('path') }}">{{ t("post.see_path") }}{{ icon("i-right") }}</a>{% endif %}
+</p>
+{% endif %}
+</section>
+{% if feed %}
+<section class="post-sub" aria-labelledby="post-sub-title">
+<h2 class="post-sub__title" id="post-sub-title">{{ t("blog.subscribe") }}</h2>
+<p>{{ t("blog.subscribe_lede") }}</p>
+<a class="button button--md" href="{{ feed }}" type="application/rss+xml">{{ icon("i-rss") }}{{ t("blog.subscribe_button") }}</a>
+</section>
+{% endif %}
+</div>
+
+{% if page.related %}
+<nav class="post-related" aria-labelledby="post-related-title">
+<div class="post-related__head"><h2 class="post-related__title" id="post-related-title">{{ t("post.related") }}</h2><a class="text-link only-desktop" href="{{ blog_url }}">{{ t("post.all_posts") }}{{ icon("i-right") }}</a></div>
+<ul class="post-related__list">
+{% for other in page.related %}
+{% set m = other.post.meta %}
+<li><a class="post-related__row" href="{{ other.url }}"><time class="num" datetime="{{ m.date.isoformat() }}">{{ dmy(m.date) }}</time><span class="post-related__main"><b>{{ m.title }}</b><span>{{ m.summary }}</span></span><span class="post-related__meta">{{ kind_tag(other.post.kind) }}<span class="num">{{ minutes(other.post) }}</span></span>{{ icon("i-chev", class="post-related__chev") }}</a></li>
+{% endfor %}
+<li class="only-phone"><a class="post-related__row post-related__all" href="{{ blog_url }}"><b>{{ t("post.all_posts") }}</b>{{ icon("i-chev", class="post-related__chev") }}</a></li>
+</ul>
+</nav>
+{% endif %}
+</article>
+</div>
+
+{% if body.notes %}
+<div class="popover note-pop" id="nota" popover="manual" role="dialog" aria-labelledby="nota-title">
+<b class="note-pop__title" id="nota-title" data-note-heading data-note-format="{{ t('md.note') }}"></b>
+<div class="note-pop__text" data-note-text></div>
+<a class="note-pop__go" href="#notas" data-note-go data-land>{{ t("post.see_note") }}{{ icon("i-down2") }}</a>
+</div>
+
+{% call sheet("folha-nota", t("post.notes")) %}
+<div class="note-card" data-note-text></div>
+<div class="group note-card__group"><a class="group__row" href="#notas" data-note-go data-land><span class="group__text"><b class="group__title">{{ t("post.see_note") }}</b></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a></div>
+{% endcall %}
+{% endif %}
+
+{% if toc %}
+{% call sheet("folha-sumario", t("post.contents")) %}
+<div class="group post-toc-sheet">
+{% for anchor, n, text in toc %}
+{{ toc_link(anchor, n, text, "group__row post-toc-sheet__row", go=true) }}
+{% endfor %}
+</div>
+{% endcall %}
+{% endif %}
+
+<template id="copiar-codigo">{{ copy_button("", "", t("post.code_done"), label=t("post.copy_code"), class="codecell__copy") }}</template>
+</div>
+{% endblock %}

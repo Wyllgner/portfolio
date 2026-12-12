@@ -9,7 +9,8 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from builder.assets import Assets
+from builder.assets import Assets, Picture
+from builder.blog import Citation, Post, citation, posts
 from builder.career import map_css
 from builder.cv import Cv
 from builder.derive import Stats
@@ -54,6 +55,21 @@ def initials(name: str) -> str:
 
 
 @dataclass(frozen=True)
+class PostItem:
+    post: Post
+    url: str
+    cover: Picture | None
+
+
+@dataclass(frozen=True)
+class PostPage:
+    item: PostItem
+    body: Rendered
+    related: list[PostItem]
+    cite: Citation
+
+
+@dataclass(frozen=True)
 class NavItem:
     section: Section
     label: str
@@ -80,6 +96,7 @@ class Renderer:
         """updated: o último commit dos dados que entram no CV e no resumo dos recrutadores."""
         self.site, self.stats, self.strings, self.routes = site, stats, strings, routes
         self.assets, self.cvs, self.updated = assets, cvs or {}, updated
+        self._posts: dict[Lang, list[PostItem]] = {}
         self.env = Environment(
             loader=FileSystemLoader(templates),
             autoescape=True,
@@ -169,12 +186,43 @@ class Renderer:
             "hreflang": {HTML_LANG[lang]: self.absolute(r.path) for lang, r in pairs.items()},
             "x_default": self.absolute(pairs["pt"].path),
             "og_locales": OG_LOCALE,
+            "feed": self.feed_url(route.lang) if self.site.config.is_published("blog") else None,
             "share_image": self.share_image(route.lang),
         }
 
     def page(self, route: Route, extra: dict[str, Any] | None = None) -> str:
         template = self.env.get_template(f"pages/{route.page}.html")
-        return template.render(self.context(route) | (extra or {}))
+        return template.render(self.context(route) | self.page_data(route) | (extra or {}))
+
+    def page_data(self, route: Route) -> dict[str, Any]:
+        if route.page == "blog":
+            return {"posts": self.posts(route.lang)}
+        if route.page == "post" and route.entry:
+            items = self.posts(route.lang)
+            item = next(i for i in items if i.post.entry == route.entry)
+            name = self.site.profile.name
+            blog = self.strings[route.lang]["blog.name"].format(name=name)
+            months = self.strings[route.lang]["date.months"].split()
+            cite = citation(item.post, name, blog, self.absolute(route.path), months)
+            related = [i for i in items if i is not item][:3]
+            return {"page": PostPage(item, self.markdown(item.post.doc), related, cite)}
+        return {}
+
+    def posts(self, lang: Lang) -> list[PostItem]:
+        """Os posts do idioma, do mais novo ao mais antigo, com endereço e capa."""
+        if lang not in self._posts:
+            items = []
+            for post in posts(self.site, lang):
+                doc = post.doc
+                cover = doc.meta.cover
+                image = self.assets.image(doc.source.parent / cover) if cover else None
+                href = self.url(f"{section_path('blog', lang)}{doc.slug}/")
+                items.append(PostItem(post, href, image))
+            self._posts[lang] = items
+        return self._posts[lang]
+
+    def feed_url(self, lang: Lang) -> str:
+        return self.url(f"{section_path('blog', lang)}rss.xml")
 
     def markdown(self, doc: Document, sizes: str = PROSE_SIZES) -> Rendered:
         """O corpo de um post ou projeto em HTML; um problema no texto vira erro de conteúdo."""

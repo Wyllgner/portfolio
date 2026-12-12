@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "partials/icon.html" import icon %}
+{% from "partials/picture.html" import picture %}
+{% from "partials/blog.html" import kind_tag, minutes, day_month with context %}
+{% set nav_title = t("nav.blog") %}
+{% set essays = posts | selectattr("post.kind", "equalto", "essay") | list %}
+{% set notes = posts | selectattr("post.kind", "equalto", "note") | list %}
+{% set lead = essays[0] if essays else none %}
+{% block title %}{{ t("nav.blog") }} · {{ site.profile.name }}{% endblock %}
+{% block description %}{{ t("blog.lede") }} {{ t("blog.lede_more") }}{% endblock %}
+
+{% block main %}
+<div class="blog stage">
+<section class="blog-head">
+<div>
+<h1 class="t-page-title">{{ t("nav.blog") }}</h1>
+<p class="blog-head__lede t-lede-page">{{ t("blog.lede") }} <span>{{ t("blog.lede_more") }}</span></p>
+</div>
+<div class="blog-sub only-desktop">
+<p class="blog-sub__title">{{ t("blog.subscribe") }}</p>
+<a class="button button--md" href="{{ feed }}" type="application/rss+xml">{{ icon("i-rss") }}{{ t("blog.subscribe_button") }}</a>
+<p class="blog-sub__help">{{ t("blog.subscribe_lede") }}</p>
+</div>
+<div class="group blog-sub-group only-phone">
+<a class="group__row" href="{{ feed }}" type="application/rss+xml"><span class="group__tile group__tile--soft">{{ icon("i-rss") }}</span><span class="group__text"><b class="group__title">{{ t("blog.subscribe_row") }}</b><span class="group__sub">{{ t("blog.subscribe_sub") }}</span></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a>
+</div>
+</section>
+
+{% if lead %}
+{% set meta = lead.post.meta %}
+<article class="blog-cover{% if not lead.cover %} blog-cover--text{% endif %}" aria-labelledby="blog-cover-title">
+{% if lead.cover %}
+<figure class="blog-cover__figure">{{ picture(lead.cover, meta.cover_alt, sizes="(width >= 800px) 35rem, 100vw") }}</figure>
+{% endif %}
+<div class="blog-cover__text">
+<p class="blog-cover__when">{{ kind_tag("essay") }}<span class="num"><time datetime="{{ meta.date.isoformat() }}">{{ dmy(meta.date) }}</time> · {{ minutes(lead.post) }}</span></p>
+<h2 class="blog-cover__title" id="blog-cover-title"><a href="{{ lead.url }}">{{ meta.title }}</a></h2>
+<p class="blog-cover__dek">{{ meta.summary }}</p>
+<span class="blog-cover__read" aria-hidden="true">{{ t("blog.read") }}{{ icon("i-right") }}</span>
+</div>
+</article>
+{% endif %}
+
+<div class="blog-list{% if not essays %} blog-list--notes{% endif %}">
+{% if essays and notes %}
+<div class="filter" role="group" aria-label="{{ t('blog.filter') }}" data-behavior="filter">
+<span class="filter__knob" aria-hidden="true"></span>
+<button type="button" class="filter__option" data-filter="" aria-pressed="true">{{ t("blog.all") }} <span class="filter__count num">{{ posts | length }}</span></button>
+{% for kind, group in [("essay", essays), ("note", notes)] %}
+<button type="button" class="filter__option" data-filter="{{ kind }}" data-hash="{{ t('blog.hash.' ~ kind) }}" aria-pressed="false">{{ t("blog.kinds." ~ kind) }} <span class="filter__count num">{{ group | length }}</span></button>
+{% endfor %}
+</div>
+{% endif %}
+{% for year, items in posts | groupby("post.date.year") | reverse %}
+<section class="blog-year" aria-labelledby="blog-y{{ year }}" data-filter-section>
+<h2 class="blog-year__title" id="blog-y{{ year }}">{{ year }}</h2>
+<ol class="blog-rows">
+{% for item in items %}
+{% set meta = item.post.meta %}
+<li class="blog-row" data-kind="{{ item.post.kind }}">
+<a class="blog-row__link" href="{{ item.url }}">
+<span class="blog-row__thumb{% if not item.cover %} blog-row__thumb--none{% endif %}" aria-hidden="true">{% if item.cover %}{{ picture(item.cover, "", sizes="58px") }}{% endif %}</span>
+<time class="blog-row__date num" datetime="{{ meta.date.isoformat() }}">{{ day_month(meta.date) }}</time>
+<span class="blog-row__main"><b class="blog-row__title">{{ meta.title }}</b><span class="blog-row__dek">{{ meta.summary }}</span></span>
+<span class="blog-row__meta">{{ kind_tag(item.post.kind) }}<span class="num">{{ minutes(item.post) }}</span></span>
+</a>
+</li>
+{% endfor %}
+</ol>
+</section>
+{% endfor %}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{# Peças do blog que o índice e o post dividem. #}
+{% macro kind_tag(kind) %}<span class="tag{% if kind == 'essay' %} tag--blog{% endif %}">{{ t("blog.kind." ~ kind) }}</span>{% endmacro %}
+
+{% macro minutes(post, long=false) %}{{ t("blog.minutes_long" if long else "blog.minutes").format(n=post.minutes) }}{% endmacro %}
+
+{% macro day_month(value) %}{{ value.day }} {{ t("date.months").split()[value.month - 1] }}{% endmacro %}
