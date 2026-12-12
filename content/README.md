@@ -5,7 +5,7 @@ Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se al
 | Arquivo | O que guarda |
 |---|---|
 | `site.yaml` | endereço do site, seções publicadas e a ordem do menu e da barra de abas |
-| `profile.yaml` | nome, cargo, cidade, apresentação, cartão "Agora", o que busco, contato, idiomas |
+| `profile.yaml` | nome, cargo, cidade, foto, apresentação, cartão "Agora", o que busco, contato, idiomas |
 | `path.yaml` | experiência e formação, com a faixa: `research` ou `industry` |
 | `tools.yaml` | ferramentas (nível e ano em que comecei), métodos e áreas |
 | `awards.yaml` | prêmios; `publication` liga o prêmio a uma chave do `.bib` |
@@ -22,6 +22,7 @@ Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se al
 - **Aspas:** texto com `:` ou vírgula dentro de `{ }` vai entre aspas.
 - **Números:** nada de digitar contagens ou anos de experiência; o build calcula.
 - **Público:** este repositório é público. Nada de telefone, endereço, documento ou e-mail pessoal.
+- **Foto:** o arquivo fica em `static/img/` e `photo.file` aponta para ele (`img/retrato.jpg`). O build gera as versões menores e tira os metadados delas, mas o arquivo em si também vai para o repositório: confira antes que ele não tem GPS (o pre-commit recusa).
 
 ## Endereço e seções
 

@@ -6,6 +6,7 @@ from conftest import edit
 
 from builder.build import ROOT, UnsafeOutputDirError, build
 from builder.check import check_site
+from builder.load import ContentError
 
 
 @pytest.fixture
@@ -79,3 +80,12 @@ def test_favicon_uses_the_initials(site: Path) -> None:
     svg = (site / href.group(1)).read_text(encoding="utf-8")
     assert ">WA</text>" in svg
     assert re.search(r'stop-color="#[0-9a-f]{6}"', svg)
+
+
+def test_photo_must_exist(content: Path, tmp_path: Path) -> None:
+    edit(content, "profile.yaml", "img/retrato.jpg", "img/nao-existe.jpg")
+    with pytest.raises(ContentError) as error:
+        build(tmp_path / "dist", content)
+    assert error.value.problems == [
+        "content/profile.yaml › photo.file: static/img/nao-existe.jpg não existe"
+    ]

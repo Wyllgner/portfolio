@@ -216,10 +216,16 @@ class Language(Model):
     note: OptText = None
 
 
+class Photo(Model):
+    file: str = Field(pattern=r"^img/[\w.-]+\.(jpe?g|png|webp)$")
+    alt: Text
+
+
 class Profile(Model):
     name: str = Field(min_length=1)
     role: Text
     city: Text
+    photo: Photo
     headline: Text
     lede: Text
     now: Now
