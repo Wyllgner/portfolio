@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% from "partials/icon.html" import icon %}
+{% from "partials/sheet.html" import sheet with context %}
+{% set r = stats.record %}
+{% set nav_title = t("nav.publications") %}
+{% set links = site.profile.links.model_dump() %}
+{% set ns = namespace(profiles=[], areas=[]) %}
+{% for key, name in [("scholar", "Google Scholar"), ("orcid", "ORCID"), ("lattes", "Lattes")] if links[key] %}{% set ns.profiles = ns.profiles + [(key, name)] %}{% endfor %}
+{% set profiles = ns.profiles %}
+{% for area in site.tools.areas %}{% set ns.areas = ns.areas + [area.get(lang) if loop.first else area.get(lang)[:1].lower() ~ area.get(lang)[1:]] %}{% endfor %}
+{% set lede = t("pubs.lede").format(papers=count(stats.peer_reviewed, "pubs.papers"), awards=count(stats.awards, "pubs.awards")) %}
+{% set themes = (t("home.pair").format(first=ns.areas[:-1] | join(", "), last=ns.areas[-1]) if ns.areas | length > 1 else ns.areas | join("")) ~ ("." if ns.areas else "") %}
+{% set highlights_id = t("pubs.highlights.id") %}
+{% set awards_id = t("pubs.awards_id") %}
+{% set cv_file = cvs.get(lang) %}
+{% block title %}{{ t("pubs.title") }} · {{ site.profile.name }}{% endblock %}
+{% block description %}{{ lede }} {{ themes }}{% endblock %}
+
+{% macro venue(pub) %}{{ pub.venue_short.get(lang) if pub.venue_short else pub.venue }}{% endmacro %}
+
+{% macro kind(pub) %}{{ t("pubs.kind." ~ pub.kind) }}{% if pub.accepted %} · {{ t("pubs.accepted") }}{% endif %}{% endmacro %}
+
+{% macro pdf_href(pub) %}{{ pub.pdf if "://" in pub.pdf else asset(pub.pdf) }}{% endmacro %}
+
+{% macro authors(pub) %}
+<p class="paper__authors">{% for author in r.authors[pub.key] %}{% if author.owner %}<b>{{ author.name }}</b>{% else %}{{ author.name }}{% endif %}{{ ", " if not loop.last }}{% endfor %}</p>
+{% endmacro %}
+
+{% macro awards_of(pub, class) %}
+{% for entry in r.won.get(pub.key, ()) %}
+<a class="tag tag--award {{ class }}" href="#{{ entry.anchor }}" data-land>{{ entry.award.title.get(lang) }}</a>
+{% endfor %}
+{% endmacro %}
+
+{% macro paper_links(pub) %}
+<p class="paper__links">{% if pub.pdf %}<a href="{{ pdf_href(pub) }}" aria-label="PDF · {{ pub.title }}">PDF</a>{% endif %}{% if pub.doi %}<a href="https://doi.org/{{ pub.doi }}" aria-label="DOI · {{ pub.title }}">DOI</a>{% elif pub.url %}<a href="{{ pub.url }}" aria-label="{{ t('pubs.online') }} · {{ pub.title }}">{{ t("pubs.online") }}</a>{% endif %}</p>
+{% endmacro %}
+
+{% macro opener(pub) %}
+{% set fallback = pdf_href(pub) if pub.pdf else ("https://doi.org/" ~ pub.doi) if pub.doi else pub.url or "#" ~ pub.key %}
+<a class="paper__open" href="{{ fallback }}" data-behavior="sheet" data-sheet="folha-{{ pub.key }}" aria-label="{{ pub.title }}">{{ icon("i-chev") }}</a>
+{% endmacro %}
+
+{% block main %}
+<div class="record stage" data-behavior="record">
+<nav class="record-index" aria-labelledby="record-index-title" data-behavior="page-index">
+<h2 class="record-index__title" id="record-index-title">{{ t("pubs.index") }}</h2>
+<ol class="record-index__items">
+{% if r.highlights %}
+<li><a class="record-index__link" href="#{{ highlights_id }}">{{ t("pubs.highlights.title") }}<span class="record-index__count num">{{ r.highlights | length }}</span></a></li>
+{% endif %}
+{% for year, pubs in r.years %}
+<li><a class="record-index__link" href="#y{{ year }}">{{ year }}<span class="record-index__count num">{{ pubs | length }}</span></a></li>
+{% endfor %}
+{% if r.awards %}
+<li><a class="record-index__link" href="#{{ awards_id }}">{{ t("pubs.awards_title") }}<span class="record-index__count num">{{ stats.awards }}</span></a></li>
+{% endif %}
+</ol>
+{% if profiles %}
+<ul class="record-index__profiles">
+{% for key, name in profiles %}
+<li><a href="{{ links[key] }}" rel="me">{{ name }}{{ icon("i-out") }}</a></li>
+{% endfor %}
+</ul>
+{% endif %}
+</nav>
+
+<div class="record__doc">
+<h1 class="t-page-title">{{ t("pubs.title") }}</h1>
+<p class="record__lede t-lede-page">{{ lede }}{% if themes %} <span>{{ themes }}</span>{% endif %}</p>
+{% if profiles %}
+<ul class="record-profiles" aria-label="{{ t('pubs.profiles') }}">
+{% for key, name in profiles %}
+{% set address = links[key].split("://")[1].split("?")[0].removesuffix("/citations") %}
+<li><a href="{{ links[key] }}" rel="me"><span class="record-profiles__text"><b>{{ name }}</b><small>{{ address }}</small></span>{{ icon("i-out") }}</a></li>
+{% endfor %}
+</ul>
+{% endif %}
+
+{% if r.highlights %}
+<section class="record-section" id="{{ highlights_id }}" aria-labelledby="{{ highlights_id }}-title">
+<h2 class="record-section__title" id="{{ highlights_id }}-title">{{ t("pubs.highlights.title") }}</h2>
+<ol class="record-feat">
+{% for pub in r.highlights %}
+<li class="record-feat__row">
+<div class="record-feat__tags"><span class="tag tag--pub">{{ venue(pub) if pub.venue_short else t("pubs.kind." ~ pub.kind) ~ " " ~ pub.year }}</span>{{ awards_of(pub, "record-feat__award") }}</div>
+<div class="record-feat__text">
+<h3 class="paper__title">{{ pub.title }}</h3>
+{{ authors(pub) }}
+{% if pub.why %}<p class="paper__why">{{ pub.why.get(lang) }}</p>{% endif %}
+</div>
+{{ paper_links(pub) }}
+{{ opener(pub) }}
+</li>
+{% endfor %}
+</ol>
+</section>
+{% endif %}
+
+{% for year, pubs in r.years %}
+<section class="record-section record-year" id="y{{ year }}" aria-labelledby="y{{ year }}-title">
+<div class="record-year__head"><h2 class="record-section__title" id="y{{ year }}-title">{{ year }}</h2><span class="record-year__count">{{ count(pubs | length, "pubs.year") }}</span></div>
+<ol class="record-list">
+{% for pub in pubs %}
+<li class="paper" id="{{ pub.key }}" tabindex="-1">
+<div class="paper__text">
+<h3 class="paper__title">{{ pub.title }}</h3>
+{{ authors(pub) }}
+{{ awards_of(pub, "paper__award") }}
+</div>
+<p class="paper__venue">{{ venue(pub) }}<small>{{ kind(pub) }}</small></p>
+{{ paper_links(pub) }}
+{{ opener(pub) }}
+</li>
+{% endfor %}
+</ol>
+</section>
+{% endfor %}
+
+{% if r.awards %}
+{% set years = site.awards | map(attribute="year") | list %}
+{% set since = "pubs.awards_since" if years | min != years | max else "pubs.awards_in" %}
+<section class="record-section record-awards" id="{{ awards_id }}" aria-labelledby="{{ awards_id }}-title">
+<h2 class="record-section__title" id="{{ awards_id }}-title">{{ t("pubs.awards_title") }}</h2>
+<p class="record-awards__sub">{{ t(since).format(count=count(stats.awards, "pubs.awards"), year=years | min) }}</p>
+{% for group, entries in r.awards %}
+<div class="award-group">
+<h3 class="award-group__title">{{ t("pubs.group." ~ group) }}</h3>
+<ol class="award-list">
+{% for entry in entries %}
+{% set award = entry.award %}
+<li class="award" id="{{ entry.anchor }}" tabindex="-1">
+<span class="award__medal">{{ icon("i-medal") }}</span>
+<span class="award__text"><b class="award__name">{{ award.title.get(lang) }}</b><small class="award__event">{{ award.event.get(lang) }}</small></span>
+{% if award.publication %}
+<a class="award__paper" href="#{{ award.publication }}" data-land data-behavior="sheet" data-sheet="folha-{{ award.publication }}">{{ icon("i-up") }}<span>{{ t("pubs.see_paper") }}</span>{{ icon("i-chev") }}</a>
+{% endif %}
+<span class="award__year num">{{ award.year }}</span>
+</li>
+{% endfor %}
+</ol>
+</div>
+{% endfor %}
+</section>
+{% endif %}
+
+{% if cv_file %}
+<div class="record-close">
+<p>{{ t("pubs.close") }}</p>
+<a class="button button--md" href="{{ url(cv_file.path) }}" download>{{ icon("i-down") }}{{ t("cv.download") }}</a>
+</div>
+{% endif %}
+</div>
+
+<nav class="record-scrubber" aria-label="{{ t('pubs.scrubber') }}" data-behavior="year-scrubber">
+{% if r.highlights %}<a href="#{{ highlights_id }}" aria-label="{{ t('pubs.highlights.title') }}">{{ icon("i-star") }}</a>{% endif %}
+{% for year, pubs in r.years %}<a class="num" href="#y{{ year }}" aria-label="{{ year }}">{{ "%02d" | format(year % 100) }}</a>{% endfor %}
+{% if r.awards %}<a class="record-scrubber__award" href="#{{ awards_id }}" aria-label="{{ t('pubs.awards_title') }}">{{ icon("i-medal") }}</a>{% endif %}
+</nav>
+
+{% for pub in site.publications %}
+{% call sheet("folha-" ~ pub.key, pub.title, venue(pub) ~ " · " ~ kind(pub)) %}
+<div class="paper-card">
+{{ authors(pub) }}
+{% if pub.why %}<p class="paper__why">{{ pub.why.get(lang) }}</p>{% endif %}
+</div>
+{% if pub.pdf %}
+<a class="button button--wide paper-card__pdf" href="{{ pdf_href(pub) }}">{{ icon("i-doc2") }}{{ t("pubs.open_pdf") }}</a>
+{% endif %}
+{% if pub.doi or pub.url %}
+<div class="group paper-card__group">
+<a class="group__row" href="{{ ('https://doi.org/' ~ pub.doi) if pub.doi else pub.url }}"><span class="group__text"><b class="group__title">{{ "DOI" if pub.doi else t("pubs.online") }}</b><span class="group__sub paper-card__doi">{{ pub.doi or pub.url }}</span></span><span class="group__end">{{ icon("i-out") }}</span></a>
+</div>
+{% endif %}
+{% for entry in r.won.get(pub.key, ()) %}
+<div class="group paper-card__group">
+<a class="group__row" href="#{{ entry.anchor }}" data-land><span class="group__tile group__tile--award">{{ icon("i-medal") }}</span><span class="group__text"><b class="group__title">{{ entry.award.title.get(lang) }}</b><span class="group__sub">{{ t("pubs.see_award") }}</span></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a>
+</div>
+{% endfor %}
+{% endcall %}
+{% endfor %}
+</div>
+{% endblock %}

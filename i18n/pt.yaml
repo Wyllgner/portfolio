@@ -206,6 +206,42 @@ nf:
     blog: Ensaios e notas sobre o que estudo
     path: "Pesquisa e indústria desde {since}, e o CV"
     recruiters: O essencial em uma página, com contato
+pubs:
+  title: Publicações e prêmios
+  lede: "{papers} e {awards}."
+  papers: "{n} artigos revisados por pares"
+  papers_one: "{n} artigo revisado por pares"
+  awards: "{n} prêmios"
+  awards_one: "{n} prêmio"
+  awards_since: "{count} desde {year}"
+  awards_in: "{count} em {year}"
+  index: Nesta página
+  scrubber: Ir para a seção
+  profiles: Perfis acadêmicos
+  highlights:
+    id: destaques
+    title: Destaques
+  awards_id: premios
+  awards_title: Prêmios
+  year: "{n} publicações"
+  year_one: "{n} publicação"
+  group:
+    paper: Por artigos
+    competition: Em competições
+    distinction: Outras distinções
+  kind:
+    journal: Periódico
+    conference: Conferência
+    workshop: Workshop
+    symposium: Simpósio
+    chapter: Capítulo de livro
+    abstract: Resumo
+  accepted: a publicar
+  online: Online
+  see_paper: Ver o artigo
+  see_award: Ver na lista de prêmios
+  open_pdf: Abrir PDF
+  close: O CV traz as mesmas publicações e prêmios, prontos para anexar a um processo seletivo.
 seo:
   image_alt: "Retrato de {name} ao lado do nome, do cargo e da frase “{headline}”"
 md:
