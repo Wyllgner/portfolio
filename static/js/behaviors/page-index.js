@@ -11,6 +11,9 @@ export function init(nav) {
   const sections = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   const pill = /** @type {HTMLElement | null} */ (nav.querySelector('[data-pill]'));
   const strip = nav.querySelector('ol');
+  // No celular, uma pílula fora do índice pode dizer onde se está (data-index-label/num).
+  const label = document.querySelector('[data-index-label]');
+  const num = document.querySelector('[data-index-num]');
   let current = -1;
   let frame = 0;
 
@@ -44,6 +47,11 @@ export function init(nav) {
       if (i === index) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
+    const link = links[index];
+    if (label && link) {
+      label.textContent = link.querySelector('.sec-num + span')?.textContent ?? link.textContent;
+    }
+    if (num && link) num.textContent = link.querySelector('.sec-num')?.textContent ?? '';
     place();
     centre();
   };
