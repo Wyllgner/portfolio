@@ -22,6 +22,8 @@ from builder.routes import Route, alternates, not_found_route, section_path
 
 HTML_LANG: dict[Lang, str] = {"pt": "pt-BR", "en": "en"}
 OG_LOCALE: dict[Lang, str] = {"pt": "pt_BR", "en": "en_US"}
+# O CSS próprio de cada página (static/css/pages/), quando o nome não é o da página
+PAGE_CSS = {"404": "not-found"}
 PARENT_SECTION: dict[str, Section] = {"project": "projects", "post": "blog", "recruiters": "home"}
 # A coluna de texto dos posts e projetos tem até 45rem
 PROSE_SIZES = "(width >= 800px) 45rem, 100vw"
@@ -188,6 +190,7 @@ class Renderer:
             "og_locales": OG_LOCALE,
             "feed": self.feed_url(route.lang) if self.site.config.is_published("blog") else None,
             "share_image": self.share_image(route.lang),
+            "page_css": self.assets.page_css(PAGE_CSS.get(route.page, route.page)),
         }
 
     def page(self, route: Route, extra: dict[str, Any] | None = None) -> str:

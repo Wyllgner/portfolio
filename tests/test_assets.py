@@ -19,6 +19,7 @@ def static(tmp_path: Path) -> Path:
         "css/reset.css": "* { margin: 0; }",
         "css/components/card.css": ".card { padding: 0; }",
         "css/components/button.css": ".button { padding: 0; }",
+        "css/pages/home.css": ".home { margin: 0; }",
         "js/main.js": "import('./behaviors/a.js');",
         "js/behaviors/a.js": "export function init() {}",
         "fonts/x.woff2": "fonte",
@@ -44,6 +45,18 @@ def test_css_is_joined_in_layer_order(static: Path, tmp_path: Path) -> None:
     order = [css.index(name) for name in ("x.", "* {", "body", ".button", ".card")]
     assert order == sorted(order)
     assert "@layer components {\n.card" in css
+
+
+def test_each_page_css_stays_apart_in_the_pages_layer(static: Path, tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    assets = built(static, out)
+    site = assets.url("css/site.css")
+    assert ".home" not in (out / site.removeprefix(BASE)).read_text()
+    home = assets.page_css("home")
+    assert home and home.rsplit("/css/", 1)[0] == site.rsplit("/css/", 1)[0]
+    text = (out / home.removeprefix(BASE)).read_text()
+    assert text == "/* css/pages/home.css */\n@layer pages {\n.home { margin: 0; }\n}\n"
+    assert assets.page_css("blog") is None
 
 
 def test_css_urls_point_to_hashed_fonts(static: Path, tmp_path: Path) -> None:
