@@ -8,6 +8,7 @@ from datetime import date
 from builder.career import CareerMap, career_map
 from builder.load import ContentError, Site
 from builder.models import Lane, PubKind, Tool, YearMonth
+from builder.record import Record, record
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ class Stats:
     publications_by_year: dict[int, int]
     open_source_projects: int
     career: CareerMap
+    record: Record
 
 
 def months_covered(periods: Iterable[tuple[YearMonth, YearMonth | None]], today: date) -> int:
@@ -86,4 +88,5 @@ def derive(site: Site, today: date) -> Stats:
             for project in site.projects
         ),
         career=career_map(site.path, today),
+        record=record(site.publications, site.awards, site.profile.name),
     )
