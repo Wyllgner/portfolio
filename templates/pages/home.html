@@ -12,6 +12,9 @@
 {% set pubs_url = section_url("publications") %}
 {% set cv_file = cvs.get(lang) %}
 {% set rec_url = section_url("recruiters") %}
+{% if cv_file %}
+{% set cv_sheet = "folha-cv" %}
+{% endif %}
 {% set services = {"linkedin": "LinkedIn", "github": "GitHub", "scholar": "Google Scholar", "orcid": "ORCID", "lattes": "Lattes"} %}
 {% block title %}{{ p.name }} · {{ p.role.get(lang) }}{% endblock %}
 {% block head %}
@@ -77,7 +80,10 @@
 <p class="hero__role">{{ p.role.get(lang) }} · {{ p.city.get(lang) }}</p>
 </div>
 {% if cv_file %}
-<a class="button button--white hero__cv only-phone" href="{{ url(cv_file.path) }}" download>{{ icon("i-down") }}{{ t("frame.cv") }}</a>
+<a class="button button--white hero__cv only-phone" href="{{ url(cv_file.path) }}" download data-behavior="sheet" data-sheet="folha-cv">{{ icon("i-down") }}{{ t("frame.cv") }}</a>
+{% endif %}
+{% if rec_url %}
+<p class="hero__rec only-phone"><a class="capsule" href="{{ rec_url }}">{{ t("home.rec_quick") }}{{ icon("i-chev") }}</a></p>
 {% endif %}
 </div>
 <div class="hero__pitch">
@@ -163,6 +169,58 @@
 </div>
 </section>
 
+{% if cv_file %}
+{% call sheet("folha-cv", t("home.cv_sheet"), t("home.cv_sheet_sub")) %}
+<div class="cv-card">
+<div class="cv-mini" aria-hidden="true">
+<div class="cv-mini__page">
+<b class="cv-mini__name">{{ p.name }}</b>
+<p class="cv-mini__role">{{ p.role.get(lang) }} · {{ p.city.get(lang) }}</p>
+<p class="cv-mini__head">{{ t("path.experience.title") }}</p>
+{% for item in site.path.experience[:3] %}
+<p><b>{{ item.role.get(lang) }}</b> {{ item.short.get(lang) }} · {{ item.start.year }}–{{ item.end.year if item.end else t("path.today") }}</p>
+{% endfor %}
+<p class="cv-mini__head">{{ t("path.education.title") }}</p>
+{% for item in site.path.education[:2] %}
+<p><b>{{ item.degree.get(lang) }}</b> {{ item.short.get(lang) }}</p>
+{% endfor %}
+{% if papers %}
+<p class="cv-mini__head">{{ t("path.highlights.publications") }}</p>
+{% for pub in papers[:3] %}
+<p>{{ pub.title }} · {{ pub.year }}</p>
+{% endfor %}
+{% endif %}
+</div>
+</div>
+<div class="cv-card__text">
+<b class="cv-card__name">{{ t("cv.title").format(name=p.name) }}</b>
+{% for code, file in cvs.items() %}
+<small class="cv-card__meta" data-cv-lang="{{ code }}">{{ t("home.pdf") }} · {{ cv_meta(file) }}</small>
+{% endfor %}
+{% if cvs | length > 1 %}
+<fieldset class="cv-lang">
+<legend class="sr-only">{{ t("home.cv_lang") }}</legend>
+{% for code in cvs %}
+<label class="cv-lang__item"><input type="radio" name="cv-lang" value="{{ code }}"{% if code == lang %} checked{% endif %}>{{ language_names[code] }}</label>
+{% endfor %}
+</fieldset>
+{% endif %}
+</div>
+</div>
+{% for code, file in cvs.items() %}
+<a class="button button--wide cv-card__download" data-cv-lang="{{ code }}" href="{{ url(file.path) }}" hreflang="{{ html_langs[code] }}" download>{{ icon("i-down") }}{{ t("home.cv_download") }}<span class="sr-only"> ({{ language_names[code] }})</span></a>
+{% endfor %}
+<div class="group cv-card__rows">
+{% if rec_url %}
+<a class="group__row" href="{{ rec_url }}"><span class="group__tile">{{ icon("i-brief") }}</span><span class="group__text"><b class="group__title">{{ t("home.rec_quick") }}</b></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a>
+{% endif %}
+{% if path_url %}
+<a class="group__row" href="{{ path_url }}"><span class="group__tile">{{ icon("i-doc") }}</span><span class="group__text"><b class="group__title">{{ t("home.cv_full") }}</b></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a>
+{% endif %}
+<a class="group__row" href="mailto:?subject={{ t('cv.title').format(name=p.name) | urlencode }}&amp;body={{ absolute(cv_file.path) | urlencode }}"><span class="group__tile">{{ icon("i-mail") }}</span><span class="group__text"><b class="group__title">{{ t("home.cv_mail") }}</b></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a>
+</div>
+{% endcall %}
+{% endif %}
 {% for proof in proofs if proof.href %}
 {% call popover(proof.id, proof.n ~ " " ~ proof.label, proof.sub, kind=proof.kind) %}
 <ul class="popover__list">

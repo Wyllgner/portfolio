@@ -89,7 +89,7 @@ def test_contact(content: Path, tmp_path: Path, lang: str) -> None:
 
 def test_recruiter_entries_only_when_the_page_exists(content: Path, tmp_path: Path) -> None:
     page = home(content, tmp_path / "a")
-    assert 'class="ribbon' not in page and "hero__rec" not in page
+    assert 'class="ribbon' not in page and "capsule" not in page and "hero__rec" not in page
     edit(content, "site.yaml", "published: [home]", "published: [home, recruiters]")
     page = home(content, tmp_path / "b")
     assert re.search(
@@ -97,6 +97,7 @@ def test_recruiter_entries_only_when_the_page_exists(content: Path, tmp_path: Pa
         r'<a class="ribbon__link" href="/portfolio/recrutadores/">',
         page,
     )
+    assert '<a class="capsule" href="/portfolio/recrutadores/">Versão rápida' in page
     assert (
         'class="button button--lg button--soft hero__rec-button" href="/portfolio/recrutadores/"'
         in page
@@ -104,3 +105,36 @@ def test_recruiter_entries_only_when_the_page_exists(content: Path, tmp_path: Pa
     renderer = make_renderer(content, tmp_path / "c")
     route = next(r for r in renderer.routes if r.key == "recruiters" and r.lang == "pt")
     assert 'class="ribbon' not in renderer.page(route)
+
+
+def test_cv_sheet(content: Path, tmp_path: Path) -> None:
+    assert 'id="folha-cv"' not in home(content, tmp_path / "a")
+    edit(content, "site.yaml", "published: [home]", "published: [home, path, recruiters]")
+    page = home(content, tmp_path / "b", "en", cvs=CVS)
+    assert '<dialog class="sheet" id="folha-cv"' in page
+    assert 'class="button site-bar__cv" href="/portfolio/cv/ana-teste-cv-en.pdf" download ' in page
+    assert 'data-sheet="folha-cv"' in page.split('class="button site-bar__cv"')[1].split(">")[0]
+    sheet = page.split('id="folha-cv"')[1].split("</dialog>")[0]
+    assert '<input type="radio" name="cv-lang" value="en" checked>English' in sheet
+    assert '<input type="radio" name="cv-lang" value="pt">Português' in sheet
+    downloads = re.findall(
+        r'data-cv-lang="(\w+)" href="([^"]+)" hreflang="([\w-]+)" download', sheet
+    )
+    assert downloads == [
+        ("pt", "/portfolio/cv/ana-teste-cv-pt.pdf", "pt-BR"),
+        ("en", "/portfolio/cv/ana-teste-cv-en.pdf", "en"),
+    ]
+    rows = re.findall(r'<a class="group__row" href="([^"]+)">', sheet)
+    assert rows[:2] == ["/portfolio/en/recruiters/", "/portfolio/en/path/"]
+    assert rows[2] == (
+        "mailto:?subject=Ana%20Teste%20%E2%80%93%20CV"
+        "&amp;body=https%3A//exemplo.github.io/portfolio/cv/ana-teste-cv-en.pdf"
+    )
+
+
+def test_bar_cv_downloads_directly_elsewhere(content: Path, tmp_path: Path) -> None:
+    edit(content, "site.yaml", "published: [home]", "published: [home, recruiters]")
+    renderer = make_renderer(content, tmp_path, cvs=CVS)
+    route = next(r for r in renderer.routes if r.key == "recruiters" and r.lang == "pt")
+    bar = renderer.page(route).split('class="button site-bar__cv"')[1].split("</a>")[0]
+    assert "data-sheet" not in bar
