@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from markupsafe import Markup
 
 from builder.assets import Assets
 from builder.career import map_css
@@ -15,7 +16,7 @@ from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import Site
 from builder.models import LANGS, Lang, Section, YearMonth
-from builder.routes import Route, alternates, section_path
+from builder.routes import Route, alternates, not_found_route, section_path
 
 HTML_LANG: dict[Lang, str] = {"pt": "pt-BR", "en": "en"}
 PARENT_SECTION: dict[str, Section] = {"project": "projects", "post": "blog", "recruiters": "home"}
@@ -163,3 +164,18 @@ class Renderer:
     def page(self, route: Route, extra: dict[str, Any] | None = None) -> str:
         template = self.env.get_template(f"pages/{route.page}.html")
         return template.render(self.context(route) | (extra or {}))
+
+    def not_found(self) -> str:
+        """O 404.html: o português na página e o inglês num <template>, que o main.js põe no
+        lugar quando o endereço pedido começa por en/."""
+        english = self.page(not_found_route("en"))
+        body = re.search(r"<body[^>]*>\n(.*)</body>", english, re.S)
+        title = re.search(r"<title>(.*)</title>", english)
+        assert body and title
+        other = {
+            "lang": HTML_LANG["en"],
+            "prefix": self.url(section_path("home", "en")),
+            "title": Markup(title[1]),
+            "body": Markup(body[1]),
+        }
+        return self.page(not_found_route("pt"), {"other": other})

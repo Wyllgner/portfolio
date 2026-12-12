@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "partials/icon.html" import icon %}
+{% set orphan = true %}
+{% set nav_title = t("nf.compact") %}
+{% block title %}{{ t("nf.title") }} · {{ site.profile.name }}{% endblock %}
+{% block description %}{{ t("nf.lede_plain") }}{% endblock %}
+{% block links %}
+<meta name="robots" content="noindex">
+{% endblock %}
+
+{% block main %}
+{% set publications_note = t("nf.note.publications").format(papers=count(stats.peer_reviewed, "nf.papers"), awards=count(stats.awards, "nf.awards")) %}
+{% set sections = [
+  {"key": "projects", "hue": "proj", "icon": "t-work", "note": count(stats.open_source_projects, "nf.note.projects")},
+  {"key": "publications", "hue": "pub", "icon": "t-pubs", "note": publications_note},
+  {"key": "blog", "hue": "blog", "icon": "t-blog", "note": t("nf.note.blog")},
+  {"key": "path", "hue": "ink", "icon": "i-doc", "note": t("nf.note.path").format(since=stats.since)},
+  {"key": "recruiters", "hue": "ink", "icon": "i-brief", "note": t("nf.note.recruiters")},
+] | selectattr("key", "in", site.config.published) | list %}
+{% set tiles = {"home": ("ink", "t-home"), "projects": ("proj", "t-work"), "publications": ("pub", "i-doc"), "blog": ("blog", "i-pen"), "path": ("ink", "i-doc"), "recruiters": ("ink", "i-brief")} %}
+{% macro tile(hue, name) %}<span class="group__tile{% if hue != 'ink' %} group__tile--{{ hue }}{% endif %}">{{ icon(name) }}</span>{% endmacro %}
+
+<div class="nf" data-behavior="not-found" data-routes="{{ url('routes.json') }}" data-base="{{ url('') }}" data-lang="{{ lang }}">
+<header class="nf__top stage">
+<h1 class="nf__title">{{ t("nf.heading") }}</h1>
+<p class="nf__lede"><span class="nf__plain">{{ t("nf.lede_plain") }}</span><span class="nf__asked" hidden>{{ t("nf.lede_before") }} <b class="nf__path"></b> {{ t("nf.lede_after") }}</span></p>
+</header>
+
+<div class="nf-band">
+<div class="stage">
+<figure class="nf-band__panel">
+<svg class="nf-band__svg" role="img" aria-label="{{ t('nf.band_label') }}" data-note="{{ t('nf.band_note') }}"></svg>
+<figcaption class="nf-band__caption">{{ t("nf.band_caption") }}</figcaption>
+</figure>
+</div>
+</div>
+
+<section class="nf__under stage" aria-label="{{ t('nf.where') }}">
+<div class="nf-guess only-desktop" role="status">
+<p class="nf-guess__text"><span class="nf-guess__none">{{ t("nf.none") }}</span> <span class="nf-guess__k">{{ t("nf.hint") }}</span></p>
+</div>
+<a class="button button--md nf__home only-desktop" href="{{ home }}">{{ t("nf.home") }}</a>
+{% if sections %}
+<nav class="nf-paths only-desktop" aria-label="{{ t('nf.paths') }}">
+{% for s in sections %}
+<a class="nf-paths__link nf-paths__link--{{ s.hue }}" href="{{ section_url(s.key) }}"><b class="nf-paths__name">{{ t("nav." ~ s.key) }}{{ icon("i-right") }}</b><small class="nf-paths__note">{{ s.note }}</small></a>
+{% endfor %}
+</nav>
+{% endif %}
+
+<div class="nf-phone only-phone">
+<p class="group__label nf-phone__label" hidden>{{ t("nf.guess") }}</p>
+<div class="group nf-cell" role="status">
+<p class="group__row nf-cell__none"><span class="group__text"><b class="group__title nf-guess__none">{{ t("nf.none") }}</b><span class="group__sub">{{ t("nf.hint") }}</span></span></p>
+</div>
+{% if sections %}
+<p class="group__label">{{ t("nf.sections") }}</p>
+<nav class="group" aria-label="{{ t('nf.paths') }}">
+{% for s in sections %}
+<a class="group__row" href="{{ section_url(s.key) }}">{{ tile(s.hue, s.icon) }}<span class="group__text"><b class="group__title">{{ t("nav." ~ s.key) }}</b><span class="group__sub">{{ s.note }}</span></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a>
+{% endfor %}
+</nav>
+{% endif %}
+<a class="button button--wide nf-phone__home" href="{{ home }}">{{ t("nf.home") }}</a>
+</div>
+</section>
+
+<template data-for="page"><span class="nf-guess__k">{{ t("nf.guess") }}</span> {{ t("nf.guess_page") }} <a class="nf-guess__link" data-slot="link"></a>?</template>
+<template data-for="item"><span class="nf-guess__k">{{ t("nf.guess") }}</span> <a class="nf-guess__link" data-slot="link"></a>, {{ t("nf.in") }} <span data-slot="section"></span>?</template>
+<template data-for="row"><a class="group__row" data-slot="link"><span data-slot="tile"></span><span class="group__text"><b class="group__title" data-slot="title"></b><span class="group__sub" data-slot="section"></span></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a></template>
+<template data-for="tiles">{% for key, (hue, name) in tiles.items() %}<span data-key="{{ key }}">{{ tile(hue, name) }}</span>{% endfor %}</template>
+</div>
+{% endblock %}
+
+{% block below %}
+{% if other is defined %}
+<template data-lang="{{ other.lang }}" data-prefix="{{ other.prefix }}" data-title="{{ other.title }}">
+{{ other.body }}</template>
+{% endif %}
+{% endblock %}

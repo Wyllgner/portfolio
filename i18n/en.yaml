@@ -176,3 +176,33 @@ path:
     scholar: Papers and citations
     orcid: Author record
     lattes: Lattes CV (Brazilian academic record)
+nf:
+  title: Page not found
+  compact: Not found
+  heading: This page fell outside the interval.
+  lede_plain: This address doesn't exist here. Maybe it has moved.
+  lede_before: The address
+  lede_after: doesn't exist here. Maybe it has moved.
+  band_label: "A 95% forecast band with the site's pages inside it and a single point well above it: the requested address."
+  band_note: 95% band
+  band_caption: Each point is a page of the site, inside the 95% band. The address you asked for fell outside.
+  where: Where to go
+  guess: Did you mean
+  guess_page: the page
+  in: in
+  none: Nothing like that address.
+  hint: Start with one of the sections below, or go back home.
+  home: Back to home
+  sections: Sections
+  paths: Site sections
+  papers: "{n} papers"
+  papers_one: "{n} paper"
+  awards: "{n} awards"
+  awards_one: "{n} award"
+  note:
+    projects: "{n} open-source projects"
+    projects_one: "{n} open-source project"
+    publications: "{papers} and {awards}, by year"
+    blog: Essays and notes on what I study
+    path: "Research and industry since {since}, and the CV"
+    recruiters: The essentials on one page, with contact

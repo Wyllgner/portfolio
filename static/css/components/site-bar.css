@@ -196,12 +196,15 @@
     }
   }
 
-  .site-bar--back .lang-switch {
+  /* Tela empurrada e tela órfã (404): o idioma à direita e nada de CV */
+  .site-bar--back .lang-switch,
+  .site-bar--orphan .lang-switch {
     grid-column: 3;
     justify-self: end;
   }
 
-  .site-bar--back .site-bar__cv {
+  .site-bar--back .site-bar__cv,
+  .site-bar--orphan .site-bar__cv {
     display: none;
   }
 

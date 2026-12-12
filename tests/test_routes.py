@@ -3,7 +3,7 @@ from pathlib import Path
 from conftest import edit, write
 
 from builder.load import load_site
-from builder.routes import SECTION_PATHS, alternates, site_routes
+from builder.routes import SECTION_PATHS, alternates, not_found_route, site_routes
 
 POST = "---\ntitle: T\nsummary: S\ndate: 2026-03-14\nkind: note\n{extra}---\n"
 PROJECT = "---\ntitle: T\nsummary: S\ndate: 2026-01-01\nlane: research\n{extra}---\n"
@@ -44,3 +44,11 @@ def test_untranslated_post_switches_to_blog_index(content: Path) -> None:
     pair = alternates(post, routes)
     assert pair["pt"].path == "blog/nota/"
     assert pair["en"].path == "en/blog/"
+
+
+def test_not_found_switches_to_the_other_home(content: Path) -> None:
+    routes = site_routes(load_site(content))
+    english = not_found_route("en")
+    pair = alternates(english, [*routes, english])
+    assert pair["en"] is english
+    assert pair["pt"].path == ""

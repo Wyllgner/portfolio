@@ -28,6 +28,11 @@ class Route:
         return f"{self.path}index.html"
 
 
+def not_found_route(lang: Lang) -> Route:
+    """A 404 não tem endereço: o GitHub Pages serve o 404.html no lugar do que não existe."""
+    return Route("404", lang, "404.html", "404")
+
+
 def section_path(section: Section, lang: Lang) -> str:
     return SECTION_PATHS[section][lang]
 
@@ -57,9 +62,10 @@ def site_routes(site: Site) -> list[Route]:
 
 
 def alternates(route: Route, routes: list[Route]) -> dict[Lang, Route]:
-    """A mesma página nos outros idiomas. Post sem tradução cai no índice do blog."""
+    """A mesma página nos outros idiomas. Post sem tradução cai no índice do blog e a 404, no
+    início."""
     found = {r.lang: r for r in routes if r.key == route.key}
-    fallback = {"post": "blog", "project": "projects"}.get(route.page)
+    fallback = {"post": "blog", "project": "projects", "404": "home"}.get(route.page)
     for lang in LANGS:
         if lang not in found and fallback:
             found[lang] = next(r for r in routes if r.key == fallback and r.lang == lang)

@@ -1,0 +1,347 @@
+/* 404 (DESIGN.md › Outlier band, Best guess, Section paths): o site como uma faixa de
+   previsão e o endereço pedido como o único ponto fora dela. */
+.nf__top {
+  padding-top: 2.75rem;
+}
+
+.nf__title {
+  max-width: 16em;
+  font-family: var(--display);
+  font-size: clamp(2.75rem, 4.45vw, 4rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.nf__lede {
+  margin-top: 0.875rem;
+  color: var(--mute);
+  font-size: var(--fs-lede-page);
+  line-height: 1.5;
+  text-wrap: pretty;
+
+  & b {
+    color: var(--ink);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* A faixa: de ponta a ponta no desktop, num cartão branco no celular */
+.nf-band {
+  --panel: var(--surface);
+
+  margin-top: 2rem;
+  background: var(--panel);
+}
+
+.nf-band__panel {
+  margin: 0;
+  padding: 0.875rem 0 1rem;
+}
+
+.nf-band__svg {
+  display: block;
+  width: 100%;
+  height: 13.75rem;
+  overflow: visible;
+}
+
+.nf-band__caption {
+  margin-top: 0.25rem;
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+
+.nf-band__area {
+  fill: var(--promise-track);
+}
+
+.nf-band__forecast {
+  fill: none;
+  stroke: var(--comparison-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.nf-band__point {
+  fill: var(--comparison-line);
+}
+
+.nf-band__note,
+.nf-band__label {
+  stroke: var(--panel);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.nf-band__note {
+  fill: var(--mute);
+  font: 600 0.75rem var(--text);
+}
+
+.nf-band__label {
+  fill: var(--ink);
+  font: 600 0.8125rem var(--text);
+}
+
+.nf-band__ring,
+.nf-band__pulse {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.nf-band__hit {
+  fill: var(--ink);
+}
+
+.nf-band__pulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nf-band__out {
+  transition:
+    opacity 300ms ease,
+    transform 400ms var(--ease-out);
+
+  .is-waiting & {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.is-landed .nf-band__pulse {
+  animation: nf-pulse 400ms var(--ease-out) 1;
+}
+
+@keyframes nf-pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-band__out {
+    transition: none;
+  }
+
+  .is-landed .nf-band__pulse {
+    animation: none;
+  }
+}
+
+/* Sem JS não há endereço para ler: some a figura e o "nada parecido" */
+@media (scripting: none) {
+  .nf-band,
+  .nf-guess__none {
+    display: none;
+  }
+}
+
+/* Embaixo da faixa: a sugestão, o início e as seções */
+.nf__under {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem 2.5rem;
+  align-items: end;
+  margin-top: 2rem;
+}
+
+.nf-guess__text {
+  color: var(--ink);
+  font-size: var(--fs-lede-page);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.nf-guess__k {
+  color: var(--mute);
+}
+
+.nf-guess__link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--hair-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--dur-hover) ease;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.nf-paths {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 1.75rem;
+  margin-top: 0.5rem;
+}
+
+.nf-paths__link {
+  --dot: var(--ink);
+
+  position: relative;
+  display: block;
+  padding: 1rem 0 0.25rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--hair);
+    transition: background-color var(--dur-hover) ease;
+  }
+
+  &:hover::before {
+    background: var(--ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+}
+
+.nf-paths__link--proj {
+  --dot: var(--proj);
+}
+
+.nf-paths__link--pub {
+  --dot: var(--pub);
+}
+
+.nf-paths__link--blog {
+  --dot: var(--blog);
+}
+
+.nf-paths__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--fs-body-phone);
+  font-weight: 600;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+
+  & svg {
+    width: 15px;
+    height: 15px;
+    margin-left: auto;
+    color: var(--mute);
+    transition:
+      transform 200ms var(--ease-out),
+      color var(--dur-hover) ease;
+  }
+
+  .nf-paths__link:hover & svg {
+    color: var(--ink);
+    transform: translateX(3px);
+  }
+}
+
+.nf-paths__note {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--mute);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+
+@media (width < 900px) {
+  .nf__under {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .nf__home {
+    justify-self: start;
+  }
+
+  .nf-paths {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.5rem;
+  }
+}
+
+@media (width < 800px) {
+  .nf__top {
+    padding-top: 0.5rem;
+  }
+
+  .nf__title {
+    font-size: 1.9375rem;
+    font-weight: 700;
+    line-height: 1.07;
+    letter-spacing: -0.03em;
+  }
+
+  .nf__lede {
+    margin-top: 0.5rem;
+    color: var(--mute-grouped);
+    font-size: var(--fs-body-phone);
+    line-height: 1.45;
+  }
+
+  .nf-band {
+    --panel: var(--bg);
+
+    margin-top: 1.25rem;
+    background: none;
+  }
+
+  .nf-band__panel {
+    padding: 0.375rem 0.75rem 0.75rem;
+    border-radius: var(--r-card);
+    background: var(--panel);
+  }
+
+  .nf-band__svg {
+    height: 11.25rem;
+  }
+
+  .nf-band__caption {
+    padding: 0 0.25rem;
+    color: var(--mute-grouped);
+    font-size: var(--fs-caption);
+    line-height: 1.4;
+  }
+
+  .nf__under {
+    display: block;
+    margin-top: 0;
+  }
+
+  .nf-phone__label[hidden] + .nf-cell {
+    margin-top: 0.875rem;
+  }
+
+  .nf-cell__none {
+    padding: 0.875rem 1rem;
+  }
+
+  .nf-phone__home {
+    margin-top: 1.375rem;
+  }
+}

@@ -176,3 +176,33 @@ path:
     scholar: Artigos e citações
     orcid: Registro de autor
     lattes: Currículo Lattes
+nf:
+  title: Página não encontrada
+  compact: Não encontrada
+  heading: Esta página ficou fora do intervalo.
+  lede_plain: Este endereço não existe aqui. Talvez tenha mudado de lugar.
+  lede_before: O endereço
+  lede_after: não existe aqui. Talvez tenha mudado de lugar.
+  band_label: "Uma faixa de previsão de 95% com as páginas do site dentro dela e um único ponto bem acima dela: o endereço pedido."
+  band_note: faixa de 95%
+  band_caption: Cada ponto é uma página do site, dentro da faixa de 95%. O endereço que você pediu ficou de fora.
+  where: Para onde ir
+  guess: Você quis dizer
+  guess_page: a página
+  in: em
+  none: Nada parecido com esse endereço.
+  hint: Comece por uma das seções abaixo, ou volte ao início.
+  home: Voltar ao início
+  sections: Seções
+  paths: Seções do site
+  papers: "{n} artigos"
+  papers_one: "{n} artigo"
+  awards: "{n} prêmios"
+  awards_one: "{n} prêmio"
+  note:
+    projects: "{n} projetos com código aberto"
+    projects_one: "{n} projeto com código aberto"
+    publications: "{papers} e {awards}, por ano"
+    blog: Ensaios e notas sobre o que estudo
+    path: "Pesquisa e indústria desde {since}, e o CV"
+    recruiters: O essencial em uma página, com contato

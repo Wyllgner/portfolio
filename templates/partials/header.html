@@ -1,5 +1,5 @@
 {% from "partials/icon.html" import icon %}
-<header class="site-bar{% if back is defined %} site-bar--back{% endif %}{% if cover is defined %} site-bar--cover{% endif %}" data-behavior="large-title">
+<header class="site-bar{% if back is defined %} site-bar--back{% endif %}{% if cover is defined %} site-bar--cover{% endif %}{% if orphan is defined %} site-bar--orphan{% endif %}" data-behavior="large-title">
 <div class="site-bar__inner stage">
 {% if back is defined %}
 <a class="site-bar__back only-phone" href="{{ back.href }}">{{ icon("i-back") }}<span><span class="sr-only">{{ t("frame.back") }} </span>{{ back.label }}</span></a>

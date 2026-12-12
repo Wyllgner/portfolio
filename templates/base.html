@@ -8,11 +8,13 @@
 <title>{% block title %}{% endblock %}</title>
 <meta name="description" content="{% block description %}{{ site.profile.lede.get(lang) }}{% endblock %}">
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+{% block links %}
 <link rel="canonical" href="{{ canonical }}">
 {% for code, href in hreflang.items() %}
 <link rel="alternate" hreflang="{{ code }}" href="{{ href }}">
 {% endfor %}
 <link rel="alternate" hreflang="x-default" href="{{ x_default }}">
+{% endblock %}
 <link rel="preload" href="{{ asset('fonts/wix-madefor-display-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ asset('fonts/wix-madefor-text-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/site.css') }}">
@@ -33,5 +35,6 @@
 {% if tabs | length > 1 %}
 {% include "partials/tabbar.html" %}
 {% endif %}
+{% block below %}{% endblock %}
 </body>
 </html>
