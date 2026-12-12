@@ -119,7 +119,7 @@ def map_css(career: CareerMap) -> str:
     """Posição de cada período e de cada marca do eixo. Vem do build porque a CSP proíbe style=."""
     rules = [f".career-map{{--map-months:{career.months}}}"]
     rules += [
-        f'.career-map__seg[href="#{s.anchor}"]{{left:{_pct(s.left)};width:{_pct(s.width)}}}'
+        f'.career-map__seg[href$="#{s.anchor}"]{{left:{_pct(s.left)};width:{_pct(s.width)}}}'
         for rows in career.lanes.values()
         for row in rows
         for s in row

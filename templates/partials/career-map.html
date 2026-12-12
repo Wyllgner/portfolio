@@ -1,0 +1,34 @@
+{# Mapa da carreira (DESIGN.md › Career map). target é a página das entradas: vazio na própria
+   Trajetória, o endereço dela nas outras. A posição de cada período vem de css/career-map.css. #}
+{% macro career_map(career, target="") %}
+<p class="career-map__legend" aria-hidden="true">
+{% for lane, rows in career.lanes.items() if rows %}
+<span class="career-map__key career-map__key--{{ lane }}">{{ t("path.lane." ~ lane) }}</span>
+{% endfor %}
+</p>
+<div class="career-map__scroll">
+<div class="career-map__in">
+{% for lane, rows in career.lanes.items() if rows %}
+<div class="career-map__lane career-map__lane--{{ lane }}" role="group" aria-labelledby="lane-{{ lane }}">
+<span class="career-map__name" id="lane-{{ lane }}">{{ t("path.lane." ~ lane) }}</span>
+<div class="career-map__track">
+{% for row in rows %}
+<div class="career-map__row">
+{% for seg in row %}
+<a class="career-map__seg" href="{{ target }}#{{ seg.anchor }}"><b>{{ seg.item.short.get(lang) }}</b><small>{{ seg.item.title.get(lang) }}</small></a>
+{% endfor %}
+</div>
+{% endfor %}
+</div>
+</div>
+{% endfor %}
+<div class="career-map__axis" aria-hidden="true">
+<div class="career-map__ticks num">
+{% for tick in career.ticks %}
+<span>{{ tick.year if tick.year else t("path.today") }}</span>
+{% endfor %}
+</div>
+</div>
+</div>
+</div>
+{% endmacro %}
