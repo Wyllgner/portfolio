@@ -94,5 +94,5 @@ def test_map_css_places_every_period_and_tick(content: Path) -> None:
     edit(content, "path.yaml", "short: Empresa", "short: Empresa X")
     css = map_css(career_map(load_site(content).path, TODAY))
     assert css.startswith("@layer pages{\n.career-map{--map-months:84}")
-    assert '.career-map__seg[href="#empresa-x"]{left:28.571%;width:14.286%}' in css
+    assert '.career-map__seg[href$="#empresa-x"]{left:28.571%;width:14.286%}' in css
     assert ".career-map__ticks>:nth-child(8){left:100%}" in css

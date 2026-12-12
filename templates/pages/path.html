@@ -2,6 +2,7 @@
 {% from "partials/icon.html" import icon %}
 {% from "partials/copy.html" import copy_button with context %}
 {% from "partials/cv.html" import cv_meta with context %}
+{% from "partials/career-map.html" import career_map with context %}
 {% set career = stats.career %}
 {% set nav_title = t("nav.path") %}
 {% set lede = t("path.lede").format(since=stats.since) %}
@@ -67,38 +68,9 @@
 {% endif %}
 </section>
 
-<section class="career-map stage" aria-labelledby="career-map-title" data-behavior="career-map">
+<section class="career-map path-map stage" aria-labelledby="career-map-title" data-behavior="career-map">
 <h2 class="sr-only" id="career-map-title">{{ t("path.map_title") }}</h2>
-<p class="career-map__legend" aria-hidden="true">
-{% for lane, rows in career.lanes.items() if rows %}
-<span class="career-map__key career-map__key--{{ lane }}">{{ t("path.lane." ~ lane) }}</span>
-{% endfor %}
-</p>
-<div class="career-map__scroll">
-<div class="career-map__in">
-{% for lane, rows in career.lanes.items() if rows %}
-<div class="career-map__lane career-map__lane--{{ lane }}" role="group" aria-labelledby="lane-{{ lane }}">
-<span class="career-map__name" id="lane-{{ lane }}">{{ t("path.lane." ~ lane) }}</span>
-<div class="career-map__track">
-{% for row in rows %}
-<div class="career-map__row">
-{% for seg in row %}
-<a class="career-map__seg" href="#{{ seg.anchor }}"><b>{{ seg.item.short.get(lang) }}</b><small>{{ seg.item.title.get(lang) }}</small></a>
-{% endfor %}
-</div>
-{% endfor %}
-</div>
-</div>
-{% endfor %}
-<div class="career-map__axis" aria-hidden="true">
-<div class="career-map__ticks num">
-{% for tick in career.ticks %}
-<span>{{ tick.year if tick.year else t("path.today") }}</span>
-{% endfor %}
-</div>
-</div>
-</div>
-</div>
+{{ career_map(career) }}
 <p class="career-map__note">{{ t("path.map_note") }}</p>
 </section>
 
