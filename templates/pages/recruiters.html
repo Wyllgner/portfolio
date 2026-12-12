@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% from "partials/icon.html" import icon %}
+{% from "partials/copy.html" import copy_button, copy_attrs with context %}
+{% from "partials/cv.html" import cv_meta with context %}
+{% set p = site.profile %}
+{% set title = t("rec.title").format(name=p.name) %}
+{% set nav_title = title | trim(".") %}
+{% set back = {"href": home, "label": t("nav.home")} %}
+{% set years = count(stats.experience_years, "rec.years") if stats.experience_years else t("rec.years_none") %}
+{% set role_line = t("rec.role_years").format(role=p.role.get(lang), years=years) %}
+{% block title %}{{ t("nav.recruiters") }} · {{ p.name }}{% endblock %}
+{% block description %}{{ role_line }} {{ t("rec.lede") }}{% endblock %}
+
+{% macro span(item) %}{{ item.start.year }}{% if not item.end %} – {{ t("path.present") }}{% elif item.end.year != item.start.year %} – {{ item.end.year }}{% endif %}{% endmacro %}
+
+{% block main %}
+{% set cv_file = cvs.get(lang) %}
+{% set booking = p.booking.url %}
+{% set work_mode = p.work_mode.get(lang) %}
+{% set ns = namespace(levels=[], notes=[]) %}
+{% for language in p.languages %}
+{% set ns.levels = ns.levels + [language.name.get(lang) ~ " (" ~ t("path.level." ~ language.level) | lower ~ ")"] %}
+{% if language.note %}{% set ns.notes = ns.notes + [language.name.get(lang) ~ ": " ~ language.note.get(lang) ~ "."] %}{% endif %}
+{% endfor %}
+{% set rows = [
+  {"term": t("rec.seeking"), "value": p.seeking.get(lang), "more": p.seeking_note.get(lang) if p.seeking_note else ""},
+  {"term": t("rec.where"), "value": work_mode[:1] | upper ~ work_mode[1:] ~ ".", "more": t("rec.based").format(city=p.city.get(lang))},
+  {"term": t("rec.contract"), "value": p.contract.get(lang) ~ ".", "more": ""},
+  {"term": t("rec.available"), "value": (count(p.notice_days, "rec.notice") if p.notice_days else t("rec.notice_now")) if p.open_to_work else t("rec.not_looking"), "more": ""},
+  {"term": t("rec.experience"), "value": t("rec.experience_value").format(years=years, since=stats.since), "more": p.today.get(lang)},
+  {"term": t("rec.languages"), "value": ns.levels | join(" · ") ~ ".", "more": ns.notes | join(" ")},
+] %}
+{% set ns.lines = [p.name, role_line, ""] %}
+{% for row in rows %}{% set ns.lines = ns.lines + [row.term ~ ": " ~ row.value ~ (" " ~ row.more if row.more else "")] %}{% endfor %}
+{% set ns.lines = ns.lines + [""] %}
+{% if p.email %}{% set ns.lines = ns.lines + [t("path.contact.email") ~ ": " ~ p.email] %}{% endif %}
+{% if cv_file %}{% set ns.lines = ns.lines + ["CV: " ~ absolute(cv_file.path)] %}{% endif %}
+{% set summary = (ns.lines + [t("rec.page") ~ ": " ~ canonical]) | join("\n") %}
+{% set path_url = section_url("path") %}
+{% set publications_url = section_url("publications") %}
+{% set services = {"linkedin": "LinkedIn", "github": "GitHub", "scholar": "Google Scholar", "orcid": "ORCID", "lattes": "Lattes"} %}
+
+<div class="rec stage">
+<header class="rec__top">
+<h1 class="t-page-title">{{ title }}</h1>
+<p class="rec__lede t-lede-page"><b>{{ role_line }}</b> <span>{{ t("rec.lede") }}</span></p>
+</header>
+
+<aside class="rec__side only-desktop" aria-label="{{ t('rec.actions') }}">
+<div class="rec-card">
+<h2 class="rec-card__title">{{ t("rec.card_title") }}</h2>
+<p class="rec-card__sub">{{ count(p.reply_days, "rec.reply") }}</p>
+{% if booking %}
+<a class="button button--md rec-card__book" href="{{ booking }}" target="_blank" rel="noopener">{{ icon("i-cal") }}{{ t("rec.book").format(n=p.booking.minutes) }}</a>
+<p class="rec-card__note">{{ t("rec.book_note").format(n=p.booking.minutes) }}</p>
+{% endif %}
+{% if cv_file %}
+<a class="button button--md{% if booking %} button--white{% endif %} rec-card__cv" href="{{ url(cv_file.path) }}" download>{{ icon("i-down") }}{{ t("cv.download") }}</a>
+{% endif %}
+<hr class="rec-card__rule">
+{% if p.email %}
+<p class="rec-card__line"><a id="rec-email-card" href="mailto:{{ p.email }}">{{ p.email }}</a>{{ copy_button(p.email, t("path.contact.email_what"), t("path.contact.email_done"), select="#rec-email-card", class="copy--on-gray") }}</p>
+{% endif %}
+{{ copy_button(summary, "", t("rec.copy_done"), select="#resumo", label_done=t("rec.copied"), class="rec-card__copy", label=t("rec.copy")) }}
+<p class="rec-card__hint">{{ t("rec.copy_hint") }}</p>
+{% if updated %}
+<p class="rec-card__updated">{{ t("rec.updated").format(date=dmy(updated)) }}</p>
+{% endif %}
+</div>
+</aside>
+
+<div class="rec-phone only-phone">
+{% if booking %}
+<a class="button button--wide rec-phone__book" href="{{ booking }}" target="_blank" rel="noopener">{{ icon("i-cal") }}{{ t("rec.book").format(n=p.booking.minutes) }}</a>
+<p class="rec-phone__note">{{ t("rec.book_note").format(n=p.booking.minutes) }}</p>
+{% endif %}
+<div class="group rec-phone__actions" role="group" aria-label="{{ t('rec.actions') }}">
+{% if cv_file %}
+<a class="group__row" href="{{ url(cv_file.path) }}" download><span class="group__tile">{{ icon("i-down") }}</span><span class="group__text"><b class="group__title">{{ t("cv.download") }}</b><span class="group__sub">{{ cv_meta(cv_file) }}</span></span></a>
+{% endif %}
+{% if p.email %}
+<div class="group__row"><span class="group__tile">{{ icon("i-mail") }}</span><span class="group__text"><b class="group__title">{{ t("path.contact.email") }}</b><span class="group__sub" id="rec-email-phone">{{ p.email }}</span></span>{{ copy_button(p.email, t("path.contact.email_what"), t("path.contact.email_done"), select="#rec-email-phone") }}</div>
+{% endif %}
+<button type="button" class="group__row rec-phone__copy" {{ copy_attrs(summary, t("rec.copy_done"), "#resumo", t("rec.copied")) }}><span class="group__tile">{{ icon("i-copy", class="copy__icon") }}{{ icon("i-check", class="copy__done") }}</span><span class="group__text"><b class="group__title" data-copy-label>{{ t("rec.copy") }}</b><span class="group__sub">{{ t("rec.copy_hint") }}</span></span></button>
+</div>
+</div>
+
+<div class="rec__sheet">
+<section aria-labelledby="resumo-title">
+<h2 class="rec__label rec__label--summary" id="resumo-title">{{ t("rec.summary") }}</h2>
+<dl class="spec" id="resumo">
+{% for row in rows %}
+<div class="spec__row"><dt class="spec__term">{{ row.term }}</dt><dd class="spec__answer"><p>{{ row.value }}</p>{% if row.more %}<p class="spec__more">{{ row.more }}</p>{% endif %}</dd></div>
+{% endfor %}
+</dl>
+</section>
+
+<section class="rec__details" aria-labelledby="detalhes-title">
+<h2 class="rec__details-title" id="detalhes-title">{{ t("rec.details") }}</h2>
+<dl class="spec spec--details">
+<div class="spec__row"><dt class="spec__term">{{ t("path.skills.tools") }}</dt><dd class="spec__answer">
+<table class="rec-tools">
+<thead><tr><th scope="col">{{ t("rec.tool") }}</th><th scope="col">{{ t("rec.level") }}</th><th scope="col">{{ t("rec.time") }}</th></tr></thead>
+<tbody>
+{% for tool in site.tools.tools %}
+{% set used = stats.year - tool.since %}
+<tr><th scope="row">{{ tool.name.get(lang) }}</th><td>{{ t("path.level." ~ tool.level) }}</td><td class="num">{{ count(used, "rec.years") if used else t("rec.years_none") }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</dd></div>
+<div class="spec__row"><dt class="spec__term">{{ t("path.skills.methods") }}</dt><dd class="spec__answer"><div class="rec-text"><ul class="inline-list">{% for method in site.tools.methods %}<li>{{ method.get(lang) }}</li>{{ " " if not loop.last }}{% endfor %}</ul></div></dd></div>
+<div class="spec__row"><dt class="spec__term">{{ t("nav.path") }}</dt><dd class="spec__answer spec__answer--path">
+<div class="rec-box">
+<ul class="rec-list">
+{% for item in site.path.experience %}
+<li class="rec-list__item"><span class="rec-dot rec-dot--{{ item.lane }}" role="img" aria-label="{{ t('path.lane.' ~ item.lane) }}"></span><span class="rec-list__text"><b>{{ item.title.get(lang) }}</b><small>{{ item.place.get(lang) }}</small></span><span class="rec-list__when num">{{ span(item) }}</span></li>
+{% endfor %}
+</ul>
+{% if path_url %}
+<a class="rec-more" href="{{ path_url }}">{{ t("rec.path_link") }}{{ icon("i-right", class="rec-more__arrow") }}{{ icon("i-chev", class="rec-more__chevron") }}</a>
+{% endif %}
+</div>
+<p class="rec-lanes" aria-hidden="true">{% for lane in ("industry", "research") %}<span><span class="rec-dot rec-dot--{{ lane }}"></span>{{ t("path.lane." ~ lane) }}</span>{% endfor %}</p>
+</dd></div>
+<div class="spec__row"><dt class="spec__term">{{ t("path.education.title") }}</dt><dd class="spec__answer">
+<ul class="rec-list rec-box">
+{% for item in site.path.education %}
+<li class="rec-list__item rec-list__item--plain"><span class="rec-list__text"><b>{{ item.title.get(lang) }}</b><small>{{ item.place.get(lang) }}</small></span><span class="rec-list__when num">{{ span(item) }}</span></li>
+{% endfor %}
+</ul>
+</dd></div>
+<div class="spec__row"><dt class="spec__term">{{ t("rec.research") }}</dt><dd class="spec__answer">
+<div class="rec-box">
+<p class="rec-text">{{ t("rec.research_value").format(papers=count(stats.peer_reviewed, "rec.papers"), awards=count(stats.awards, "rec.awards")) }}{% if stats.accepted %} {{ t("rec.research_more").format(accepted=count(stats.accepted, "rec.accepted")) }}{% endif %}</p>
+{% if publications_url %}
+<a class="rec-more" href="{{ publications_url }}">{{ t("nav.publications") }}{{ icon("i-right", class="rec-more__arrow") }}{{ icon("i-chev", class="rec-more__chevron") }}</a>
+{% endif %}
+</div>
+</dd></div>
+<div class="spec__row"><dt class="spec__term">{{ t("path.contact.title") }}</dt><dd class="spec__answer">
+<ul class="rec-contact rec-box">
+{% if p.email %}
+<li class="rec-contact__item"><b>{{ t("path.contact.email") }}</b><a id="rec-email-sheet" href="mailto:{{ p.email }}">{{ p.email }}</a>{{ copy_button(p.email, t("path.contact.email_what"), t("path.contact.email_done"), select="#rec-email-sheet") }}</li>
+{% endif %}
+{% for key, href in p.links.model_dump().items() if href %}
+<li><a class="rec-contact__item" href="{{ href }}" rel="me"><b>{{ services[key] }}</b><span>{{ t("path.link." ~ key) }}</span>{{ icon("i-out") }}</a></li>
+{% endfor %}
+</ul>
+</dd></div>
+</dl>
+</section>
+</div>
+</div>
+{% endblock %}

@@ -23,6 +23,52 @@ cv:
   updated: atualizado em {date}
   other: versão em inglês
   other_title: Versão em inglês
+rec:
+  title: "{name} em 30 segundos."
+  lede: O que um recrutador costuma perguntar, respondido numa página.
+  role_years: "{role}, {years} de experiência."
+  years: "{n} anos"
+  years_one: "{n} ano"
+  years_none: menos de 1 ano
+  summary: Resumo
+  seeking: Busco
+  where: Onde
+  based: Base em {city}.
+  contract: Regime
+  available: Disponível
+  notice: "{n} dias depois da proposta."
+  notice_one: "{n} dia depois da proposta."
+  notice_now: Imediatamente.
+  not_looking: Não estou buscando vaga agora.
+  experience: Experiência
+  experience_value: "{years} de experiência, pesquisa e indústria lado a lado desde {since}."
+  languages: Idiomas
+  details: Os detalhes
+  tool: Ferramenta
+  level: Nível
+  time: Tempo de uso
+  path_link: Trajetória completa
+  research: Pesquisa
+  research_value: "{papers} e {awards}."
+  research_more: "Mais {accepted}."
+  papers: "{n} artigos revisados por pares"
+  papers_one: "{n} artigo revisado por pares"
+  awards: "{n} prêmios"
+  awards_one: "{n} prêmio"
+  accepted: "{n} aceitos para publicação"
+  accepted_one: "{n} aceito para publicação"
+  actions: Ações
+  card_title: Vamos conversar
+  reply: "Respondo em até {n} dias úteis."
+  reply_one: "Respondo em até {n} dia útil."
+  book: "Marcar {n} minutos"
+  book_note: "{n} minutos por vídeo, na agenda on-line."
+  copy: Copiar o resumo
+  copied: Resumo copiado
+  copy_done: Resumo copiado.
+  copy_hint: Copia as respostas da ficha como texto, para colar nas suas notas.
+  updated: Atualizado em {date}
+  page: Página
 nav:
   label: Seções
   home: Início
