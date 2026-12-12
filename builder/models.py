@@ -380,3 +380,4 @@ class ProjectMeta(_Frontmatter):
 
 class PostMeta(_Frontmatter):
     kind: Literal["essay", "note"]
+    keywords: tuple[str, ...] = ()

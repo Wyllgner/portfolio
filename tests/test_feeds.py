@@ -2,11 +2,13 @@ from datetime import date
 from pathlib import Path
 from xml.etree import ElementTree
 
+from blog_posts import add_posts
 from conftest import edit
 
+from builder.blog import posts
 from builder.build import I18N
 from builder.derive import derive
-from builder.feeds import robots_txt, routes_json, sitemap_xml
+from builder.feeds import robots_txt, routes_json, rss_xml, sitemap_xml
 from builder.i18n import load_i18n
 from builder.load import load_site
 from builder.routes import site_routes
@@ -73,3 +75,42 @@ def test_robots_points_to_the_sitemap() -> None:
     assert robots_txt("https://exemplo.com.br/") == (
         "User-agent: *\nAllow: /\n\nSitemap: https://exemplo.com.br/sitemap.xml\n"
     )
+
+
+def test_posts_are_suggested_in_their_language(content: Path) -> None:
+    add_posts(content)
+    pages = known(content)
+    titles = [item["title"] for item in pages["pt"] if item.get("in") == "blog"]
+    assert titles == [
+        "Por que o intervalo de previsão mente",
+        "Cinco linhas de conformal prediction",
+        "Do artigo ao código",
+    ]
+    english = [item for item in pages["en"] if item.get("in") == "blog"]
+    assert [item["url"] for item in english] == ["/portfolio/en/blog/intervalos/"]
+    assert "calibração" in pages["pt"][-3]["words"]
+
+
+def test_rss_lists_each_post_with_its_date(content: Path) -> None:
+    add_posts(content)
+    site = load_site(content)
+    feed = ElementTree.fromstring(rss_xml(site, posts(site, "pt"), load_i18n(I18N), "pt"))
+    channel = feed.find("channel")
+    assert channel is not None
+    assert channel.findtext("title") == "Blog de Ana Teste"
+    assert channel.findtext("language") == "pt-BR"
+    assert channel.findtext("lastBuildDate") == "Sat, 14 Mar 2026 00:00:00 +0000"
+    atom = channel.find("{http://www.w3.org/2005/Atom}link")
+    assert (
+        atom is not None and atom.get("href") == "https://exemplo.github.io/portfolio/blog/rss.xml"
+    )
+    items = channel.findall("item")
+    assert [i.findtext("link") for i in items] == [
+        "https://exemplo.github.io/portfolio/blog/intervalos/",
+        "https://exemplo.github.io/portfolio/blog/cinco-linhas/",
+        "https://exemplo.github.io/portfolio/blog/artigo-ao-codigo/",
+    ]
+    note = items[1]
+    assert note.findtext("category") == "Nota"
+    assert note.findtext("pubDate") == "Mon, 02 Feb 2026 00:00:00 +0000"
+    assert note.findtext("description") == "O truque que quase ninguém explica, numa nota curta."

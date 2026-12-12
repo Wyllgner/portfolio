@@ -1,7 +1,11 @@
-"""Arquivos que o site gera além das páginas: sitemap.xml, robots.txt e o routes.json da 404."""
+"""Arquivos que o site gera além das páginas: sitemap.xml, robots.txt, o routes.json da 404 e
+os feeds RSS do blog."""
 
+from datetime import UTC, datetime
+from email.utils import format_datetime
 from xml.sax.saxutils import escape, quoteattr
 
+from builder.blog import Post, posts
 from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import Site
@@ -60,6 +64,12 @@ def routes_json(site: Site, stats: Stats, strings: Strings, url: str) -> dict[La
             for pub in site.publications:
                 words = [pub.title, pub.venue, *(_both(pub.venue_short) if pub.venue_short else [])]
                 items.append(_inside("publications", pub.title, page + "#" + pub.key, words))
+        if site.config.is_published("blog"):
+            blog = url + section_path("blog", lang)
+            for post in posts(site, lang):
+                meta = post.meta
+                words = [meta.title, meta.summary, *meta.keywords]
+                items.append(_inside("blog", meta.title, blog + post.doc.slug + "/", words))
         result[lang] = items
     return result
 
@@ -90,6 +100,45 @@ def sitemap_xml(routes: list[Route], site_url: str) -> str:
         ]
         lines.append("</url>")
     lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def rss_xml(site: Site, posts: list[Post], strings: Strings, lang: Lang) -> str:
+    """O feed de um idioma: título, resumo e data de cada post, do mais novo ao mais antigo."""
+    texts = strings[lang]
+    base = site.config.url + section_path("blog", lang)
+    title = texts["blog.name"].format(name=site.profile.name)
+    about = f"{texts['blog.lede']} {texts['blog.lede_more']}"
+
+    def when(post: Post) -> str:
+        day = post.date
+        return format_datetime(datetime(day.year, day.month, day.day, tzinfo=UTC))
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        "<channel>",
+        f"<title>{escape(title)}</title>",
+        f"<link>{escape(base)}</link>",
+        f"<description>{escape(about)}</description>",
+        f"<language>{HTML_LANG[lang]}</language>",
+        f'<atom:link href={quoteattr(base + "rss.xml")} rel="self" type="application/rss+xml"/>',
+    ]
+    if posts:
+        lines.append(f"<lastBuildDate>{when(posts[0])}</lastBuildDate>")
+    for post in posts:
+        link = escape(base + post.doc.slug + "/")
+        lines += [
+            "<item>",
+            f"<title>{escape(post.meta.title)}</title>",
+            f"<link>{link}</link>",
+            f'<guid isPermaLink="true">{link}</guid>',
+            f"<pubDate>{when(post)}</pubDate>",
+            f"<category>{escape(texts[f'blog.kind.{post.kind}'])}</category>",
+            f"<description>{escape(post.meta.summary)}</description>",
+            "</item>",
+        ]
+    lines += ["</channel>", "</rss>"]
     return "\n".join(lines) + "\n"
 
 

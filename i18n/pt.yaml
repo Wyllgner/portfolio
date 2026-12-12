@@ -242,6 +242,49 @@ pubs:
   see_award: Ver na lista de prêmios
   open_pdf: Abrir PDF
   close: O CV traz as mesmas publicações e prêmios, prontos para anexar a um processo seletivo.
+blog:
+  lede: Escrevo para pensar em voz alta.
+  lede_more: Ensaios longos e notas curtas sobre o que estudo e construo.
+  name: "Blog de {name}"
+  subscribe: Receba os próximos posts
+  subscribe_lede: Assine o RSS em qualquer leitor de feeds, sem e-mail e sem cadastro.
+  subscribe_button: Assinar o RSS
+  subscribe_row: Assinar por RSS
+  subscribe_sub: Em qualquer leitor de feeds
+  kind:
+    essay: Ensaio
+    note: Nota
+  kinds:
+    essay: Ensaios
+    note: Notas
+  hash:
+    essay: ensaios
+    note: notas
+  all: Todos
+  filter: Filtrar por tipo
+  minutes: "{n} min"
+  minutes_long: "{n} min de leitura"
+  read: Ler o ensaio
+post:
+  crumb: Você está em
+  contents: Sumário
+  abstract: Resumo
+  keywords: Palavras-chave
+  notes: Notas
+  see_note: Ver nas notas
+  cite: Como citar
+  cite_format: Formato da citação
+  cite_text: Texto
+  cite_bibtex: BibTeX
+  cite_what: a citação
+  cite_done: Citação copiada
+  author: Escrito por
+  write: Escrever para mim
+  see_path: Ver trajetória
+  related: Leia também
+  all_posts: Todos os posts
+  copy_code: Copiar código
+  code_done: Código copiado
 seo:
   image_alt: "Retrato de {name} ao lado do nome, do cargo e da frase “{headline}”"
 md:

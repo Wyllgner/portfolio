@@ -6,17 +6,18 @@ from datetime import date
 from pathlib import Path
 
 from builder.assets import Assets
+from builder.blog import posts
 from builder.check import sample_data
 from builder.cv import SOURCES, committed_on, load_cvs
 from builder.derive import derive
-from builder.feeds import robots_txt, routes_json, sitemap_xml
+from builder.feeds import robots_txt, routes_json, rss_xml, sitemap_xml
 from builder.i18n import load_i18n
 from builder.kit import ROUTE as KIT_ROUTE
 from builder.kit import TYPES, kit_css, prototype_pages, read_tokens
 from builder.load import ContentError, load_site
 from builder.models import LANGS
 from builder.render import Renderer
-from builder.routes import site_routes
+from builder.routes import section_path, site_routes
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "dist"
@@ -83,6 +84,11 @@ def build(
         url = site.config.url
         (temp / "sitemap.xml").write_text(sitemap_xml(routes, url), encoding="utf-8")
         (temp / "robots.txt").write_text(robots_txt(url), encoding="utf-8")
+        if site.config.is_published("blog"):
+            for lang in LANGS:
+                feed = temp / section_path("blog", lang) / "rss.xml"
+                feed.parent.mkdir(parents=True, exist_ok=True)
+                feed.write_text(rss_xml(site, posts(site, lang), strings, lang), encoding="utf-8")
         known = routes_json(site, stats, strings, site.config.base_path)
         (temp / "routes.json").write_text(
             json.dumps(known, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
