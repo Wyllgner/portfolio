@@ -208,3 +208,7 @@ nf:
     recruiters: O essencial em uma página, com contato
 seo:
   image_alt: "Retrato de {name} ao lado do nome, do cargo e da frase “{headline}”"
+md:
+  figure: Figura
+  note: "Nota {n}"
+  back: Voltar ao texto

@@ -14,13 +14,16 @@ from builder.career import map_css
 from builder.cv import Cv
 from builder.derive import Stats
 from builder.i18n import Strings
-from builder.load import Site
+from builder.load import ContentError, Document, Site
+from builder.markdown import Labels, MarkdownError, Rendered, render
 from builder.models import LANGS, Lang, Section, YearMonth
 from builder.routes import Route, alternates, not_found_route, section_path
 
 HTML_LANG: dict[Lang, str] = {"pt": "pt-BR", "en": "en"}
 OG_LOCALE: dict[Lang, str] = {"pt": "pt_BR", "en": "en_US"}
 PARENT_SECTION: dict[str, Section] = {"project": "projects", "post": "blog", "recruiters": "home"}
+# A coluna de texto dos posts e projetos tem até 45rem
+PROSE_SIZES = "(width >= 800px) 45rem, 100vw"
 TAB_ICONS: dict[Section, str] = {
     "home": "t-home",
     "projects": "t-work",
@@ -172,6 +175,28 @@ class Renderer:
     def page(self, route: Route, extra: dict[str, Any] | None = None) -> str:
         template = self.env.get_template(f"pages/{route.page}.html")
         return template.render(self.context(route) | (extra or {}))
+
+    def markdown(self, doc: Document, sizes: str = PROSE_SIZES) -> Rendered:
+        """O corpo de um post ou projeto em HTML; um problema no texto vira erro de conteúdo."""
+        texts = self.strings[doc.lang]
+        labels = Labels(texts["md.figure"], texts["md.note"], texts["md.back"])
+        macro = self.env.get_template("partials/picture.html").module.picture  # type: ignore[attr-defined]
+
+        def picture(path: Path, alt: str) -> str:
+            return str(macro(self.assets.image(path), alt, sizes=sizes))
+
+        try:
+            return render(
+                doc.body,
+                folder=doc.source.parent,
+                picture=picture,
+                labels=labels,
+                icons=self.assets.url("icons.svg"),
+                site_url=self.site.config.url,
+            )
+        except MarkdownError as error:
+            where = doc.source.relative_to(doc.source.parents[2]).as_posix()
+            raise ContentError([f"{where}: {problem}" for problem in error.problems]) from None
 
     def not_found(self) -> str:
         """O 404.html: o português na página e o inglês num <template>, que o main.js põe no
