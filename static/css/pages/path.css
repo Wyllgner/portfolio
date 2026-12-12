@@ -476,24 +476,6 @@
   line-height: 1.55;
 }
 
-.inline-list {
-  display: inline;
-
-  & li {
-    display: inline;
-  }
-
-  & li:not(:last-child)::after {
-    content: "·" / "";
-    margin-inline: 0.5rem 0.25rem;
-    color: var(--comparison-line);
-  }
-}
-
-.inline-list--names li {
-  white-space: nowrap;
-}
-
 .def-rows--contact {
   & dd {
     display: flex;
