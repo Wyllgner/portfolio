@@ -208,3 +208,7 @@ nf:
     recruiters: The essentials on one page, with contact
 seo:
   image_alt: "Portrait of {name} next to the name, the role and the line “{headline}”"
+md:
+  figure: Figure
+  note: "Note {n}"
+  back: Back to the text
