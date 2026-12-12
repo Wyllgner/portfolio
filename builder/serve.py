@@ -45,6 +45,20 @@ class _Handler(SimpleHTTPRequestHandler):
             self.send_error(404)
         return True
 
+    def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
+        """Dentro do base_path, o que não existe recebe o 404.html, como no GitHub Pages."""
+        page = Path(self.directory) / "404.html"
+        if code != 404 or not self.path.startswith(self.base) or not page.is_file():
+            super().send_error(code, message, explain)
+            return
+        body = page.read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
     def do_GET(self) -> None:
         if not self._redirect_outside_base():
             super().do_GET()
