@@ -206,6 +206,42 @@ nf:
     blog: Essays and notes on what I study
     path: "Research and industry since {since}, and the CV"
     recruiters: The essentials on one page, with contact
+pubs:
+  title: Publications and awards
+  lede: "{papers} and {awards}."
+  papers: "{n} peer-reviewed papers"
+  papers_one: "{n} peer-reviewed paper"
+  awards: "{n} awards"
+  awards_one: "{n} award"
+  awards_since: "{count} since {year}"
+  awards_in: "{count} in {year}"
+  index: On this page
+  scrubber: Go to section
+  profiles: Academic profiles
+  highlights:
+    id: highlights
+    title: Highlights
+  awards_id: awards
+  awards_title: Awards
+  year: "{n} publications"
+  year_one: "{n} publication"
+  group:
+    paper: For papers
+    competition: In competitions
+    distinction: Other distinctions
+  kind:
+    journal: Journal
+    conference: Conference
+    workshop: Workshop
+    symposium: Symposium
+    chapter: Book chapter
+    abstract: Abstract
+  accepted: to appear
+  online: Online
+  see_paper: See the paper
+  see_award: See it in the awards list
+  open_pdf: Open PDF
+  close: The CV lists the same papers and awards, ready to attach to an application.
 seo:
   image_alt: "Portrait of {name} next to the name, the role and the line “{headline}”"
 md:
