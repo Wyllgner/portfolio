@@ -305,6 +305,9 @@ class Tools(Model):
     areas: list[Text] = Field(min_length=1, max_length=3)
 
 
+AwardGroup = Literal["paper", "competition", "distinction"]
+
+
 class Award(Model):
     title: Text
     event: Text
@@ -312,6 +315,12 @@ class Award(Model):
     highlight: bool = False
     publication: OptStr = None
     url: OptUrl = None
+    kind: Literal["competition", "distinction"] | None = None
+
+    @property
+    def group(self) -> AwardGroup:
+        """O grupo na página de publicações: por artigo, em competição ou outra distinção."""
+        return "paper" if self.publication else (self.kind or "distinction")
 
 
 class PublicationExtra(Model):
