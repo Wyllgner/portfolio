@@ -69,10 +69,10 @@
   padding: 0.625rem 0.875rem;
   border-radius: var(--r-item);
   transition: background-color var(--dur-press) ease;
+}
 
-  &:hover {
-    background: var(--surface);
-  }
+a.popover__item:hover {
+  background: var(--surface);
 }
 
 .popover__item-title {
