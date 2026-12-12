@@ -87,6 +87,18 @@ def test_award_must_point_to_existing_publication(content: Path) -> None:
     assert "awards.yaml › item 1 › publication: a chave nao2025 não existe" in problems(content)
 
 
+def test_award_group_comes_from_the_paper_or_the_kind(content: Path) -> None:
+    extra = (
+        "- { title: Ouro, event: Maratona 2024, year: 2024, kind: competition }\n"
+        "- { title: Bolsa, event: CNPq 2023, year: 2023 }\n"
+    )
+    awards = content / "awards.yaml"
+    awards.write_text(awards.read_text() + extra)
+    assert [a.group for a in load_site(content).awards] == ["paper", "competition", "distinction"]
+    edit(content, "awards.yaml", "kind: competition", "kind: medalha")
+    assert "awards.yaml › item 2 › kind" in problems(content)
+
+
 def test_publication_extras_must_use_existing_keys(content: Path) -> None:
     write(
         content, "publications.yaml", "teste2025: { kind: workshop }\nfantasma: { kind: journal }\n"

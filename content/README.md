@@ -8,7 +8,7 @@ Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se al
 | `profile.yaml` | nome, cargo, cidade, foto, apresentação, cartão "Agora", o que busco, contato, idiomas |
 | `path.yaml` | experiência e formação, com a faixa: `research` ou `industry` |
 | `tools.yaml` | ferramentas (nível e ano em que comecei), métodos e áreas |
-| `awards.yaml` | prêmios; `publication` liga o prêmio a uma chave do `.bib` |
+| `awards.yaml` | prêmios; `publication` liga o prêmio a uma chave do `.bib`; sem artigo, `kind: competition` põe o prêmio em "Em competições" (o padrão é "Outras distinções") |
 | `publications.bib` | as publicações, em BibTeX |
 | `publications.yaml` | o que o BibTeX não diz, pela chave: `kind`, `highlight`, `venue`, `why`, `pdf` |
 | `projects/<slug>/` | `pt.md` e/ou `en.md`, com frontmatter, e as imagens do projeto |

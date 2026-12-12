@@ -21,3 +21,4 @@
 - title: { pt: "1º lugar na Maratona de Programação", en: "1st place in the programming contest" }
   event: "Open Day ADS, IFRO 2024"
   year: 2024
+  kind: competition
