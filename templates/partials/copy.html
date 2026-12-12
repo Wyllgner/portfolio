@@ -2,8 +2,13 @@
 {# Botão de copiar (comportamento copy). Fica escondido sem JS, porque sem JS não copia.
    what completa o nome para o leitor de tela ("Copiar e-mail"); done é o aviso do sucesso;
    select aponta o que fica selecionado se a cópia falhar. #}
-{% macro copy_button(text, what, done, select="", label_done="", class="") %}
-<button type="button" class="copy{% if class %} {{ class }}{% endif %}" data-behavior="copy" data-copy="{{ text }}"{% if select %} data-copy-select="{{ select }}"{% endif %} data-label-done="{{ label_done or t('copy.done') }}" data-label-failed="{{ t('copy.selected') }}" data-status-done="{{ done }}" data-status-failed="{{ t('copy.failed') }}">
-{{ icon("i-copy", class="copy__icon") }}{{ icon("i-check", class="copy__done") }}<span data-copy-label>{{ t('copy.copy') }}<span class="sr-only"> {{ what }}</span></span>
+{% macro copy_attrs(text, done, select="", label_done="") -%}
+data-behavior="copy" data-copy="{{ text }}"{% if select %} data-copy-select="{{ select }}"{% endif %} data-label-done="{{ label_done or t('copy.done') }}" data-label-failed="{{ t('copy.selected') }}" data-status-done="{{ done }}" data-status-failed="{{ t('copy.failed') }}"
+{%- endmacro %}
+
+{# label troca o "Copiar" + what por um rótulo inteiro visível ("Copiar o resumo"). #}
+{% macro copy_button(text, what, done, select="", label_done="", class="", label="") %}
+<button type="button" class="copy{% if class %} {{ class }}{% endif %}" {{ copy_attrs(text, done, select, label_done) }}>
+{{ icon("i-copy", class="copy__icon") }}{{ icon("i-check", class="copy__done") }}<span data-copy-label>{% if label %}{{ label }}{% else %}{{ t('copy.copy') }}<span class="sr-only"> {{ what }}</span>{% endif %}</span>
 </button>
 {% endmacro %}

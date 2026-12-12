@@ -23,6 +23,52 @@ cv:
   updated: updated {date}
   other: Portuguese version
   other_title: Portuguese version
+rec:
+  title: "{name} in 30 seconds."
+  lede: What recruiters usually ask, answered on one page.
+  role_years: "{role}, {years} of experience."
+  years: "{n} years"
+  years_one: "{n} year"
+  years_none: under 1 year
+  summary: Summary
+  seeking: Looking for
+  where: Where
+  based: Based in {city}.
+  contract: Contract
+  available: Available
+  notice: "{n} days after an offer."
+  notice_one: "{n} day after an offer."
+  notice_now: Right away.
+  not_looking: Not looking for a new role right now.
+  experience: Experience
+  experience_value: "{years} of experience, research and industry side by side since {since}."
+  languages: Languages
+  details: The details
+  tool: Tool
+  level: Level
+  time: Time used
+  path_link: Full path
+  research: Research
+  research_value: "{papers} and {awards}."
+  research_more: "Plus {accepted}."
+  papers: "{n} peer-reviewed papers"
+  papers_one: "{n} peer-reviewed paper"
+  awards: "{n} awards"
+  awards_one: "{n} award"
+  accepted: "{n} accepted for publication"
+  accepted_one: "{n} accepted for publication"
+  actions: Actions
+  card_title: Let’s talk
+  reply: "I reply within {n} business days."
+  reply_one: "I reply within {n} business day."
+  book: "Book {n} minutes"
+  book_note: "{n} minutes on video, via the online calendar."
+  copy: Copy the summary
+  copied: Summary copied
+  copy_done: Summary copied.
+  copy_hint: Copies the answers on this sheet as plain text, for your notes.
+  updated: Updated {date}
+  page: Page
 nav:
   label: Sections
   home: Home
