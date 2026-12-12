@@ -6,11 +6,13 @@ from pathlib import Path
 
 from builder.assets import Assets
 from builder.check import sample_data
+from builder.cv import load_cvs
 from builder.derive import derive
 from builder.i18n import load_i18n
 from builder.kit import ROUTE as KIT_ROUTE
 from builder.kit import TYPES, kit_css, prototype_pages, read_tokens
 from builder.load import ContentError, load_site
+from builder.models import LANGS
 from builder.render import Renderer
 from builder.routes import site_routes
 
@@ -48,9 +50,13 @@ def build(
     """
     out = _check_out_dir(out_dir)
     site = load_site(content)
-    stats = derive(site, today or date.today())
+    today = today or date.today()
+    stats = derive(site, today)
     routes = site_routes(site)
     strings = load_i18n(I18N)
+    name = site.profile.name
+    titles = {lang: strings[lang]["cv.title"].format(name=name) for lang in LANGS}
+    cvs = load_cvs(STATIC, name, titles, today)
 
     temp = out.with_name(f".{out.name}.tmp")
     if temp.exists():
@@ -58,7 +64,10 @@ def build(
     try:
         assets = Assets(STATIC, temp, site.config.base_path, CACHE)
         assets.build()
-        renderer = Renderer(TEMPLATES, site, stats, strings, routes, assets)
+        for cv in cvs.values():
+            (temp / cv.path).parent.mkdir(parents=True, exist_ok=True)
+            (temp / cv.path).write_bytes(cv.data)
+        renderer = Renderer(TEMPLATES, site, stats, strings, routes, assets, cvs)
         for route in routes:
             target = temp / route.output
             target.parent.mkdir(parents=True, exist_ok=True)

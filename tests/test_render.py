@@ -8,6 +8,7 @@ from jinja2 import UndefinedError
 
 from builder.assets import Assets
 from builder.build import I18N, STATIC, TEMPLATES
+from builder.cv import Cv
 from builder.derive import derive
 from builder.i18n import load_i18n
 from builder.load import load_site
@@ -15,13 +16,18 @@ from builder.models import YearMonth
 from builder.render import Renderer, initials, year_month
 from builder.routes import site_routes
 
+CVS = {
+    lang: Cv(lang, f"cv/ana-teste-cv-{lang}.pdf", b"", 2, YearMonth(2026, 12))
+    for lang in ("pt", "en")
+}
 
-def make_renderer(content: Path, out: Path) -> Renderer:
+
+def make_renderer(content: Path, out: Path, cvs: dict | None = None) -> Renderer:
     site = load_site(content)
     assets = Assets(STATIC, out, site.config.base_path)
     assets.build()
     stats = derive(site, date(2026, 12, 10))
-    return Renderer(TEMPLATES, site, stats, load_i18n(I18N), site_routes(site), assets)
+    return Renderer(TEMPLATES, site, stats, load_i18n(I18N), site_routes(site), assets, cvs)
 
 
 @pytest.fixture
@@ -134,9 +140,11 @@ def test_frame_with_published_sections(content: Path, tmp_path: Path) -> None:
     assert 'hreflang="en">EN<span class="sr-only"> English</span></a>' in post
 
 
-def test_cv_button_appears_when_there_is_a_cv(renderer: Renderer) -> None:
-    html = page_html(renderer, "home", "en", cv="/portfolio/cv/cv-en.pdf")
-    assert re.search(r'href="/portfolio/cv/cv-en.pdf" download>.*Download CV', html, re.S)
+def test_cv_button_appears_when_there_is_a_cv(content: Path, tmp_path: Path) -> None:
+    assert "site-bar__cv" not in page_html(make_renderer(content, tmp_path / "a"), "home", "en")
+    renderer = make_renderer(content, tmp_path / "b", CVS)
+    html = page_html(renderer, "home", "en")
+    assert re.search(r'href="/portfolio/cv/ana-teste-cv-en.pdf" download>.*Download CV', html, re.S)
 
 
 def test_footer_has_year_license_and_source(renderer: Renderer) -> None:
@@ -157,8 +165,8 @@ def path_content(content: Path) -> Path:
     return content
 
 
-def path_page(content: Path, tmp_path: Path, lang: str = "pt") -> str:
-    renderer = make_renderer(content, tmp_path / "dist")
+def path_page(content: Path, tmp_path: Path, lang: str = "pt", cvs: dict | None = None) -> str:
+    renderer = make_renderer(content, tmp_path / "dist", cvs)
     return renderer.page(next(r for r in renderer.routes if r.key == "path" and r.lang == lang))
 
 

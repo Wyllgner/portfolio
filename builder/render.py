@@ -9,6 +9,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from builder.assets import Assets
 from builder.career import map_css
+from builder.cv import Cv
 from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import Site
@@ -63,9 +64,10 @@ class Renderer:
         strings: Strings,
         routes: list[Route],
         assets: Assets,
+        cvs: dict[Lang, Cv] | None = None,
     ) -> None:
         self.site, self.stats, self.strings, self.routes = site, stats, strings, routes
-        self.assets = assets
+        self.assets, self.cvs = assets, cvs or {}
         self.env = Environment(
             loader=FileSystemLoader(templates),
             autoescape=True,
@@ -132,7 +134,8 @@ class Renderer:
             "t": t,
             "home": self.url(section_path("home", route.lang)),
             "initials": initials(self.site.profile.name),
-            "cv": None,
+            "cv": self.url(self.cvs[route.lang].path) if route.lang in self.cvs else None,
+            "cvs": self.cvs,
             "nav": lambda kind: self.nav(kind, route),
             "ym": lambda value: year_month(value, months),
             "canonical": self.absolute(route.path),

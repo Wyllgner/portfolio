@@ -14,6 +14,14 @@ copy:
   done: Copiado
   selected: Selecionado
   failed: Não foi possível copiar. O texto ficou selecionado.
+cv:
+  title: Currículo de {name}
+  download: Baixar CV em PDF
+  pages_one: 1 página
+  pages: "{n} páginas"
+  updated: atualizado em {date}
+  other: versão em inglês
+  other_title: Versão em inglês
 nav:
   label: Seções
   home: Início

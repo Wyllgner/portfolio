@@ -14,6 +14,14 @@ copy:
   done: Copied
   selected: Selected
   failed: Couldn’t copy. The text is selected.
+cv:
+  title: "{name} – CV"
+  download: Download CV as PDF
+  pages_one: 1 page
+  pages: "{n} pages"
+  updated: updated {date}
+  other: Portuguese version
+  other_title: Portuguese version
 nav:
   label: Sections
   home: Home
