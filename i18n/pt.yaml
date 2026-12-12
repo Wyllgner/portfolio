@@ -7,6 +7,7 @@ frame:
   cv: Baixar CV
   cv_short: CV
   close: Fechar
+  back: Voltar para
 date:
   months: jan. fev. mar. abr. maio jun. jul. ago. set. out. nov. dez.
 copy:
