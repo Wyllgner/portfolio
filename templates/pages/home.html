@@ -1,8 +1,168 @@
 {% extends "base.html" %}
-{% block title %}{{ t("soon.title") }} · {{ site.profile.name }}{% endblock %}
+{% from "partials/icon.html" import icon %}
+{% from "partials/picture.html" import picture %}
+{% from "partials/popover.html" import popover %}
+{% from "partials/sheet.html" import sheet with context %}
+{% from "partials/copy.html" import copy_button with context %}
+{% from "partials/cv.html" import cv_meta with context %}
+{% from "partials/career-map.html" import career_map with context %}
+{% set p = site.profile %}
+{% set cover = true %}
+{% set path_url = section_url("path") %}
+{% set pubs_url = section_url("publications") %}
+{% set cv_file = cvs.get(lang) %}
+{% set services = {"linkedin": "LinkedIn", "github": "GitHub", "scholar": "Google Scholar", "orcid": "ORCID", "lattes": "Lattes"} %}
+{% block title %}{{ p.name }} · {{ p.role.get(lang) }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ asset('css/career-map.css') }}">
+{% endblock %}
+
+{# Provas: o número abre a lista (popover no desktop, folha no celular) e, sem JS, leva à
+   página completa. Sem página para onde levar, o número fica parado. #}
+{% set ns = namespace(kinds=[], papers=[], awards=[]) %}
+{% for kind in ["journal", "conference", "workshop", "symposium"] if stats.peer_reviewed_by_kind.get(kind) %}
+{% set ns.kinds = ns.kinds + [count(stats.peer_reviewed_by_kind[kind], "home.kind." ~ kind)] %}
+{% endfor %}
+{% set papers = site.publications | selectattr("peer_reviewed") | rejectattr("accepted") | sort(attribute="year", reverse=true) | sort(attribute="highlight", reverse=true) | list %}
+{% for pub in papers[:3] %}
+{% set venue = pub.venue_short.get(lang) if pub.venue_short else pub.venue %}
+{% set ns.papers = ns.papers + [{"title": pub.title, "meta": venue ~ ("" if pub.year | string in venue else " · " ~ pub.year), "href": ("https://doi.org/" ~ pub.doi) if pub.doi else pub.url}] %}
+{% endfor %}
+{% for award in (site.awards | sort(attribute="year", reverse=true))[:3] %}
+{% set event = award.event.get(lang) %}
+{% set ns.awards = ns.awards + [{"title": award.title.get(lang), "meta": event ~ ("" if award.year | string in event else " · " ~ award.year), "href": none}] %}
+{% endfor %}
+{% set highlights = path_url and ((site.awards | selectattr("highlight") | list) or (site.publications | selectattr("highlight") | list)) %}
+{% set proofs = [] %}
+{% if stats.peer_reviewed %}
+{% set proofs = proofs + [{
+  "id": "prova-artigos", "kind": "pub", "icon": "i-doc", "n": stats.peer_reviewed,
+  "label": count(stats.peer_reviewed, "home.papers"),
+  "sub": t("home.pair").format(first=ns.kinds[:-1] | join(", "), last=ns.kinds[-1]) if ns.kinds | length > 1 else ns.kinds | join(""),
+  "items": ns.papers,
+  "href": pubs_url or p.links.scholar,
+  "all": t("home.papers_all") if pubs_url else t("home.papers_scholar"),
+  "out": not pubs_url,
+}] %}
+{% endif %}
+{% if stats.awards %}
+{% set proofs = proofs + [{
+  "id": "prova-premios", "kind": "award", "icon": "i-medal", "n": stats.awards,
+  "label": count(stats.awards, "home.awards"),
+  "sub": t("home.since").format(year=stats.awards_since),
+  "items": ns.awards,
+  "href": (path_url ~ "#" ~ t("path.highlights.id")) if highlights else none,
+  "all": t("home.awards_all"),
+  "out": false,
+}] %}
+{% endif %}
+
+{% macro item_link(item, class) %}{% if item.href %}<a class="{{ class }}" href="{{ item.href }}">{% else %}<div class="{{ class }}">{% endif %}{{ caller() }}{% if item.href %}</a>{% else %}</div>{% endif %}{% endmacro %}
+
 {% block main %}
-<section class="soon stage">
-<h1 class="t-page-title">{{ t("soon.title") }}</h1>
-<p class="t-lede-page">{{ t("soon.body") }}</p>
+<section class="hero stage" aria-labelledby="home-name">
+<div class="hero__photo">
+{{ picture(image(p.photo.file), p.photo.alt.get(lang), sizes="(width >= 800px) 42vw, 100vw", eager=true, class="hero__img") }}
+</div>
+<div class="hero__who">
+<div class="hero__id">
+<h1 class="hero__name" id="home-name">{{ p.name }}</h1>
+<p class="hero__role">{{ p.role.get(lang) }} · {{ p.city.get(lang) }}</p>
+</div>
+{% if cv_file %}
+<a class="button button--white hero__cv only-phone" href="{{ url(cv_file.path) }}" download>{{ icon("i-down") }}{{ t("frame.cv") }}</a>
+{% endif %}
+</div>
+<div class="hero__pitch">
+<p class="hero__headline">{{ p.headline.get(lang) }}</p>
+<p class="hero__lede">{{ p.lede.get(lang) }}</p>
+{% if proofs %}
+<div class="proofs">
+{% for proof in proofs %}
+{% if proof.href %}
+<a class="proof proof--{{ proof.kind }}" href="{{ proof.href }}" data-behavior="popover sheet" data-popover="{{ proof.id }}" data-sheet="{{ proof.id }}-folha"><strong class="proof__n num">{{ proof.n }}</strong><span class="proof__label">{{ proof.label }}</span></a>
+{% else %}
+<p class="proof proof--{{ proof.kind }}"><strong class="proof__n num">{{ proof.n }}</strong><span class="proof__label">{{ proof.label }}</span></p>
+{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+</div>
+{% if cv_file %}
+<div class="hero__cta only-desktop">
+<a class="button button--lg" href="{{ url(cv_file.path) }}" download>{{ icon("i-down") }}{{ t("frame.cv") }}</a>
+<p class="hero__meta">{{ t("home.pdf") }} · {{ cv_meta(cv_file) }}{% if path_url %} <span class="hero__online"><span aria-hidden="true">· </span><a class="text-link" href="{{ path_url }}">{{ t("home.online") }}{{ icon("i-right") }}</a></span>{% endif %}</p>
+</div>
+{% endif %}
+{% set city = p.city.get(lang).split(", ", 1) %}
+{% set natives = p.languages | selectattr("level", "equalto", "native") | list %}
+{% set others = p.languages | rejectattr("level", "equalto", "native") | list %}
+<div class="strip only-phone" role="region" aria-label="{{ t('home.strip') }}" tabindex="0">
+<dl class="strip__list">
+<div class="strip__cell"><dt class="strip__label">{{ t("home.experience") }}</dt><dd class="strip__value">{{ count(stats.experience_years, "home.experience_value") }}</dd><dd class="strip__note">{{ t("home.experience_note") }}</dd></div>
+<div class="strip__cell"><dt class="strip__label">{{ t("home.base") }}</dt><dd class="strip__value">{{ city[0] }}</dd>{% if city | length > 1 %}<dd class="strip__note">{{ city[1] }}</dd>{% endif %}</div>
+{% if natives %}
+<div class="strip__cell"><dt class="strip__label">{{ t("home.languages") }}</dt><dd class="strip__value">{% for language in natives %}{{ language.name.get(lang) }}{{ " · " if not loop.last }}{% endfor %}</dd>{% if others %}<dd class="strip__note">{% for language in others %}{{ language.name.get(lang) }} ({{ t("path.level." ~ language.level) | lower }}){{ " · " if not loop.last }}{% endfor %}</dd>{% endif %}</div>
+{% endif %}
+</dl>
+</div>
+<section class="now" aria-labelledby="now-title">
+<div class="now__head"><h2 class="now__title" id="now-title">{{ t("home.now") }}</h2><time class="now__month" datetime="{{ p.now.month.iso }}">{{ ym(p.now.month) }}</time></div>
+<ul class="now__list">
+{% for item in p.now.items %}
+<li class="now__item">{% if item.kind == "status" %}<span class="now__live" aria-hidden="true"></span>{% else %}{{ icon("i-pen" if item.kind == "writing" else "i-book") }}{% endif %}<span>{{ item.text.get(lang) }}</span></li>
+{% endfor %}
+</ul>
 </section>
+</section>
+
+{% if path_url %}
+<section class="home-section stage" aria-labelledby="home-path-title">
+<div class="home-section__head">
+<h2 class="home-section__title" id="home-path-title">{{ t("nav.path") }}<span class="only-desktop">. <span class="home-section__sub">{{ t("home.path_sub").format(since=stats.since) }}</span></span></h2>
+<a class="home-section__more" href="{{ path_url }}"><span class="only-desktop">{{ t("home.path_all") }}</span><span class="only-phone">{{ t("home.path_all_short") }}</span>{{ icon("i-right", class="only-desktop") }}{{ icon("i-chev", class="only-phone") }}</a>
+</div>
+<div class="career-map home-map" data-behavior="career-map">
+{{ career_map(stats.career, path_url) }}
+<p class="career-map__note">{{ t("home.map_note") }}</p>
+</div>
+</section>
+{% endif %}
+
+<section class="home-contact stage" aria-labelledby="home-contact-title">
+<h2 class="home-contact__title" id="home-contact-title"><span class="only-desktop">{{ t("home.talk") }} <span class="home-contact__sub">{{ count(p.reply_days, "rec.reply") }}</span></span><span class="only-phone">{{ t("home.contact") }}</span></h2>
+<div class="home-contact__body">
+{% if p.email %}
+<div class="home-contact__mail">
+<span class="home-contact__tile only-phone">{{ icon("i-mail") }}</span>
+<span class="home-contact__text"><a class="home-contact__address" id="home-email" href="mailto:{{ p.email }}">{{ p.email }}</a><span class="home-contact__reply only-phone">{{ count(p.reply_days, "rec.reply") }}</span></span>
+{{ copy_button(p.email, t("path.contact.email_what"), t("path.contact.email_done"), select="#home-email") }}
+</div>
+{% endif %}
+<ul class="home-contact__links">
+{% for key, name in services.items() if p.links[key] %}
+<li><a class="home-contact__link" href="{{ p.links[key] }}">{{ name }}{{ icon("i-out") }}</a></li>
+{% endfor %}
+</ul>
+</div>
+</section>
+
+{% for proof in proofs if proof.href %}
+{% call popover(proof.id, proof.n ~ " " ~ proof.label, proof.sub, kind=proof.kind) %}
+<ul class="popover__list">
+{% for item in proof["items"] %}
+<li>{% call item_link(item, "popover__item") %}<b class="popover__item-title">{{ item.title }}</b><small class="popover__item-meta">{{ item.meta }}</small>{% endcall %}</li>
+{% endfor %}
+</ul>
+<a class="popover__all" href="{{ proof.href }}">{{ proof.all }}{{ icon("i-out" if proof.out else "i-right") }}</a>
+{% endcall %}
+{% call sheet(proof.id ~ "-folha", proof.n ~ " " ~ proof.label, proof.sub) %}
+<div class="group">
+{% for item in proof["items"] %}
+{% call item_link(item, "group__row") %}<span class="group__tile group__tile--{{ proof.kind }}">{{ icon(proof.icon) }}</span><span class="group__text"><b class="group__title">{{ item.title }}</b><span class="group__sub">{{ item.meta }}</span></span>{% if item.href %}<span class="group__end group__end--chevron">{{ icon("i-out") }}</span>{% endif %}{% endcall %}
+{% endfor %}
+</div>
+<a class="button button--wide proof-sheet__all" href="{{ proof.href }}">{{ proof.all }}{{ icon("i-out" if proof.out else "i-right") }}</a>
+{% endcall %}
+{% endfor %}
 {% endblock %}

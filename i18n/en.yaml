@@ -77,9 +77,41 @@ nav:
   path: Path
   blog: Blog
   recruiters: For recruiters
-soon:
-  title: Coming soon
-  body: This site is under construction.
+home:
+  papers: peer-reviewed papers
+  papers_one: peer-reviewed paper
+  awards: awards and honors
+  awards_one: award
+  kind:
+    journal: "{n} in journals"
+    journal_one: "{n} in a journal"
+    conference: "{n} at conferences"
+    conference_one: "{n} at a conference"
+    workshop: "{n} at workshops"
+    workshop_one: "{n} at a workshop"
+    symposium: "{n} at symposia"
+    symposium_one: "{n} at a symposium"
+  pair: "{first} and {last}"
+  since: "Since {year}"
+  papers_all: See all publications
+  papers_scholar: See all on Google Scholar
+  awards_all: See the highlights in Path
+  pdf: PDF
+  online: View online
+  now: Now
+  strip: At a glance
+  experience: Experience
+  experience_value: "{n} years"
+  experience_value_one: "{n} year"
+  experience_note: research and industry
+  base: Based in
+  languages: Languages
+  path_sub: "Both paths side by side, since {since}."
+  path_all: Full path
+  path_all_short: Full path
+  map_note: Each period leads to its entry in Path.
+  talk: Let’s talk.
+  contact: Contact
 footer:
   license: Text licensed under CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.en

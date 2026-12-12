@@ -67,6 +67,18 @@
   --tabbar-solid: #f9f9fb;
   --scrim: rgba(0, 0, 0, 0.28);
 
+  /* Foto do Início: o fundo enquanto carrega e as sombras sob o texto branco */
+  --photo-ground: #18191e;
+  --on-photo-2: rgba(255, 255, 255, 0.92);
+  --cover-scrim-top: rgba(0, 0, 0, 0.3);
+  --cover-scrim-mid: rgba(0, 0, 0, 0.3);
+  --cover-scrim-bottom: rgba(0, 0, 0, 0.64);
+
+  /* "Agora": widget de vidro sobre a foto, com o ponto verde de quem está ativo */
+  --glass-widget: rgba(255, 255, 255, 0.82);
+  --glass-widget-filter: blur(28px) saturate(120%);
+  --live-ring: rgba(26, 160, 83, 0.22);
+
   /* Controles sobre foto: vidro escuro, com o botão escolhido em branco */
   --glass-dark: rgba(0, 0, 0, 0.42);
   --glass-dark-filter: blur(14px);
@@ -89,6 +101,7 @@
   --shadow-chip: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
   --shadow-inset-edge: 0 0 0 0.5px rgba(0, 0, 0, 0.06);
   --shadow-called: 0 0 0 6px rgba(29, 29, 31, 0.14);
+  --shadow-cover-button: 0 4px 14px rgba(0, 0, 0, 0.2);
 
   /* Fontes */
   --display: "Madefor Display", "Madefor Text", system-ui, sans-serif;
@@ -189,6 +202,8 @@
     --glass-tabbar: var(--tabbar-solid);
     --glass-bar-filter: none;
     --glass-panel-filter: none;
+    --glass-widget: var(--bg);
+    --glass-widget-filter: none;
     --glass-dark: rgba(0, 0, 0, 0.55);
     --glass-dark-filter: none;
   }
@@ -208,6 +223,7 @@
     --glass-popover: var(--bg);
     --glass-grouped: var(--grouped);
     --glass-tabbar: var(--tabbar-solid);
+    --glass-widget: var(--bg);
     --focus-width: 3px;
   }
 }
