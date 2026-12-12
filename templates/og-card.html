@@ -1,0 +1,29 @@
+<!doctype html>
+{# Cartão de compartilhamento (1200 × 630), fotografado pelo scripts/og.py; não vai para o site. #}
+<html lang="{{ html_lang }}">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="{{ asset('css/site.css') }}">
+<style>
+html, body { margin: 0; background: var(--bg); }
+.og { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) 27.5rem; gap: 3.5rem; width: 1200px; height: 630px; padding: 3.5rem; }
+.og__text { display: flex; flex-direction: column; min-width: 0; }
+.og__name { font-family: var(--display); font-size: 2.75rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+.og__role { margin-top: 0.625rem; color: var(--mute); font-size: 1.375rem; line-height: 1.35; }
+.og__headline { margin-top: auto; font-family: var(--display); font-size: 6rem; font-weight: 600; letter-spacing: -0.045em; line-height: 0.98; text-wrap: balance; }
+.og__address { margin-top: 2.25rem; color: var(--mute); font-size: 1.25rem; }
+.og__photo { width: 100%; height: 100%; border-radius: var(--r-portrait); object-fit: cover; background: var(--photo-ground); }
+</style>
+</head>
+<body>
+<main class="og">
+<div class="og__text">
+<p class="og__name">{{ p.name }}</p>
+<p class="og__role">{{ p.role.get(lang) }} · {{ p.city.get(lang) }}</p>
+<p class="og__headline">{{ p.headline.get(lang) }}</p>
+<p class="og__address">{{ address }}</p>
+</div>
+<img class="og__photo" src="{{ asset(p.photo.file) }}" alt="">
+</main>
+</body>
+</html>

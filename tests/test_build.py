@@ -1,8 +1,10 @@
 import re
+from html import escape, unescape
 from pathlib import Path
 
 import pytest
 from conftest import edit
+from PIL import Image
 
 from builder.build import ROOT, UnsafeOutputDirError, build
 from builder.check import check_site
@@ -24,6 +26,26 @@ def test_both_languages_are_built(site: Path) -> None:
 def test_not_found_page_and_its_routes_are_built(site: Path) -> None:
     assert '<meta name="robots" content="noindex">' in (site / "404.html").read_text("utf-8")
     assert (site / "routes.json").read_text("utf-8").startswith('{"pt":[{"page":"home"')
+
+
+def test_each_page_has_its_own_title_description_and_card(site: Path) -> None:
+    seen: dict[str, set[str]] = {"title": set(), "description": set()}
+    for page in sorted(site.rglob("index.html")):
+        html = page.read_text(encoding="utf-8")
+        title = unescape(re.search(r"<title>(.+?)</title>", html)[1])  # type: ignore[index]
+        description = unescape(re.search(r'<meta name="description" content="([^"]+)"', html)[1])  # type: ignore[index]
+        assert 15 <= len(title) <= 70, (page, title)
+        assert 50 <= len(description) <= 160, (page, description)
+        assert title not in seen["title"] and description not in seen["description"], page
+        seen["title"].add(title)
+        seen["description"].add(description)
+        assert f'<meta property="og:title" content="{escape(title)}">' in html, page
+        image = re.search(
+            r'<meta property="og:image" content="https://[^/]+/portfolio/([^"]+)"', html
+        )
+        assert image, page
+        with Image.open(site / image[1]) as card:
+            assert card.size == (1200, 630)
 
 
 def test_sitemap_and_robots_are_built(site: Path) -> None:
