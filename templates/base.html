@@ -22,6 +22,7 @@
 {% set tabs = nav("tabbar") %}
 <body{% if tabs | length > 1 %} class="has-tabbar"{% endif %}>
 <a class="skip-link" href="#conteudo">{{ t("frame.skip") }}</a>
+{% block above %}{% endblock %}
 {% include "partials/header.html" %}
 
 <main id="conteudo">

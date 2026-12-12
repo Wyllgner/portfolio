@@ -88,3 +88,8 @@ def test_proof_opens_the_sheet_on_the_phone(browser: Browser, url: str) -> None:
     page = open_page(browser, url, 390, 844, has_touch=True, is_mobile=True)
     page.locator(".proof--award").tap()
     expect(page.locator("#prova-premios-folha")).to_be_visible()
+
+
+def test_ribbon_only_on_the_desktop(browser: Browser, url: str) -> None:
+    expect(open_page(browser, url, 1440, 900).locator(".ribbon")).to_be_visible()
+    expect(open_page(browser, url, 390, 844).locator(".ribbon")).to_be_hidden()

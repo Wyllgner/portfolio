@@ -173,6 +173,7 @@
   --stage-max: 1280px;
   --column-app: 640px;
   --bar-height: 4rem;
+  --ribbon-height: 2.5rem;
   --bar-height-phone: 3rem;
   --tabbar-room: 6rem;
   --safe-top: env(safe-area-inset-top, 0px);

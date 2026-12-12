@@ -112,6 +112,10 @@ home:
   map_note: Each period leads to its entry in Path.
   talk: Let’s talk.
   contact: Contact
+  rec_label: For recruiters
+  rec_lead: Recruiting?
+  rec_ribbon: See the quick version for recruiters
+  rec_quick: Quick version for recruiters
 footer:
   license: Text licensed under CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.en

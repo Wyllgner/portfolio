@@ -85,3 +85,22 @@ def test_contact(content: Path, tmp_path: Path, lang: str) -> None:
     assert 'data-copy="ana@exemplo.com" data-copy-select="#home-email"' in page
     reply = {"pt": "Respondo em até 2 dias úteis.", "en": "I reply within 2 business days."}
     assert reply[lang] in page
+
+
+def test_recruiter_entries_only_when_the_page_exists(content: Path, tmp_path: Path) -> None:
+    page = home(content, tmp_path / "a")
+    assert 'class="ribbon' not in page and "hero__rec" not in page
+    edit(content, "site.yaml", "published: [home]", "published: [home, recruiters]")
+    page = home(content, tmp_path / "b")
+    assert re.search(
+        r'<aside class="ribbon only-desktop" aria-label="Para recrutadores">'
+        r'<a class="ribbon__link" href="/portfolio/recrutadores/">',
+        page,
+    )
+    assert (
+        'class="button button--lg button--soft hero__rec-button" href="/portfolio/recrutadores/"'
+        in page
+    )
+    renderer = make_renderer(content, tmp_path / "c")
+    route = next(r for r in renderer.routes if r.key == "recruiters" and r.lang == "pt")
+    assert 'class="ribbon' not in renderer.page(route)
