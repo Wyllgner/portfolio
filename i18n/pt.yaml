@@ -116,6 +116,12 @@ home:
   rec_lead: Recrutando?
   rec_ribbon: Veja a versão rápida para recrutadores
   rec_quick: Versão rápida para recrutadores
+  cv_sheet: Currículo
+  cv_sheet_sub: Sempre a versão mais recente
+  cv_lang: Idioma do currículo
+  cv_download: Baixar PDF
+  cv_full: Ver o currículo completo
+  cv_mail: Enviar por e-mail
 footer:
   license: Textos sob licença CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.pt-br

@@ -116,6 +116,12 @@ home:
   rec_lead: Recruiting?
   rec_ribbon: See the quick version for recruiters
   rec_quick: Quick version for recruiters
+  cv_sheet: CV
+  cv_sheet_sub: Always the latest version
+  cv_lang: CV language
+  cv_download: Download PDF
+  cv_full: See the full CV
+  cv_mail: Send by e-mail
 footer:
   license: Text licensed under CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.en

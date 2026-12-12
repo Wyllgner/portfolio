@@ -84,6 +84,11 @@
   --glass-dark-filter: blur(14px);
   --knob-on-dark: rgba(255, 255, 255, 0.94);
 
+  /* Cápsula para recrutadores sobre a capa */
+  --glass-capsule: rgba(255, 255, 255, 0.2);
+  --glass-capsule-filter: blur(14px) saturate(160%);
+  --capsule-edge: rgba(255, 255, 255, 0.28);
+
   /* Avatar sem foto: o monograma dos Contatos */
   --monogram-top: #7f838c;
   --monogram-bottom: #62666e;
@@ -102,6 +107,7 @@
   --shadow-inset-edge: 0 0 0 0.5px rgba(0, 0, 0, 0.06);
   --shadow-called: 0 0 0 6px rgba(29, 29, 31, 0.14);
   --shadow-cover-button: 0 4px 14px rgba(0, 0, 0, 0.2);
+  --shadow-paper: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.08);
 
   /* Fontes */
   --display: "Madefor Display", "Madefor Text", system-ui, sans-serif;
@@ -207,6 +213,8 @@
     --glass-widget-filter: none;
     --glass-dark: rgba(0, 0, 0, 0.55);
     --glass-dark-filter: none;
+    --glass-capsule: rgba(0, 0, 0, 0.55);
+    --glass-capsule-filter: none;
   }
 }
 

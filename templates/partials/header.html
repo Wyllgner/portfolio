@@ -28,7 +28,7 @@
 {% endfor %}
 </div>
 {% if cv %}
-<a class="button site-bar__cv" href="{{ cv }}" download>{{ icon("i-down") }}<span class="only-desktop">{{ t("frame.cv") }}</span><span class="only-phone">{{ t("frame.cv_short") }}</span></a>
+<a class="button site-bar__cv" href="{{ cv }}" download{% if cv_sheet is defined %} data-behavior="sheet" data-sheet="{{ cv_sheet }}"{% endif %}>{{ icon("i-down") }}<span class="only-desktop">{{ t("frame.cv") }}</span><span class="only-phone">{{ t("frame.cv_short") }}</span></a>
 {% endif %}
 </div>
 </header>

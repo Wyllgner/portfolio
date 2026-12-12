@@ -93,3 +93,16 @@ def test_proof_opens_the_sheet_on_the_phone(browser: Browser, url: str) -> None:
 def test_ribbon_only_on_the_desktop(browser: Browser, url: str) -> None:
     expect(open_page(browser, url, 1440, 900).locator(".ribbon")).to_be_visible()
     expect(open_page(browser, url, 390, 844).locator(".ribbon")).to_be_hidden()
+
+
+def test_cv_sheet_picks_the_language(browser: Browser, url: str) -> None:
+    page = open_page(browser, url, 390, 844, has_touch=True, is_mobile=True)
+    page.locator(".hero__cv").tap()
+    sheet = page.locator("#folha-cv")
+    expect(sheet).to_be_visible()
+    download = sheet.locator(".cv-card__download:visible")
+    expect(download).to_have_count(1)
+    expect(download).to_have_attribute("hreflang", "pt-BR")
+    sheet.locator(".cv-lang__item", has_text="English").tap()
+    expect(download).to_have_attribute("hreflang", "en")
+    expect(sheet.locator(".group__row").first).to_have_attribute("href", "/portfolio/recrutadores/")
