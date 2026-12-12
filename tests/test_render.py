@@ -22,12 +22,15 @@ CVS = {
 }
 
 
-def make_renderer(content: Path, out: Path, cvs: dict | None = None) -> Renderer:
+def make_renderer(
+    content: Path, out: Path, cvs: dict | None = None, updated: date | None = None
+) -> Renderer:
     site = load_site(content)
     assets = Assets(STATIC, out, site.config.base_path)
     assets.build()
     stats = derive(site, date(2026, 12, 10))
-    return Renderer(TEMPLATES, site, stats, load_i18n(I18N), site_routes(site), assets, cvs)
+    strings = load_i18n(I18N)
+    return Renderer(TEMPLATES, site, stats, strings, site_routes(site), assets, cvs, updated)
 
 
 @pytest.fixture

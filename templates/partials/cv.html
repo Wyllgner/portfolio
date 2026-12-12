@@ -1,0 +1,1 @@
+{% macro cv_meta(file) %}{{ count(file.pages, "cv.pages") }} · {{ t("cv.updated").format(date=ym(file.updated)) }}{% endmacro %}

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from builder.assets import Assets
 from builder.check import sample_data
-from builder.cv import load_cvs
+from builder.cv import SOURCES, committed_on, load_cvs
 from builder.derive import derive
 from builder.i18n import load_i18n
 from builder.kit import ROUTE as KIT_ROUTE
@@ -57,6 +57,7 @@ def build(
     name = site.profile.name
     titles = {lang: strings[lang]["cv.title"].format(name=name) for lang in LANGS}
     cvs = load_cvs(STATIC, name, titles, today)
+    updated = committed_on(ROOT, list(SOURCES)) if content == CONTENT else None
 
     temp = out.with_name(f".{out.name}.tmp")
     if temp.exists():
@@ -67,7 +68,7 @@ def build(
         for cv in cvs.values():
             (temp / cv.path).parent.mkdir(parents=True, exist_ok=True)
             (temp / cv.path).write_bytes(cv.data)
-        renderer = Renderer(TEMPLATES, site, stats, strings, routes, assets, cvs)
+        renderer = Renderer(TEMPLATES, site, stats, strings, routes, assets, cvs, updated or today)
         for route in routes:
             target = temp / route.output
             target.parent.mkdir(parents=True, exist_ok=True)
