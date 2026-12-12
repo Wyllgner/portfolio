@@ -1,0 +1,523 @@
+/* O texto de um post ou estudo de caso, como sai do Markdown (DESIGN.md › Article apparatus):
+   seções numeradas, figuras e código em células cinza, equações numeradas, notas. */
+.article {
+  color: var(--ink-2);
+  text-wrap: pretty;
+
+  & > * + * {
+    margin-top: 0.875rem;
+  }
+
+  & h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.875rem;
+    margin: 3.5rem 0 0.75rem;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    scroll-margin-top: 5.5rem;
+  }
+
+  & h2:first-child {
+    margin-top: 0;
+  }
+
+  & h3 {
+    margin: 2rem 0 0.5rem;
+    color: var(--ink);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  & strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  & a:not(.fn, .back) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--hair-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--dur-hover) ease;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  & :not(pre) > code {
+    padding: 0.0625rem 0.3125rem;
+    border-radius: 6px;
+    background: var(--fill-3);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 0.85em;
+  }
+
+  & ul,
+  & ol:not(.refs) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  & ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  & ul > li {
+    position: relative;
+    padding-left: 1.375rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.6875rem;
+      left: 0.25rem;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blog-ink);
+    }
+  }
+
+  & ol:not(.refs) {
+    padding-left: 1.375rem;
+    list-style: decimal;
+
+    & li::marker {
+      color: var(--blog-ink);
+      font-weight: 600;
+    }
+  }
+
+  & blockquote {
+    padding-left: 1rem;
+    border-left: 3px solid var(--hair-strong);
+    color: var(--ink-2);
+  }
+
+  & hr {
+    margin: 2.5rem 0;
+    border: 0;
+    border-top: 1px solid var(--hair);
+  }
+}
+
+/* Seções numeradas: o número na cor do blog, igual ao do sumário */
+.article--numbered {
+  counter-reset: section;
+
+  & h2::before {
+    content: counter(section);
+    counter-increment: section;
+    color: var(--blog-ink);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Figuras e código: a célula cinza do caderno */
+.out,
+.codecell {
+  margin-block: 1.5rem;
+  padding: 1.125rem 1.375rem;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  scroll-margin-top: 5.5rem;
+
+  .article & {
+    margin-top: 1.5rem;
+  }
+
+  & picture,
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-group);
+  }
+}
+
+.codecell {
+  padding: 0.875rem 1.375rem 1.125rem;
+}
+
+.out-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+
+  & .cap {
+    color: var(--mute);
+    font-size: var(--fs-small);
+    line-height: 1.45;
+  }
+
+  & b {
+    margin-right: 0.25rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+
+.codecell__copy,
+.cite__copy {
+  background: var(--bg);
+  box-shadow: var(--shadow-chip);
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .codecell__copy:hover,
+  .cite__copy:hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+}
+
+.code {
+  overflow-x: auto;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-code);
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-variant-ligatures: none;
+  line-height: 1.7;
+  white-space: pre;
+  tab-size: 4;
+  scrollbar-width: thin;
+
+  &:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .article > & {
+    margin-top: 1.5rem;
+    padding: 1rem 1.375rem;
+    border-radius: var(--r-card);
+    background: var(--surface);
+  }
+}
+
+/* Cores do código: um ajuste só, sem matiz; peso e tom carregam a sintaxe */
+.code :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow) {
+  font-weight: 700;
+}
+
+.code :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss, .sx, .dl) {
+  color: var(--code-tone);
+}
+
+.code :is(.c, .c1, .ch, .cm, .cp, .cpf, .cs) {
+  color: var(--mute);
+}
+
+/* Equações: a fórmula no meio, rolando de lado se precisar, e o número à direita */
+.eq {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1.375rem;
+  scroll-margin-top: 5.5rem;
+
+  .article & {
+    margin-top: 1.375rem;
+  }
+}
+
+.eq-m {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  & math {
+    margin: 0 auto;
+  }
+}
+
+.eq-n {
+  flex: none;
+  color: var(--mute);
+  font-size: var(--fs-list-title);
+  font-variant-numeric: tabular-nums;
+}
+
+math {
+  color: var(--ink);
+  font-size: 1.12em;
+}
+
+/* Tabelas abertas, em células cinza */
+.tabwrap {
+  margin-block: 1.5rem;
+  padding: 0.75rem 1.375rem 0.5rem;
+  overflow-x: auto;
+  border-radius: var(--r-card);
+  background: var(--surface);
+
+  .article & {
+    margin-top: 1.5rem;
+  }
+}
+
+.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-list-title);
+  font-variant-numeric: tabular-nums;
+
+  & th,
+  & td {
+    padding: 0.6875rem 0 0.6875rem 1rem;
+    border-bottom: 1px solid var(--hair);
+    text-align: right;
+  }
+
+  & :is(th, td):first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  & thead th {
+    padding-top: 0;
+    border-bottom-color: var(--hair-strong);
+    color: var(--mute);
+    font-size: var(--fs-label);
+    font-weight: 600;
+  }
+
+  & td:last-child {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  & tbody tr:last-child td {
+    padding-bottom: 0.25rem;
+    border-bottom: 0;
+  }
+}
+
+/* Marcador de nota: a pílula rosa que nunca abre espaço na linha */
+.fn-wrap {
+  font-size: 100%;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+.fn {
+  display: inline;
+  margin-left: 2px;
+  padding: 2px 5px 1px;
+  border-radius: var(--r-pill);
+  background: var(--blog-tint);
+  color: var(--blog-ink);
+  font-family: var(--text);
+  font-size: var(--fs-info-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 0.55em;
+  transition:
+    background-color var(--dur-hover) ease,
+    color var(--dur-hover) ease;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: var(--blog-ink);
+    color: var(--on-ink);
+  }
+}
+
+/* A lista de notas do fim, com o caminho de volta ao texto */
+.refs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  & li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: 0.5rem;
+    margin: 0 -0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--r-group);
+    color: var(--ink-2);
+    font-size: var(--fs-list-title);
+    line-height: 1.55;
+    scroll-margin-top: 7.5rem;
+    transition: background-color var(--dur-flash) ease;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  & li.is-landed {
+    background-color: var(--blog-tint);
+    transition: none;
+  }
+
+  & .sec-num {
+    color: var(--blog-ink);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  & li {
+    position: relative;
+    padding-right: 2.75rem;
+  }
+
+  & a:not(.back) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--hair-strong);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+.back {
+  position: absolute;
+  top: 0.4375rem;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  color: var(--mute);
+  transition:
+    background-color var(--dur-hover) ease,
+    color var(--dur-hover) ease;
+
+  &:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* A nota aberta: popover no desktop, cartão na folha do celular */
+.note-pop {
+  width: 21.25rem;
+  padding: 1rem 1.125rem 0.75rem;
+}
+
+.note-pop__title {
+  display: block;
+  color: var(--blog-ink);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+
+.note-pop__text,
+.note-card {
+  color: var(--ink);
+  line-height: 1.5;
+
+  & a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--hair-strong);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.note-pop__text {
+  margin-top: 0.375rem;
+  font-size: var(--fs-list-title);
+}
+
+.note-pop__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.625rem 0 0 -0.625rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  transition:
+    background-color var(--dur-hover) ease,
+    color var(--dur-hover) ease;
+
+  &:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.note-card {
+  padding: 1rem;
+  border-radius: var(--r-track);
+  background: var(--bg);
+  font-size: var(--fs-body);
+}
+
+.note-card__group {
+  margin-top: 0.75rem;
+}
+
+@media (width < 800px) {
+  .article {
+    & h2 {
+      margin-top: 2rem;
+      font-size: var(--fs-title);
+      scroll-margin-top: calc(var(--bar-height-phone) + var(--safe-top) + 4.5rem);
+    }
+
+    & h3 {
+      font-size: 1.125rem;
+    }
+  }
+
+  .out,
+  .codecell,
+  .tabwrap,
+  .article > .code {
+    margin-inline: calc(-1 * var(--space-phone-gutter) + 1rem);
+    padding-inline: 1rem;
+  }
+
+  .refs li {
+    grid-template-columns: 1.375rem minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refs li {
+    transition: none;
+  }
+}
