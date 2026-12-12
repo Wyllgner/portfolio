@@ -1,6 +1,7 @@
 """CV em PDF: os arquivos de static/cv/ vão para cv/<nome>-cv-<idioma>.pdf com só título e autor.
 
 O PDF sai do LaTeX (repositório privado), a única exceção à regra de uma fonte por dado.
+Por isso stale() diz quais dados mudaram depois do último commit dos PDFs.
 """
 
 import re
@@ -17,6 +18,13 @@ from builder.load import ContentError
 from builder.models import LANGS, Lang, YearMonth
 
 FOLDER = "cv"
+SOURCES = (
+    "content/profile.yaml",
+    "content/path.yaml",
+    "content/tools.yaml",
+    "content/awards.yaml",
+    "content/publications.bib",
+)
 
 
 @dataclass(frozen=True)
@@ -90,3 +98,13 @@ def load_cvs(static: Path, name: str, titles: dict[Lang, str], today: date) -> d
             raise ContentError([problem]) from error
         cvs[lang] = Cv(lang, f"{FOLDER}/{slug(name)}-cv-{lang}.pdf", data, pages, updated)
     return cvs
+
+
+def stale(root: Path) -> list[str]:
+    """Dados do CV que mudaram depois do último commit dos PDFs; vazio se os PDFs estão mudando."""
+    pdfs = f"static/{FOLDER}"
+    commit = _git(root, "log", "-1", "--format=%H", "--", pdfs)
+    if not commit or _git(root, "status", "--porcelain", "--", pdfs):
+        return []
+    changed = _git(root, "diff", "--name-only", commit, "--", *SOURCES)
+    return changed.splitlines() if changed else []

@@ -20,3 +20,22 @@ def test_invalid_content_fails_with_clear_message(
 def test_valid_content_builds(content: Path, tmp_path: Path) -> None:
     assert main(["build", "--content", str(content), "--out", str(tmp_path / "dist")]) == 0
     assert (tmp_path / "dist" / "index.html").is_file()
+
+
+@pytest.mark.parametrize(
+    ("actions", "line"),
+    [
+        (
+            "true",
+            "::warning file=content/path.yaml,title=CV desatualizado?::content/path.yaml mudou",
+        ),
+        ("", "content/path.yaml mudou depois do último PDF do CV"),
+    ],
+)
+def test_cv_check_only_warns(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], actions: str, line: str
+) -> None:
+    monkeypatch.setattr("builder.__main__.stale", lambda root: ["content/path.yaml"])
+    monkeypatch.setenv("GITHUB_ACTIONS", actions)
+    assert main(["cv-check"]) == 0
+    assert capsys.readouterr().out.startswith(line)

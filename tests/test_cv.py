@@ -7,7 +7,7 @@ from pathlib import Path
 import pikepdf
 import pytest
 
-from builder.cv import clean, committed_on, load_cvs, slug
+from builder.cv import clean, committed_on, load_cvs, slug, stale
 from builder.load import ContentError
 from builder.models import YearMonth
 
@@ -125,3 +125,19 @@ def test_pending_pdf_counts_as_today(repo: Path) -> None:
 
 def test_outside_git_counts_as_today(tmp_path: Path) -> None:
     assert committed_on(tmp_path, ["static/cv/cv-pt.pdf"]) is None
+
+
+def test_stale_lists_data_changed_after_the_pdfs(repo: Path) -> None:
+    assert stale(repo) == []
+    (repo / "content" / "path.yaml").write_text("b\n", encoding="utf-8")
+    assert stale(repo) == ["content/path.yaml"]
+    commit(repo, "2026-11-21T10:00:00")
+    assert stale(repo) == ["content/path.yaml"]
+    (repo / "static" / "cv" / "cv-pt.pdf").write_bytes(make_pdf(1))
+    assert stale(repo) == []
+    commit(repo, "2026-11-22T10:00:00")
+    assert stale(repo) == []
+
+
+def test_stale_without_pdfs(tmp_path: Path) -> None:
+    assert stale(tmp_path) == []
