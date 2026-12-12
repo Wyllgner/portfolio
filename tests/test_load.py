@@ -176,3 +176,8 @@ def test_tabbar_only_takes_sections_with_icons(content: Path) -> None:
         content, "site.yaml", "tabbar: [home, projects, publications, blog]", "tabbar: [home, path]"
     )
     assert "site.yaml › tabbar: sem ícone de aba: path" in problems(content)
+
+
+def test_photo_is_an_image_in_img(content: Path) -> None:
+    edit(content, "profile.yaml", "file: img/retrato.jpg", "file: ../retrato.jpg")
+    assert "photo › file" in problems(content)

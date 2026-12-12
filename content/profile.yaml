@@ -1,6 +1,9 @@
 name: Wyllgner Amorim
 role: { pt: Cientista de dados e pesquisador em IA, en: Data scientist and AI researcher }
 city: { pt: "Porto Velho, RO", en: "Porto Velho, Brazil" }
+photo:
+  file: img/retrato.jpg
+  alt: { pt: Retrato de Wyllgner Amorim, en: Portrait of Wyllgner Amorim }
 
 headline:
   pt: "Pesquisa e indústria."

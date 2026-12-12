@@ -50,6 +50,10 @@ def build(
     """
     out = _check_out_dir(out_dir)
     site = load_site(content)
+    if not (STATIC / site.profile.photo.file).is_file():
+        raise ContentError(
+            [f"content/profile.yaml › photo.file: static/{site.profile.photo.file} não existe"]
+        )
     today = today or date.today()
     stats = derive(site, today)
     routes = site_routes(site)

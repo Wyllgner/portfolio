@@ -16,6 +16,7 @@ tabbar: [home, projects, publications, blog]
 name: Ana Teste
 role: { pt: Cientista de dados, en: Data scientist }
 city: Recife
+photo: { file: img/retrato.jpg, alt: { pt: Retrato, en: Portrait } }
 headline: { pt: Pesquisa e indústria., en: Research and industry. }
 lede: { pt: Uma frase., en: One sentence. }
 now:
