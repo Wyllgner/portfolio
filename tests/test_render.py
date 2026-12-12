@@ -228,3 +228,20 @@ def test_path_contact(path_content: Path, tmp_path: Path) -> None:
     html = path_page(content, tmp_path / "2")
     assert 'href="mailto:ana@exemplo.com"' in html
     assert 'data-copy="ana@exemplo.com" data-copy-select="#contact-email"' in html
+
+
+def test_path_download_block(path_content: Path, tmp_path: Path) -> None:
+    content = path_content
+    assert "cv-download" not in path_page(content, tmp_path)
+
+    html = path_page(content, tmp_path / "2", cvs=CVS)
+    assert re.search(
+        r'class="button button--md" href="/portfolio/cv/ana-teste-cv-pt.pdf" download>', html
+    )
+    english = '<a href="/portfolio/cv/ana-teste-cv-en.pdf" hreflang="en" download>versão em inglês'
+    assert f"2 páginas · atualizado em dez. 2026 · {english}</a>" in html
+    assert '<b class="group__title">Versão em inglês</b>' in html
+
+    html = path_page(content, tmp_path / "3", "en", {"en": CVS["en"]})
+    assert "2 pages · updated Dec 2026</p>" in html
+    assert "Portuguese version" not in html

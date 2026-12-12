@@ -3,6 +3,7 @@
 import re
 import threading
 from collections.abc import Callable, Iterator
+from urllib.parse import urljoin
 
 import pytest
 from playwright.sync_api import Browser, Page, expect, sync_playwright
@@ -126,3 +127,19 @@ def test_narrow_map_opens_at_today(browser: Browser, url: str) -> None:
     )
     assert room > 0
     assert abs(left - room) <= 1
+
+
+@pytest.mark.parametrize(
+    ("width", "shown", "hidden"),
+    [(1440, ".cv-download", ".cv-download-group"), (390, ".cv-download-group", ".cv-download")],
+)
+def test_one_download_block_per_layout(
+    browser: Browser, url: str, width: int, shown: str, hidden: str
+) -> None:
+    page = open_path(browser, url, width)
+    expect(page.locator(shown)).to_be_visible()
+    expect(page.locator(hidden)).to_be_hidden()
+    for link in page.locator(f"{shown} a[download]").all():
+        response = page.request.get(urljoin(url, link.get_attribute("href") or ""))
+        assert response.ok
+        assert response.headers["content-type"] == "application/pdf"
