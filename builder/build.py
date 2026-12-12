@@ -9,7 +9,7 @@ from builder.assets import Assets
 from builder.check import sample_data
 from builder.cv import SOURCES, committed_on, load_cvs
 from builder.derive import derive
-from builder.feeds import routes_json
+from builder.feeds import robots_txt, routes_json, sitemap_xml
 from builder.i18n import load_i18n
 from builder.kit import ROUTE as KIT_ROUTE
 from builder.kit import TYPES, kit_css, prototype_pages, read_tokens
@@ -80,6 +80,9 @@ def build(
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(renderer.page(route), encoding="utf-8")
         (temp / "404.html").write_text(renderer.not_found(), encoding="utf-8")
+        url = site.config.url
+        (temp / "sitemap.xml").write_text(sitemap_xml(routes, url), encoding="utf-8")
+        (temp / "robots.txt").write_text(robots_txt(url), encoding="utf-8")
         known = routes_json(site, stats, strings, site.config.base_path)
         (temp / "routes.json").write_text(
             json.dumps(known, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"

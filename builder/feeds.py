@@ -1,10 +1,13 @@
-"""Arquivos que o site gera além das páginas: o routes.json das sugestões da 404."""
+"""Arquivos que o site gera além das páginas: sitemap.xml, robots.txt e o routes.json da 404."""
+
+from xml.sax.saxutils import escape, quoteattr
 
 from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import Site
 from builder.models import LANGS, Lang, Localized, Section
-from builder.routes import section_path
+from builder.render import HTML_LANG
+from builder.routes import Route, alternates, section_path
 
 # Palavras que levam a cada página, nos dois idiomas, além do nome e do endereço dela.
 PAGE_WORDS: dict[Section, str] = {
@@ -62,3 +65,28 @@ def _both(text: Localized) -> list[str]:
 
 def _inside(section: Section, title: str, href: str, words: list[str]) -> dict:
     return {"in": section, "title": title, "url": href, "words": " ".join(dict.fromkeys(words))}
+
+
+def sitemap_xml(routes: list[Route], site_url: str) -> str:
+    """Cada página com as versões dela nos dois idiomas (hreflang), como no <head>."""
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ]
+    for route in routes:
+        pairs = alternates(route, routes)
+        lines.append(f"<url><loc>{escape(site_url + route.path)}</loc>")
+        links = [(HTML_LANG[lang], r.path) for lang, r in pairs.items()]
+        links.append(("x-default", pairs["pt"].path))
+        lines += [
+            f'<xhtml:link rel="alternate" hreflang="{code}" href={quoteattr(site_url + path)}/>'
+            for code, path in links
+        ]
+        lines.append("</url>")
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def robots_txt(site_url: str) -> str:
+    return f"User-agent: *\nAllow: /\n\nSitemap: {site_url}sitemap.xml\n"
