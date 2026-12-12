@@ -1,5 +1,6 @@
 """Gera o site em dist/: valida os dados, monta as rotas e renderiza cada página."""
 
+import json
 import shutil
 from datetime import date
 from pathlib import Path
@@ -8,6 +9,7 @@ from builder.assets import Assets
 from builder.check import sample_data
 from builder.cv import SOURCES, committed_on, load_cvs
 from builder.derive import derive
+from builder.feeds import routes_json
 from builder.i18n import load_i18n
 from builder.kit import ROUTE as KIT_ROUTE
 from builder.kit import TYPES, kit_css, prototype_pages, read_tokens
@@ -77,6 +79,10 @@ def build(
             target = temp / route.output
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(renderer.page(route), encoding="utf-8")
+        known = routes_json(site, stats, strings, site.config.base_path)
+        (temp / "routes.json").write_text(
+            json.dumps(known, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+        )
         if dev:
             tokens = read_tokens(STATIC / "css" / "tokens.css")
             (temp / "_kit").mkdir()
