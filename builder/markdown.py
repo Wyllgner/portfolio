@@ -5,14 +5,17 @@ imagem sozinha num parágrafo vira figura numerada com legenda; notas de rodapé
 para o template pôr no fim; links para fora do site levam rel="noopener".
 """
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import urlsplit
+from xml.etree.ElementTree import tostring
+from xml.sax.saxutils import unescape
 
-from latex2mathml.converter import convert as latex_to_mathml
+from latex2mathml.converter import convert_to_element
 from markdown_it import MarkdownIt
 from markdown_it.renderer import RendererHTML
 from markdown_it.rules_core import StateCore
@@ -30,6 +33,9 @@ from builder.career import slug
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 FIGURE_CODE = {"figura", "figure"}  # ```python figura logo após a figura: o código dela
+# Só \href, \class e \style geram estes atributos: link e estilo ficam fora da fórmula
+MATH_REFUSED = ("href", "class", "style", "id")
+LOOSE_AMP = re.compile(r"&(?!#x?[0-9a-fA-F]+;)")
 
 
 class MarkdownError(Exception):
@@ -266,11 +272,28 @@ def _math_block(
 
 
 def _mathml(state: _Env, latex: str, display: str) -> str:
+    formula = latex.strip()
     try:
-        return latex_to_mathml(latex.strip(), display=display)
+        math = convert_to_element(formula, display=display)
     except Exception as error:  # o latex2mathml não tem uma exceção só
-        state.problems.append(f"matemática {latex.strip()!r}: {error}")
+        state.problems.append(f"matemática {formula!r}: {error}")
         return ""
+    for element in math.iter():
+        if any(name in element.attrib for name in MATH_REFUSED):
+            state.problems.append(f"matemática {formula!r}: \\href, \\class e \\style não valem")
+            return ""
+        element.text, element.tail = _math_text(element.text), _math_text(element.tail)
+        for name, value in list(element.attrib.items()):
+            element.set(name, _math_text(value))
+    # Como o latex2mathml: o unescape devolve as referências &#x…; que ele pôs no texto. O que
+    # veio da fórmula já foi escapado acima, então "<" de um \text{} continua texto.
+    return unescape(tostring(math, encoding="unicode"))
+
+
+def _math_text(text: str | None) -> str | None:
+    if text is None:
+        return None
+    return LOOSE_AMP.sub("&amp;", text).replace("<", "&lt;").replace(">", "&gt;")
 
 
 def _link_open(
