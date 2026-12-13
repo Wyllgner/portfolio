@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 from datetime import date
+from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
@@ -85,6 +86,25 @@ def _https(value: str | None) -> str | None:
     return value
 
 
+def _pdf(value: str | None) -> str | None:
+    """Um endereço https:// ou um .pdf de static/ (pdf/artigo.pdf)."""
+    if value is None or "://" in value:
+        return _https(value)
+    path = PurePosixPath(value)
+    if path.is_absolute() or ".." in path.parts or path.suffix.lower() != ".pdf":
+        raise ValueError("use https://… ou um .pdf de static/, ex.: pdf/artigo.pdf")
+    return value
+
+
+def _in_folder(value: str | None) -> str | None:
+    """Um arquivo da pasta do texto, ex.: capa.jpg."""
+    if value is not None:
+        path = PurePosixPath(value)
+        if urlsplit(value).scheme or path.is_absolute() or ".." in path.parts:
+            raise ValueError("use um arquivo da pasta do texto, ex.: capa.jpg")
+    return value
+
+
 def _email(value: str | None) -> str | None:
     if value is not None and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
         raise ValueError("e-mail inválido")
@@ -97,6 +117,8 @@ Url = Annotated[str, AfterValidator(_https)]
 OptUrl = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_https)]
 OptEmail = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_email)]
 OptStr = Annotated[str | None, BeforeValidator(_blank_to_none)]
+OptPdf = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_pdf)]
+OptFile = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_in_folder)]
 
 
 @dataclass(frozen=True, order=True)
@@ -329,7 +351,7 @@ class PublicationExtra(Model):
     highlight: bool = False
     venue: OptText = None
     why: OptText = None
-    pdf: OptStr = None
+    pdf: OptPdf = None
 
 
 class Publication(Model):
@@ -343,11 +365,11 @@ class Publication(Model):
     venue: str
     venue_short: Localized | None = None
     doi: str | None = None
-    url: str | None = None
+    url: OptUrl = None
     pages: str | None = None
     highlight: bool = False
     why: Localized | None = None
-    pdf: str | None = None
+    pdf: OptPdf = None
 
 
 class _Frontmatter(Model):
@@ -355,7 +377,7 @@ class _Frontmatter(Model):
     summary: str = Field(min_length=1)
     date: date
     slug: OptStr = None
-    cover: OptStr = None
+    cover: OptFile = None
     cover_alt: OptStr = None
 
     @field_validator("slug")

@@ -271,7 +271,9 @@ def _load_publications(bib: Path, extras_path: Path, report: _Report) -> tuple[P
                     pdf=extra.pdf,
                 )
             )
-        except (ValidationError, ValueError) as error:
+        except ValidationError as error:
+            report.add_validation(bib, error, prefix=key)
+        except ValueError as error:
             report.add(bib, f"entrada inválida: {error}", key)
     return tuple(sorted(publications, key=lambda p: -p.year))
 
