@@ -45,3 +45,29 @@ def test_missing_page_inside_the_base_gets_the_404_page(tmp_path: Path) -> None:
         httpd.shutdown()
         httpd.server_close()
     assert replies == {"/portfolio/nada/": (404, True), "/fora/": (404, False)}
+
+
+def test_other_host_names_are_refused(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("<!doctype html><title>oi</title>")
+    httpd = server(tmp_path, 0, quiet=True)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    port = httpd.server_address[1]
+    try:
+        status = {}
+        for host in (f"127.0.0.1:{port}", f"localhost:{port}", f"mal.example:{port}", ""):
+            connection = HTTPConnection("127.0.0.1", port)
+            connection.putrequest("GET", "/portfolio/", skip_host=True)
+            if host:
+                connection.putheader("Host", host)
+            connection.endheaders()
+            status[host] = connection.getresponse().status
+            connection.close()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert status == {
+        f"127.0.0.1:{port}": 200,
+        f"localhost:{port}": 200,
+        f"mal.example:{port}": 403,
+        "": 403,
+    }
