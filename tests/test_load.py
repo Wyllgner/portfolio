@@ -117,6 +117,39 @@ def test_bib_entry_without_year(content: Path) -> None:
     assert "publications.bib › teste2026: faltam year" in problems(content)
 
 
+def test_bib_url_must_be_https(content: Path) -> None:
+    edit(
+        content,
+        "publications.bib",
+        "  year = {2026},\n",
+        "  year = {2026},\n  url = {javascript:x},\n",
+    )
+    assert "publications.bib › teste2026 › url: precisa ser um endereço completo" in (
+        problems(content)
+    )
+
+
+@pytest.mark.parametrize(
+    ("pdf", "message"),
+    [
+        ("javascript://%0aalert(1)", "precisa ser um endereço completo começando com https://"),
+        ("../../segredo.pdf", "use https://… ou um .pdf de static/"),
+        ("/etc/artigo.pdf", "use https://… ou um .pdf de static/"),
+        ("pdf/artigo.html", "use https://… ou um .pdf de static/"),
+    ],
+)
+def test_publication_pdf_is_https_or_a_pdf_in_static(content: Path, pdf: str, message: str) -> None:
+    write(content, "publications.yaml", f'teste2025: {{ pdf: "{pdf}" }}\n')
+    assert f"publications.yaml › teste2025 › pdf: {message}" in problems(content)
+
+
+@pytest.mark.parametrize("pdf", ["pdf/artigo.pdf", "https://exemplo.org/artigo.pdf"])
+def test_publication_pdf_accepted(content: Path, pdf: str) -> None:
+    write(content, "publications.yaml", f"teste2025: {{ pdf: {pdf} }}\n")
+    (pub,) = (p for p in load_site(content).publications if p.key == "teste2025")
+    assert pub.pdf == pdf
+
+
 def test_publication_kind_and_review(content: Path) -> None:
     write(content, "publications.yaml", "teste2025: { kind: abstract }\n")
     site = load_site(content)
@@ -163,6 +196,13 @@ def test_cover_needs_alt_text_and_file(content: Path) -> None:
         POST.replace("kind:", "cover: capa.jpg\ncover_alt: Um gráfico\nkind:"),
     )
     assert "a imagem capa.jpg não está na pasta" in problems(content)
+
+
+@pytest.mark.parametrize("cover", ["../../profile.yaml", "/etc/capa.jpg", "https://x.org/c.jpg"])
+def test_cover_stays_in_the_folder(content: Path, cover: str) -> None:
+    text = POST.replace("kind:", f"cover: {cover}\ncover_alt: Um gráfico\nkind:")
+    write(content, "posts/2026-03-14-um-post/pt.md", text)
+    assert "› cover: use um arquivo da pasta do texto" in problems(content)
 
 
 def test_slugs_must_be_unique_per_language(content: Path) -> None:
