@@ -17,6 +17,8 @@ from builder.load import load_site
 
 WATCHED = (CONTENT, TEMPLATES, I18N, ROOT / "static")
 PROTOTYPES_PREFIX = "_prototipos"
+# Outro nome no Host é uma página de fora usando DNS rebinding para ler o que é servido aqui
+LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 
 
 def local_path(url_path: str, base: str, out: Path, prototypes: Path | None) -> Path:
@@ -32,6 +34,12 @@ class _Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args: object, base: str, prototypes: Path | None, **kwargs: object) -> None:
         self.base, self.prototypes = base, prototypes
         super().__init__(*args, **kwargs)
+
+    def _refuse_other_hosts(self) -> bool:
+        if urlsplit(f"//{self.headers.get('Host', '')}").hostname in LOCAL_HOSTS:
+            return False
+        super().send_error(403)
+        return True
 
     def _redirect_outside_base(self) -> bool:
         """A raiz leva ao base_path; o resto fora dele dá 404, como no GitHub Pages."""
@@ -60,11 +68,11 @@ class _Handler(SimpleHTTPRequestHandler):
             self.wfile.write(body)
 
     def do_GET(self) -> None:
-        if not self._redirect_outside_base():
+        if not self._refuse_other_hosts() and not self._redirect_outside_base():
             super().do_GET()
 
     def do_HEAD(self) -> None:
-        if not self._redirect_outside_base():
+        if not self._refuse_other_hosts() and not self._redirect_outside_base():
             super().do_HEAD()
 
     def translate_path(self, path: str) -> str:
