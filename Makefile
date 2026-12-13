@@ -1,5 +1,5 @@
 # Atalhos do projeto. Precisa do uv: https://docs.astral.sh/uv/
-.PHONY: setup tools dev build test lint check site-check cv-check visual visual-update clean
+.PHONY: setup tools dev build test lint check site-check cv-check visual visual-update links clean
 
 # Contêiner da comparação visual: o navegador desenha igual aqui e no CI. A versão é a do
 # playwright do uv.lock; ao atualizar um, atualize o outro (tag e digest) e rode make visual-update.
@@ -41,6 +41,9 @@ site-check: build  ## links, orçamento, HTML, axe e Lighthouse do dist/; precis
 
 cv-check:  ## avisa se os dados do CV mudaram depois dos PDFs (não falha)
 	uv run python -m builder cv-check
+
+links: build  ## confere se os links para fora do site ainda respondem (precisa de internet)
+	uv run python -m scripts.links dist
 
 visual:  ## compara as páginas com as referências aprovadas (tests/visual/refs), no contêiner; precisa de Docker
 	$(VISUAL)
