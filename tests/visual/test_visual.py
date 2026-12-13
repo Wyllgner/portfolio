@@ -2,9 +2,9 @@
 referência aprovada em tests/visual/refs/.
 
 As referências só valem no contêiner do Playwright, onde o navegador desenha igual na sua máquina
-e no CI: rode `make visual`. Para aprovar uma mudança, `make visual-update`, confira as imagens no
-diff do PR e faça commit delas. Quando falha, a imagem atual e o diff ficam em
-test-results/visual/.
+e no CI: rode `make visual`. Quando falha, test-results/visual/index.html mostra a referência, a
+imagem atual e a diferença lado a lado. Para aprovar a mudança, `make visual-update` e commit das
+novas referências.
 """
 
 import io
@@ -39,6 +39,25 @@ PAGES = ("home", "path", "publications", "recruiters", "projects", "project", "b
 TOLERANCE = 24
 MAX_CHANGED = 0.0002
 UPDATE = os.environ.get("VISUAL_UPDATE") == "1"
+REPORT = """<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Comparação visual</title>
+<style>
+body {{ margin: 24px; background: #f2f2f7; color: #1d1d1f; font: 15px system-ui, sans-serif; }}
+h1 {{ font-size: 22px; }}
+h2 {{ margin: 32px 0 4px; font-size: 17px; }}
+p {{ margin: 0 0 12px; color: #6e6e73; }}
+.row {{ display: flex; gap: 16px; align-items: flex-start; overflow-x: auto; }}
+figure {{ flex: none; margin: 0; }}
+figcaption {{ margin-bottom: 6px; color: #6e6e73; }}
+img {{ display: block; width: 360px; border: 1px solid #d1d1d6; border-radius: 6px; }}
+</style>
+<h1>Comparação visual: {count} diferença(s)</h1>
+<p>Se a mudança foi de propósito, rode make visual-update e faça commit das referências novas.</p>
+{rows}
+</html>
+"""
 SETTLE = """async () => {
   for (const img of document.images) img.loading = "eager";
   await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
@@ -57,6 +76,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, dict[s
             f"a imagem {image} não é a do Playwright {version('playwright')}: atualize "
             "VISUAL_IMAGE no Makefile e rode make visual-update"
         )
+    shutil.rmtree(RESULTS, ignore_errors=True)
     root = tmp_path_factory.mktemp("visual")
     content = root / "content"
     shutil.copytree(HERE / "content", content)
@@ -101,6 +121,26 @@ def compare(actual: Image.Image, reference: Image.Image) -> tuple[str, Image.Ima
     return f"{count} pixels diferentes", faded
 
 
+def report() -> None:
+    """test-results/visual/index.html com cada falha: referência, agora e diferença."""
+    rows = []
+    references = sorted(RESULTS.glob("*-ref.png"))
+    for reference in references:
+        stem = reference.name.removesuffix("-ref.png")
+        cells = [("Referência", reference.name), ("Agora", f"{stem}.png")]
+        if (RESULTS / f"{stem}-diff.png").is_file():
+            cells.append(("Diferença (mudou em vermelho)", f"{stem}-diff.png"))
+        figures = "".join(
+            f'<figure><figcaption>{label}</figcaption><a href="{src}"><img src="{src}" '
+            f'alt="{label}"></a></figure>'
+            for label, src in cells
+        )
+        problem = (RESULTS / f"{stem}.txt").read_text(encoding="utf-8")
+        rows.append(f'<h2>{stem}</h2><p>{problem}</p><div class="row">{figures}</div>')
+    html = REPORT.format(count=len(references), rows="\n".join(rows))
+    (RESULTS / "index.html").write_text(html, encoding="utf-8")
+
+
 @pytest.mark.parametrize("width", SCREENS)
 @pytest.mark.parametrize("page", [*PAGES, "404"])
 def test_page_matches_reference(
@@ -128,7 +168,11 @@ def test_page_matches_reference(
         problem, diff = compare(actual, opened.convert("RGB"))
     if problem:
         RESULTS.mkdir(parents=True, exist_ok=True)
+        stem = name.removesuffix(".png")
         actual.save(RESULTS / name)
+        shutil.copyfile(reference, RESULTS / f"{stem}-ref.png")
         if diff:
-            diff.save(RESULTS / name.replace(".png", "-diff.png"))
-        pytest.fail(f"{name}: {problem}; veja test-results/visual/")
+            diff.save(RESULTS / f"{stem}-diff.png")
+        (RESULTS / f"{stem}.txt").write_text(problem, encoding="utf-8")
+        report()
+        pytest.fail(f"{name}: {problem}; veja test-results/visual/index.html")

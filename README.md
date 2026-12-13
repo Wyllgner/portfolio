@@ -21,7 +21,7 @@ make check   # tudo o que o CI confere: estilo, build, testes e as checagens do 
 make visual  # compara as páginas com as referências aprovadas (precisa de Docker)
 ```
 
-A comparação visual fotografa cada tipo de página em 390, 820, 1024 e 1440 px no contêiner do Playwright, a partir de uma cópia congelada do conteúdo (`tests/visual/content/`), e compara com `tests/visual/refs/`. Se uma mudança visual for de propósito, rode `make visual-update`, confira as imagens no diff do PR e faça commit delas. Quando falha, a imagem atual e o diff (pixels mudados em vermelho) ficam em `test-results/visual/`; no CI, no artefato `comparacao-visual`.
+A comparação visual fotografa cada tipo de página em 390, 820, 1024 e 1440 px no contêiner do Playwright, a partir de uma cópia congelada do conteúdo (`tests/visual/content/`), e compara com `tests/visual/refs/`. Se uma mudança visual for de propósito, rode `make visual-update`, confira as imagens no diff do PR e faça commit delas. Quando falha, abra `test-results/visual/index.html`: ele mostra a referência, a imagem atual e a diferença (pixels mudados em vermelho) lado a lado. No CI, a mesma pasta vai para o artefato `comparacao-visual`.
 
 Para comparar com o protótipo, aponte para a pasta dele: `PROTOTIPOS=/caminho/para/design make dev`. A página `/_kit/` mostra cores, tipos, botões, raios, espaços e sombras ao lado do protótipo do celular.
 
