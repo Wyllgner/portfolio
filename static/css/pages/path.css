@@ -292,6 +292,18 @@
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: -0.01em;
+
+  & a {
+    text-decoration-line: underline;
+    text-decoration-color: var(--hair-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--dur-hover) ease;
+  }
+
+  & a:hover {
+    text-decoration-color: currentcolor;
+  }
 }
 
 .highlights__meta {

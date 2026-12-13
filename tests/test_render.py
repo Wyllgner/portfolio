@@ -224,7 +224,14 @@ def test_path_highlights_follow_the_data(path_content: Path, tmp_path: Path) -> 
     write(content, "publications.yaml", "teste2025:\n  highlight: true\n")
     html = path_page(content, tmp_path / "3")
     assert "As publicações e os prêmios que melhor resumem a pesquisa." in html
-    assert re.search(r"Um Artigo</p>.*tag--award\">Menção honrosa<", html, re.S)
+    assert re.search(r"Um Artigo</a></p>.*tag--award\">Menção honrosa<", html, re.S)
+    assert '<a href="https://doi.org/10.1234/evento.2025.1">Um Artigo</a>' in html
+    assert '<p class="highlights__name">Menção honrosa</p>' in html
+
+    edit(content, "site.yaml", "published: [home, path]", "published: [home, path, publications]")
+    html = path_page(content, tmp_path / "4")
+    assert '<a href="/portfolio/publicacoes/#teste2025">Um Artigo</a>' in html
+    assert '<a href="/portfolio/publicacoes/#a-evento-2025">Menção honrosa</a>' in html
 
 
 def test_path_contact(path_content: Path, tmp_path: Path) -> None:
