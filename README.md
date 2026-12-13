@@ -20,6 +20,7 @@ make tools          # uma vez: Lighthouse, axe, Nu Html Checker e o Chromium
 make check          # tudo o que o CI confere: estilo, build, testes e as checagens do site gerado
 make visual         # compara as páginas com as referências aprovadas (no Docker)
 make visual-update  # aprova uma mudança visual: fotografa as páginas de novo como referência
+make links          # confere se os links para fora do site ainda respondem
 ```
 
 Para comparar com o protótipo, aponte para a pasta dele: `PROTOTIPOS=/caminho/para/design make dev`. A página `/_kit/` mostra cores, tipos, botões, raios, espaços e sombras ao lado do protótipo do celular.
@@ -69,6 +70,7 @@ O `make visual` fotografa cada tipo de página em 390, 820, 1024 e 1440 px no co
 
 ## Manutenção
 
+- **Links externos:** toda segunda, o workflow `links` confere os links para fora do site (DOIs, perfis, repositórios). Se algum quebrar, ele abre a issue "Links externos quebrados" com a lista e as páginas onde cada link aparece; quando todos voltam a responder, ele comenta e fecha a issue. LinkedIn e outros sites que recusam robôs aparecem só no relatório da execução, como "não deu para conferir". O GitHub pausa workflows agendados depois de 60 dias sem atividade no repositório; se isso acontecer, reative o `links` na aba Actions.
 - **Dependabot:** toda semana ele abre PRs das dependências Python, das ferramentas de checagem e das actions, sempre esperando 7 dias depois de cada versão nova. Com o CI verde, faça o merge.
 - **Playwright:** quando o Dependabot sobe o `playwright`, a comparação visual falha até a imagem do contêiner acompanhar. Troque a tag e o digest de `VISUAL_IMAGE` no `Makefile`; o digest sai de `docker pull mcr.microsoft.com/playwright/python:vX.Y.Z-noble` seguido de `docker image inspect --format '{{index .RepoDigests 0}}' mcr.microsoft.com/playwright/python:vX.Y.Z-noble`. Depois rode `make visual-update`, caso o navegador novo desenhe diferente.
 - **uv no CI:** os workflows fixam a versão do uv e o sha256 dela; mude os dois juntos.
@@ -84,9 +86,9 @@ O `make visual` fotografa cada tipo de página em 390, 820, 1024 e 1440 px no co
 | `i18n/` | os textos da interface, `pt.yaml` e `en.yaml`, com as mesmas chaves |
 | `builder/` | o gerador: `python -m builder build`, `serve`, `check` ou `cv-check`; os cartões de compartilhamento são desenhados em `builder/og.py` |
 | `tests/` | testes do gerador; `tests/browser/` no navegador (axe e comportamentos); `tests/visual/` a comparação visual |
-| `scripts/` | o hook do pre-commit que recusa GPS nas imagens e o Lighthouse do CI |
+| `scripts/` | o hook do pre-commit que recusa GPS nas imagens, o Lighthouse do CI e o relatório de links externos |
 | `tools/checks/` | Lighthouse, axe e Nu Html Checker, travados no `package-lock.json` |
-| `.github/` | CI, publicação e Dependabot |
+| `.github/` | CI, publicação, relatório semanal de links e Dependabot |
 | `dist/` | o site gerado; não vai para o git |
 
 ## Segurança
