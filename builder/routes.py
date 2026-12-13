@@ -38,12 +38,14 @@ def section_path(section: Section, lang: Lang) -> str:
 
 
 def _entries(section: Section, page: str, entries: tuple[Entry, ...]) -> list[Route]:
+    """Uma página por texto; projeto sem texto (só o frontmatter) fica só no índice."""
     return [
         Route(
             page, lang, f"{section_path(section, lang)}{doc.slug}/", f"{page}:{entry.folder}", entry
         )
         for entry in entries
         for lang, doc in entry.versions.items()
+        if doc.body.strip() or section != "projects"
     ]
 
 
