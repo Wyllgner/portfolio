@@ -28,6 +28,8 @@ Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se al
 
 `url` é o endereço completo, terminado em `/`. O caminho dele (`/portfolio/` hoje, `/` com domínio próprio) vira o prefixo de todo link. Uma seção só ganha página, entra no menu e recebe links quando está em `published`.
 
+No Início, cada seção publicada ganha seu bloco: os três projetos mais novos (o primeiro em destaque, com o link do estudo de caso), as quatro publicações revisadas mais recentes com os prêmios ao lado, a Trajetória e os três posts mais novos.
+
 ## Tipos de publicação
 
 `kind` vem do tipo do BibTeX (`@article` → `journal`, `@inproceedings` → `conference`, `@incollection` → `chapter`). Use `publications.yaml` para `workshop`, `symposium` ou `abstract`. Contam como revisados por pares `journal`, `conference`, `workshop` e `symposium`; `pubstate = {accepted}` no `.bib` marca um artigo aceito, contado à parte.

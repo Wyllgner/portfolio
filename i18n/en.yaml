@@ -122,6 +122,30 @@ home:
   cv_download: Download PDF
   cv_full: See the full CV
   cv_mail: Send by e-mail
+  awards_list: See all awards
+  rail: Page sections
+  rail_top: Home
+  rail_work: Work
+  id:
+    top: top
+    work: work
+    pubs: publications
+    path: path
+    blog: blog
+    contact: contact
+  work: Selected work
+  work_sub: Real problems, with the chart that proves the result.
+  work_all: All projects
+  see_all: See all
+  see_all_f: See all
+  case: Case study
+  pubs_sub: The research behind the work, and what it earned.
+  pubs_count: "See all {n} publications"
+  pubs_count_one: See the publication
+  pubs_more: "{n} more publications"
+  pubs_more_one: 1 more publication
+  awards_count: "See all {n} awards"
+  awards_count_one: See the award
 footer:
   license: Text licensed under CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.en

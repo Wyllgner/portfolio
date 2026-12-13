@@ -218,6 +218,12 @@ class Renderer:
         return template.render(self.context(route) | self.page_data(route) | (extra or {}))
 
     def page_data(self, route: Route) -> dict[str, Any]:
+        if route.page == "home":
+            published = self.site.config.is_published
+            return {
+                "work": self.projects(route.lang)[:3] if published("projects") else [],
+                "latest": self.posts(route.lang)[:3] if published("blog") else [],
+            }
         if route.page == "blog":
             return {"posts": self.posts(route.lang)}
         if route.page == "projects":

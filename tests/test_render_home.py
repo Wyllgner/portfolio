@@ -2,7 +2,9 @@ import re
 from pathlib import Path
 
 import pytest
+from blog_posts import add_posts
 from conftest import edit
+from project_samples import add_projects
 from test_render import CVS, make_renderer
 
 
@@ -138,3 +140,70 @@ def test_bar_cv_downloads_directly_elsewhere(content: Path, tmp_path: Path) -> N
     route = next(r for r in renderer.routes if r.key == "recruiters" and r.lang == "pt")
     bar = renderer.page(route).split('class="button site-bar__cv"')[1].split("</a>")[0]
     assert "data-sheet" not in bar
+
+
+def test_sections_wait_for_their_pages(content: Path, tmp_path: Path) -> None:
+    page = home(content, tmp_path)
+    for section in ("home-work-title", "home-pubs-title", "home-blog-title"):
+        assert section not in page
+    rail = page.split('class="rail"', 1)[1].split("</nav>", 1)[0]
+    assert re.findall(r'href="#([^"]+)"', rail) == ["topo", "contato"]
+
+
+def test_publications_section_lands_on_the_record(content: Path, tmp_path: Path) -> None:
+    edit(content, "site.yaml", "published: [home]", "published: [home, publications]")
+    page = home(content, tmp_path)
+    desktop = page.split('id="home-pubs-title"', 1)[1].split("</section>", 1)[0]
+    assert '<a href="/portfolio/publicacoes/#teste2025">Um Artigo</a>' in desktop
+    assert "<b>Ana Teste</b>, Bia Outra" in desktop
+    assert "Anais do Evento 2025 · Conferência" in desktop
+    assert '<span class="tag tag--award">Menção honrosa</span>' in desktop
+    assert 'href="https://doi.org/10.1234/evento.2025.1" aria-label="DOI · Um Artigo"' in desktop
+    assert ">Ver as 2 publicações" in desktop
+    assert 'href="/portfolio/publicacoes/#premios">Ver o prêmio' in desktop
+    phone = page.split('id="home-pubs-phone-title"', 1)[1].split("</section>", 1)[0]
+    assert 'class="group__row" href="/portfolio/publicacoes/#teste2025"' in phone
+    assert "Mais " not in phone
+
+    popover = page.split('id="prova-artigos"', 1)[1].split("</ul>", 1)[0]
+    assert 'href="/portfolio/publicacoes/#teste2025"' in popover
+    awards = page.split('id="prova-premios"', 1)[1].split("</div>\n</div>", 1)[0]
+    assert 'href="/portfolio/publicacoes/#a-evento-2025"' in awards
+    assert 'href="/portfolio/publicacoes/#premios">Ver todos os prêmios' in awards
+    rail = page.split('class="rail"', 1)[1].split("</nav>", 1)[0]
+    assert re.findall(r'href="#([^"]+)"', rail) == ["topo", "publicacoes", "contato"]
+
+
+def test_work_and_blog_sections(content: Path, tmp_path: Path) -> None:
+    add_projects(content, "teste2025")
+    add_posts(content)
+    page = home(content, tmp_path)
+    work = page.split('id="home-work-title"', 1)[1].split("</section>", 1)[0]
+    cards = re.findall(r'<h3 class="work-card__title"><a href="([^"]+)">([^<]+)</a>', work)
+    assert cards == [
+        ("/portfolio/projetos/#classificacao", "Classificação de textos curtos"),
+        ("/portfolio/projetos/carga/", "Carga elétrica com incerteza"),
+    ]
+    assert 'class="work work--2"' in work
+    assert (
+        'class="tag tag--pub work-card__paper" href="https://doi.org/10.1234/evento.2025.1"' in work
+    )
+    assert ">Estudo de caso<" not in work
+    assert 'href="/portfolio/projetos/"' in work
+
+    blog = page.split('id="home-blog-title"', 1)[1].split("</section>", 1)[0]
+    posts = re.findall(r'<a class="home-post" href="([^"]+)"', blog)
+    assert posts[0] == "/portfolio/blog/intervalos/" and len(posts) == 3
+    assert '<span class="tag tag--blog">Ensaio</span>' in blog
+    rail = page.split('class="rail"', 1)[1].split("</nav>", 1)[0]
+    assert re.findall(r'href="#([^"]+)"', rail) == ["topo", "trabalho", "blog", "contato"]
+
+
+def test_lead_project_opens_its_case_study(content: Path, tmp_path: Path) -> None:
+    add_projects(content, "teste2025")
+    edit(content, "projects/carga/pt.md", "date: 2023-09-01", "date: 2025-09-01")
+    page = home(content, tmp_path, "pt")
+    lead = page.split('class="work-card work-card--lead"', 1)[1].split("</article>", 1)[0]
+    assert 'href="/portfolio/projetos/carga/"><span>' not in lead
+    assert '<a class="text-link" href="/portfolio/projetos/carga/">Estudo de caso' in lead
+    assert '<a class="text-link" href="https://github.com/exemplo/carga">Código no GitHub' in lead

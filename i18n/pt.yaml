@@ -122,6 +122,30 @@ home:
   cv_download: Baixar PDF
   cv_full: Ver o currículo completo
   cv_mail: Enviar por e-mail
+  awards_list: Ver todos os prêmios
+  rail: Seções da página
+  rail_top: Início
+  rail_work: Trabalho
+  id:
+    top: topo
+    work: trabalho
+    pubs: publicacoes
+    path: trajetoria
+    blog: blog
+    contact: contato
+  work: Trabalho selecionado
+  work_sub: Problemas reais, com o gráfico que prova o resultado.
+  work_all: Todos os projetos
+  see_all: Ver todos
+  see_all_f: Ver todas
+  case: Estudo de caso
+  pubs_sub: A pesquisa por trás do trabalho, e o que ela rendeu.
+  pubs_count: "Ver as {n} publicações"
+  pubs_count_one: Ver a publicação
+  pubs_more: "Mais {n} publicações"
+  pubs_more_one: Mais 1 publicação
+  awards_count: "Ver os {n} prêmios"
+  awards_count_one: Ver o prêmio
 footer:
   license: Textos sob licença CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/deed.pt-br
