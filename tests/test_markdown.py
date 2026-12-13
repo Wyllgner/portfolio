@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 from conftest import write
+from latex2mathml.converter import convert
 from PIL import Image
 from test_render import make_renderer
 
@@ -45,6 +46,30 @@ def test_math_becomes_mathml() -> None:
     )
     assert equations == [("eq-1", "1"), ("eq-fim", "2")]
     assert html.count('display="block"') == 2
+
+
+def test_text_inside_math_stays_text() -> None:
+    html = md(
+        "$$\n\\text{</math><script>alert(1)</script> & <b>}\n$$\n\n"
+        "E $\\mbox{<img src=x onerror=y>}$.\n"
+    ).html
+    assert "<script" not in html and "<img" not in html and "<b>" not in html
+    assert "<mtext>&lt;/math&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#x000A0;&amp;" in html
+
+
+@pytest.mark.parametrize(
+    "latex", ["\\href{javascript:alert(1)}{x}", "\\style{color:red}{x}", "\\class{a}{x}"]
+)
+def test_math_refuses_links_and_styles(latex: str) -> None:
+    (problem,) = problems(f"${latex}$")
+    assert problem.endswith("\\href, \\class e \\style não valem")
+
+
+@pytest.mark.parametrize(
+    "latex", ["\\frac{a}{b} < c", "\\operatorname{arg\\,max}_x f(x)", "\\text{se } x \\geq 0"]
+)
+def test_plain_math_is_what_latex2mathml_gives(latex: str) -> None:
+    assert md(f"${latex}$").html == f"<p>{convert(latex, display='inline')}</p>\n"
 
 
 def test_code_is_highlighted_by_class() -> None:
