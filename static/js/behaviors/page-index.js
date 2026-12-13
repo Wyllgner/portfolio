@@ -1,13 +1,16 @@
 // @ts-check
 // Índice "Nesta página": marca a seção que está sendo lida (a última cujo topo passou de 35%
 // da janela, ou a última no fim da página). No desktop a pílula desliza até ela; quando o
-// índice é uma faixa, a faixa rola para deixar a atual no meio.
+// índice é uma faixa, a faixa rola para deixar a atual no meio. Um link com data-index-skip
+// (para um cartão fixo, que nunca passa) fica no índice mas nunca vira o atual.
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** @param {HTMLElement} nav */
 export function init(nav) {
-  const links = /** @type {HTMLAnchorElement[]} */ ([...nav.querySelectorAll('a[href^="#"]')]);
+  const links = /** @type {HTMLAnchorElement[]} */ ([
+    ...nav.querySelectorAll('a[href^="#"]:not([data-index-skip])'),
+  ]);
   const sections = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   const pill = /** @type {HTMLElement | null} */ (nav.querySelector('[data-pill]'));
   const strip = nav.querySelector('ol');
