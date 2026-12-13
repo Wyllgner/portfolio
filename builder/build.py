@@ -26,6 +26,7 @@ TEMPLATES = ROOT / "templates"
 I18N = ROOT / "i18n"
 STATIC = ROOT / "static"
 CACHE = ROOT / ".cache" / "img"
+CARDS_CACHE = ROOT / ".cache" / "og"
 
 
 class UnsafeOutputDirError(ValueError):
@@ -75,7 +76,9 @@ def build(
         for cv in cvs.values():
             (temp / cv.path).parent.mkdir(parents=True, exist_ok=True)
             (temp / cv.path).write_bytes(cv.data)
-        renderer = Renderer(TEMPLATES, site, stats, strings, routes, assets, cvs, updated or today)
+        renderer = Renderer(
+            TEMPLATES, site, stats, strings, routes, assets, cvs, updated or today, CARDS_CACHE
+        )
         for route in routes:
             target = temp / route.output
             target.parent.mkdir(parents=True, exist_ok=True)

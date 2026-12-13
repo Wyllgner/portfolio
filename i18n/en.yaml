@@ -342,6 +342,7 @@ project:
   next: Next project
 seo:
   image_alt: "Portrait of {name} next to the name, the role and the line “{headline}”"
+  image_alt_page: "Portrait of {name} next to the name, the role and the title “{title}”"
 md:
   figure: Figure
   note: "Note {n}"

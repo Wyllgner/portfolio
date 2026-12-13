@@ -342,6 +342,7 @@ project:
   next: Próximo projeto
 seo:
   image_alt: "Retrato de {name} ao lado do nome, do cargo e da frase “{headline}”"
+  image_alt_page: "Retrato de {name} ao lado do nome, do cargo e do título “{title}”"
 md:
   figure: Figura
   note: "Nota {n}"
