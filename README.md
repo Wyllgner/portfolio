@@ -18,7 +18,10 @@ make build   # gera dist/
 make test    # testes
 make tools   # uma vez: Lighthouse, axe, Nu Html Checker e o Chromium (precisa de Node e Java)
 make check   # tudo o que o CI confere: estilo, build, testes e as checagens do site gerado
+make visual  # compara as páginas com as referências aprovadas (precisa de Docker)
 ```
+
+A comparação visual fotografa cada tipo de página em 390, 820, 1024 e 1440 px no contêiner do Playwright, a partir de uma cópia congelada do conteúdo (`tests/visual/content/`), e compara com `tests/visual/refs/`. Se uma mudança visual for de propósito, rode `make visual-update`, confira as imagens no diff do PR e faça commit delas. Quando falha, a imagem atual e o diff (pixels mudados em vermelho) ficam em `test-results/visual/`; no CI, no artefato `comparacao-visual`.
 
 Para comparar com o protótipo, aponte para a pasta dele: `PROTOTIPOS=/caminho/para/design make dev`. A página `/_kit/` mostra cores, tipos, botões, raios, espaços e sombras ao lado do protótipo do celular.
 
