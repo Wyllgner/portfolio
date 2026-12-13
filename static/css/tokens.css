@@ -38,6 +38,7 @@
   --pub: #0a66e0;
   --pub-ink: #0656c2;
   --pub-tint: #e8f1fd;
+  --pub-tint-hover: #dbe9fc;
   --award: #f27d0c;
   --award-ink: #a84d00;
   --award-tint: #fff1e2;
@@ -83,6 +84,11 @@
   --glass-dark: rgba(0, 0, 0, 0.42);
   --glass-dark-filter: blur(14px);
   --knob-on-dark: rgba(255, 255, 255, 0.94);
+
+  /* O cartão escuro "Rode você mesmo": bloco de código e botão em branco translúcido */
+  --on-dark-fill: rgba(255, 255, 255, 0.08);
+  --on-dark-button: rgba(255, 255, 255, 0.14);
+  --on-dark-button-hover: rgba(255, 255, 255, 0.22);
 
   /* Cápsula para recrutadores sobre a capa */
   --glass-capsule: rgba(255, 255, 255, 0.2);

@@ -285,6 +285,37 @@ post:
   all_posts: All posts
   copy_code: Copy code
   code_done: Code copied
+projects:
+  count: "{n} projects"
+  count_one: "{n} project"
+  open_all: all with open code
+  open_all_one: with open code
+  open_some: "{n} with open code"
+  lede_more: Each one with its result in one sentence and the chart that proves it.
+  in_area: "{count} in {area}"
+  filter: Filter by area
+  all: All
+  code: Code on GitHub
+  paper: From the paper
+  case: "Case study: {title}"
+  github: Profile on GitHub
+  github_sub: All the code, open
+project:
+  crumb: Breadcrumb
+  tag: Project
+  contents: In this notebook
+  result: Result
+  read: "{n} min read"
+  run: Run it yourself
+  run_lede: Clone the repository and follow the README to get the same result.
+  run_what: the command
+  run_done: Command copied
+  links: Project links
+  code: Code on GitHub
+  paper: Paper
+  all: All projects
+  back: Back
+  next: Next project
 seo:
   image_alt: "Portrait of {name} next to the name, the role and the line “{headline}”"
 md:

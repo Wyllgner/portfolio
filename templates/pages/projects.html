@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "partials/icon.html" import icon %}
+{% from "partials/picture.html" import picture %}
+{% set nav_title = t("nav.projects") %}
+{% set ns = namespace(areas=[]) %}
+{% for item in projects %}{% if item.project.meta.area not in ns.areas %}{% set ns.areas = ns.areas + [item.project.meta.area] %}{% endif %}{% endfor %}
+{% block title %}{{ t("nav.projects") }} · {{ site.profile.name }}{% endblock %}
+{% block description %}{{ t("projects.lede_more") }}{% endblock %}
+
+{% macro lede(items, area="") -%}
+{%- set n = items | length -%}
+{%- set k = items | selectattr("project.meta.code") | list | length -%}
+{%- set counted = count(n, "projects.count") -%}
+{%- if area %}{% set counted = t("projects.in_area").format(count=counted, area=area) %}{% endif -%}
+{%- if k == n %}{{ counted }}, {{ count(n, "projects.open_all") }}.{% elif k %}{{ counted }}, {{ t("projects.open_some").format(n=k) }}.{% else %}{{ counted }}.{% endif -%}
+{%- endmacro %}
+
+{% macro venue(pub) %}{{ pub.venue_short.get(lang) if pub.venue_short else pub.venue }}{% endmacro %}
+
+{% block main %}
+<div class="projects stage" data-filter-scope>
+<section class="projects-head">
+<div>
+<h1 class="t-page-title">{{ t("nav.projects") }}</h1>
+<p class="projects-head__lede t-lede-page"><span id="projetos-conta" aria-live="polite">{{ lede(projects) }}</span> <span class="projects-head__more">{{ t("projects.lede_more") }}</span></p>
+</div>
+{% if ns.areas | length >= 2 %}
+<div class="filter" role="group" aria-label="{{ t('projects.filter') }}" data-behavior="filter" data-status="projetos-conta">
+<span class="filter__knob" aria-hidden="true"></span>
+<button type="button" class="filter__option" data-filter="" aria-pressed="true" data-status="{{ lede(projects) }}">{{ t("projects.all") }} <span class="filter__count num">{{ projects | length }}</span></button>
+{% for area in ns.areas %}
+{% set group = projects | selectattr("project.meta.area", "equalto", area) | list %}
+{% set id = group[0].project.area_id %}
+<button type="button" class="filter__option" data-filter="{{ id }}" data-hash="{{ id }}" aria-pressed="false" data-status="{{ lede(group, area) }}">{{ area }} <span class="filter__count num">{{ group | length }}</span></button>
+{% endfor %}
+</div>
+{% endif %}
+</section>
+
+<div class="projects-list">
+{% for item in projects %}
+{% set project = item.project %}
+{% set meta = project.meta %}
+{% set id = project.doc.slug %}
+<article class="proj{% if not item.cover %} proj--text{% endif %}" id="{{ id }}" data-kind="{{ project.area_id }}" aria-labelledby="{{ id }}-title" tabindex="-1">
+<div class="proj__text">
+<p class="proj__meta">{{ meta.area }} · <span class="num">{{ meta.date.year }}</span></p>
+{% set words = meta.title.split(" ") %}
+<h2 class="proj__title" id="{{ id }}-title">{% if item.url %}<a href="{{ item.url }}" aria-label="{{ t('projects.case').format(title=meta.title) }}">{{ words[:-1] | join(" ") }} <span class="proj__last">{{ words[-1] }}{{ icon("i-right") }}</span></a>{% else %}{{ meta.title }}{% endif %}</h2>
+<p class="proj__result">{{ meta.summary }}</p>
+{% if meta.code or item.paper_url %}
+<p class="proj__links">
+{% if meta.code %}<a class="proj__code" href="{{ meta.code }}">{{ icon("i-code") }}<span>{{ t("projects.code") }}</span>{{ icon("i-out", class="proj__out") }}</a>{% endif %}
+{% if item.paper_url %}<a class="proj__paper" href="{{ item.paper_url }}">{{ icon("i-doc", class="proj__doc") }}<span>{{ t("projects.paper") }}<span class="proj__venue"> · {{ venue(project.paper) }}</span></span>{{ icon("i-chev", class="proj__out") }}</a>{% endif %}
+</p>
+{% endif %}
+</div>
+{% if item.cover %}
+<figure class="proj__proof">{{ picture(item.cover, meta.cover_alt, sizes="(width >= 1100px) 38rem, (width >= 900px) 54vw, 100vw") }}</figure>
+{% endif %}
+</article>
+{% endfor %}
+</div>
+
+{% if site.profile.links.github %}
+<div class="group projects-github only-phone">
+<a class="group__row" href="{{ site.profile.links.github }}"><span class="group__tile group__tile--proj">{{ icon("i-code") }}</span><span class="group__text"><b class="group__title">{{ t("projects.github") }}</b><span class="group__sub">{{ t("projects.github_sub") }}</span></span><span class="group__end group__end--chevron">{{ icon("i-out") }}</span></a>
+</div>
+{% endif %}
+</div>
+{% endblock %}

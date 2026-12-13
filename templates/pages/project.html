@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "partials/icon.html" import icon %}
+{% from "partials/copy.html" import copy_button with context %}
+{% from "partials/article.html" import apparatus with context %}
+{% set item = page.item %}
+{% set project = item.project %}
+{% set meta = project.meta %}
+{% set body = page.body %}
+{% set index_url = section_url("projects") %}
+{% set back = {"href": index_url, "label": t("nav.projects")} %}
+{% set nav_title = meta.title %}
+{% set repo = meta.code.split("://", 1)[-1].rstrip("/") if meta.code else "" %}
+{% set ns = namespace(toc=[("resultado", t("project.result"))]) %}
+{% for heading in body.headings %}{% set ns.toc = ns.toc + [(heading.id, heading.text)] %}{% endfor %}
+{% if body.notes %}{% set ns.toc = ns.toc + [("notas", t("post.notes"))] %}{% endif %}
+{% set toc = ns.toc if body.headings else [] %}
+{% block title %}{{ meta.title }} · {{ site.profile.name }}{% endblock %}
+{% block description %}{{ meta.summary }}{% endblock %}
+
+{% macro venue(pub) %}{{ pub.venue_short.get(lang) if pub.venue_short else pub.venue }}{% endmacro %}
+
+{% block main %}
+<div class="case stage" data-behavior="land-links">
+<nav class="case-crumb only-desktop" aria-label="{{ t('project.crumb') }}"><a href="{{ index_url }}">{{ icon("i-left") }}{{ t("nav.projects") }}</a><span aria-hidden="true">/</span><span>{{ meta.area }}</span></nav>
+
+<div class="case-grid{% if not toc %} case-grid--plain{% endif %}">
+<header class="case-head" id="resultado">
+<h1 class="case-title">{{ meta.title }}</h1>
+<p class="case-meta"><span class="tag tag--proj">{{ t("project.tag") }}</span>{% if item.paper_url %}<a class="tag tag--pub case-meta__paper" href="{{ item.paper_url }}">{{ t("projects.paper") }} · {{ venue(project.paper) }}</a>{% endif %}<span>{{ meta.area }} · <span class="num">{{ meta.date.year }}</span></span></p>
+</header>
+{% if toc %}
+<nav class="case-toc" aria-labelledby="case-toc-title" data-behavior="page-index" id="caderno">
+<h2 class="case-toc__title" id="case-toc-title">{{ t("project.contents") }}</h2>
+<ol class="case-toc__items">
+{% for anchor, text in toc %}
+<li><a class="case-toc__link" href="#{{ anchor }}">{{ text }}</a></li>
+{% endfor %}
+{% if meta.code %}
+<li><a class="case-toc__link" href="#rodar" data-land data-index-skip>{{ t("project.run") }}</a></li>
+{% endif %}
+</ol>
+<p class="case-toc__foot">{{ t("project.read").format(n=page.minutes) }} · {{ ym(meta.date) }}</p>
+</nav>
+{% endif %}
+
+<article class="case-doc">
+<div class="case-body article article--case t-prose" data-behavior="notes code-copy code-reveal">
+{{ body.html }}
+</div>
+
+{% if body.notes %}
+<section class="case-notes" id="notas" aria-labelledby="notas-title">
+<h2 class="case-section-title" id="notas-title">{{ t("post.notes") }}</h2>
+{{ body.notes }}
+</section>
+{% endif %}
+</article>
+
+{% if meta.code or item.paper_url %}
+<div class="case-side">
+{% if meta.code %}
+<section class="run" id="rodar" aria-labelledby="rodar-title" tabindex="-1">
+<h2 class="run__title" id="rodar-title">{{ t("project.run") }}</h2>
+<p class="run__lede">{{ t("project.run_lede") }}</p>
+<pre class="run__cmd" id="rodar-cmd" tabindex="0"><code>git clone {{ meta.code }}</code></pre>
+<div class="run__foot"><span class="run__repo">{{ repo }}</span>{{ copy_button("git clone " ~ meta.code, t("project.run_what"), t("project.run_done"), select="#rodar-cmd", class="copy--on-dark run__copy") }}</div>
+</section>
+{% endif %}
+<nav class="case-links" aria-label="{{ t('project.links') }}">
+{% if meta.code %}
+<a class="case-links__row" href="{{ meta.code }}"><span class="case-links__tile case-links__tile--proj">{{ icon("i-code") }}</span><span class="case-links__text"><b>{{ t("project.code") }}</b><small>{{ repo }}</small></span>{{ icon("i-out", class="case-links__out") }}</a>
+{% endif %}
+{% if item.paper_url %}
+<a class="case-links__row" href="{{ item.paper_url }}"><span class="case-links__tile case-links__tile--pub">{{ icon("i-doc") }}</span><span class="case-links__text"><b>{{ t("project.paper") }}</b><small>{{ venue(project.paper) }} · {{ project.paper.year }}</small></span>{{ icon("i-chev", class="case-links__out") }}</a>
+{% endif %}
+</nav>
+</div>
+{% endif %}
+
+<nav class="case-next" aria-label="{{ t('nav.projects') }}">
+<a class="case-next__link" href="{{ index_url }}"><small>{{ icon("i-left") }}{{ t("project.back") }}</small><b>{{ t("project.all") }}</b></a>
+{% if page.next %}
+{% set other = page.next.project.meta %}
+<a class="case-next__link case-next__link--next" href="{{ page.next.url }}"><small>{{ t("project.next") }}{{ icon("i-right") }}</small><b>{{ other.title }}</b><span>{{ other.summary }}</span></a>
+{% endif %}
+</nav>
+</div>
+
+{{ apparatus(body) }}
+</div>
+{% endblock %}

@@ -285,6 +285,37 @@ post:
   all_posts: Todos os posts
   copy_code: Copiar código
   code_done: Código copiado
+projects:
+  count: "{n} projetos"
+  count_one: "{n} projeto"
+  open_all: todos com código aberto
+  open_all_one: com código aberto
+  open_some: "{n} com código aberto"
+  lede_more: Cada um com o resultado em uma frase e o gráfico que o prova.
+  in_area: "{count} em {area}"
+  filter: Filtrar por área
+  all: Todos
+  code: Código no GitHub
+  paper: Do artigo
+  case: "Estudo de caso: {title}"
+  github: Perfil no GitHub
+  github_sub: Todo o código, aberto
+project:
+  crumb: Caminho
+  tag: Projeto
+  contents: Neste caderno
+  result: Resultado
+  read: "Leitura de {n} min"
+  run: Rode você mesmo
+  run_lede: Clone o repositório e siga o README para chegar ao mesmo resultado.
+  run_what: o comando
+  run_done: Comando copiado
+  links: Links do projeto
+  code: Código no GitHub
+  paper: Artigo
+  all: Todos os projetos
+  back: Voltar
+  next: Próximo projeto
 seo:
   image_alt: "Retrato de {name} ao lado do nome, do cargo e da frase “{headline}”"
 md:

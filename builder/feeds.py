@@ -10,6 +10,7 @@ from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import Site
 from builder.models import LANGS, Lang, Localized, Section
+from builder.projects import projects
 from builder.render import HTML_LANG
 from builder.routes import Route, alternates, section_path
 
@@ -59,6 +60,13 @@ def routes_json(site: Site, stats: Stats, strings: Strings, url: str) -> dict[La
             for anchor, school in stats.career.education:
                 words = [*_both(school.degree), *_both(school.institution), *_both(school.short)]
                 items.append(_inside("path", school.short.get(lang), path + "#" + anchor, words))
+        if site.config.is_published("projects"):
+            index = url + section_path("projects", lang)
+            for project in projects(site, lang):
+                meta, slug = project.meta, project.doc.slug
+                href = f"{index}{slug}/" if project.has_case else f"{index}#{slug}"
+                words = [meta.title, meta.summary, meta.area]
+                items.append(_inside("projects", meta.title, href, words))
         if site.config.is_published("publications"):
             page = url + section_path("publications", lang)
             for pub in site.publications:
