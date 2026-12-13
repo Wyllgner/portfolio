@@ -92,6 +92,8 @@ class Assets:
         """URL final de um arquivo de static/, copiado com hash no nome na primeira vez."""
         if name not in self.urls:
             source = self.static / name
+            if not source.resolve().is_relative_to(self.static.resolve()):
+                raise ContentError([f"static/{name}: fora de static/"])
             if not source.is_file():
                 raise ContentError([f"static/{name}: arquivo não existe"])
             data = source.read_bytes()
