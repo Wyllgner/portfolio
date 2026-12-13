@@ -11,13 +11,14 @@ from markupsafe import Markup
 
 from builder.assets import Assets, Picture
 from builder.blog import Citation, Post, citation, posts, reading_minutes
-from builder.career import map_css
+from builder.career import map_css, slug
 from builder.cv import Cv
 from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import ContentError, Document, Site
 from builder.markdown import Labels, MarkdownError, Rendered, render
 from builder.models import LANGS, Award, Lang, Publication, Section, YearMonth
+from builder.og import Card, Cards, Frame
 from builder.projects import Project, projects
 from builder.routes import Route, alternates, not_found_route, section_path
 
@@ -28,6 +29,14 @@ PAGE_CSS = {"404": "not-found"}
 PARENT_SECTION: dict[str, Section] = {"project": "projects", "post": "blog", "recruiters": "home"}
 # A coluna de texto dos posts e projetos tem até 45rem
 PROSE_SIZES = "(width >= 800px) 45rem, 100vw"
+# O título do cartão de compartilhamento das seções; posts e projetos usam o próprio título
+CARD_TITLES = {
+    "path": "nav.path",
+    "projects": "nav.projects",
+    "publications": "pubs.title",
+    "blog": "nav.blog",
+    "recruiters": "nav.recruiters",
+}
 TAB_ICONS: dict[Section, str] = {
     "home": "t-home",
     "projects": "t-work",
@@ -89,6 +98,12 @@ class ProjectPage:
 
 
 @dataclass(frozen=True)
+class ShareImage:
+    url: str
+    alt: str
+
+
+@dataclass(frozen=True)
 class NavItem:
     section: Section
     label: str
@@ -111,12 +126,16 @@ class Renderer:
         assets: Assets,
         cvs: dict[Lang, Cv] | None = None,
         updated: date | None = None,
+        cards_cache: Path | None = None,
     ) -> None:
         """updated: o último commit dos dados que entram no CV e no resumo dos recrutadores."""
         self.site, self.stats, self.strings, self.routes = site, stats, strings, routes
         self.assets, self.cvs, self.updated = assets, cvs or {}, updated
         self._posts: dict[Lang, list[PostItem]] = {}
         self._projects: dict[Lang, list[ProjectItem]] = {}
+        self._cards: dict[tuple[Card, Lang], str] = {}
+        colors = token_colors(assets.static)
+        self.cards = Cards(assets.static, colors, cards_cache)
         self.env = Environment(
             loader=FileSystemLoader(templates),
             autoescape=True,
@@ -130,7 +149,7 @@ class Renderer:
             image=lambda name: assets.image(assets.static / name),
         )
         favicon = self.env.get_template("favicon.svg").render(
-            initials=initials(site.profile.name), color=token_colors(assets.static)
+            initials=initials(site.profile.name), color=colors
         )
         assets.add("favicon.svg", favicon.encode())
         assets.add("css/career-map.css", map_css(stats.career).encode())
@@ -143,10 +162,37 @@ class Renderer:
     def absolute(self, path: str) -> str:
         return self.site.config.url + path.removeprefix("/")
 
-    def share_image(self, lang: Lang) -> str:
-        """O cartão de compartilhamento do idioma (make og), com endereço completo."""
-        url = self.assets.url(f"img/og-{lang}.jpg")
-        return self.absolute(url.removeprefix(self.site.config.base_path))
+    def share_card(self, route: Route) -> Card:
+        texts = self.strings[route.lang]
+        if route.page in CARD_TITLES:
+            return Card("portrait", texts[CARD_TITLES[route.page]])
+        if route.page == "post" and route.entry:
+            post = next(i.post for i in self.posts(route.lang) if i.post.entry == route.entry)
+            when = day_month_year(post.date, texts["date.months"].split())
+            return Card("entry", post.meta.title, f"{texts[f'blog.kind.{post.kind}']} · {when}")
+        if route.page == "project" and route.entry:
+            items = self.projects(route.lang)
+            meta = next(i.project.meta for i in items if i.project.entry == route.entry)
+            return Card("entry", meta.title, f"{texts['project.tag']} · {meta.area}")
+        return Card("portrait", self.site.profile.headline.get(route.lang))
+
+    def share_image(self, route: Route) -> ShareImage:
+        """O cartão de compartilhamento da página, desenhado no build, com endereço completo."""
+        p, lang = self.site.profile, route.lang
+        card = self.share_card(route)
+        if (card, lang) not in self._cards:
+            address = self.site.config.url.split("://", 1)[1].rstrip("/")
+            role = f"{p.role.get(lang)} · {p.city.get(lang)}"
+            frame = Frame(p.name, role, address, self.assets.static / p.photo.file)
+            name = f"img/og/{lang}-{slug(card.title)[:60].strip('-') or 'card'}.jpg"
+            url = self.assets.add(name, self.cards.draw(card, frame))
+            self._cards[card, lang] = self.absolute(url.removeprefix(self.site.config.base_path))
+        texts = self.strings[lang]
+        if card.title == p.headline.get(lang) and card.kind == "portrait":
+            alt = texts["seo.image_alt"].format(name=p.name, headline=card.title)
+        else:
+            alt = texts["seo.image_alt_page"].format(name=p.name, title=card.title)
+        return ShareImage(self._cards[card, lang], alt)
 
     def link(self, section: Section, lang: Lang) -> str | None:
         published = self.site.config.is_published(section)
@@ -181,6 +227,7 @@ class Renderer:
             return (t(f"{key}_one") if n == 1 else t(key)).format(n=n)
 
         pairs = alternates(route, [*self.routes, route])
+        share = self.share_image(route)
         return {
             "site": self.site,
             "stats": self.stats,
@@ -207,7 +254,7 @@ class Renderer:
             "x_default": self.absolute(pairs["pt"].path),
             "og_locales": OG_LOCALE,
             "feed": self.feed_url(route.lang) if self.site.config.is_published("blog") else None,
-            "share_image": self.share_image(route.lang),
+            "share": share,
             "page_css": self.assets.page_css(PAGE_CSS.get(route.page, route.page)),
             "paper_href": lambda pub: self.paper_url(pub, route.lang),
             "award_href": lambda award: self.award_url(award, route.lang),
