@@ -27,6 +27,8 @@ SUPERSAMPLE = 4
 # para o pixel inteiro, e o navegador não.
 MEASURE = 16
 FACE = re.compile(r"@font-face\s*{(.*?)}", re.S)
+# Os cartões já desenhados neste processo (o make dev regera o site a cada arquivo salvo)
+_DRAWN: dict[str, bytes] = {}
 
 
 @dataclass(frozen=True)
@@ -99,9 +101,13 @@ class Cards:
     def draw(self, card: Card, frame: Frame) -> bytes:
         key = self.inputs.copy()
         key.update(repr((card, frame)).encode() + frame.photo.read_bytes())
-        cached = self.cache / f"{key.hexdigest()[:16]}.jpg" if self.cache else None
+        name = f"{key.hexdigest()[:16]}.jpg"
+        if name in _DRAWN:
+            return _DRAWN[name]
+        cached = self.cache / name if self.cache else None
         if cached and cached.is_file():
-            return cached.read_bytes()
+            _DRAWN[name] = cached.read_bytes()
+            return _DRAWN[name]
         image = Image.new("RGB", SIZE, self.colors["bg"])
         pen = ImageDraw.Draw(image)
         if card.kind == "portrait":
@@ -113,7 +119,8 @@ class Cards:
         if cached:
             cached.parent.mkdir(parents=True, exist_ok=True)
             cached.write_bytes(out.getvalue())
-        return out.getvalue()
+        _DRAWN[name] = out.getvalue()
+        return _DRAWN[name]
 
     def _portrait(
         self, image: Image.Image, pen: ImageDraw.ImageDraw, card: Card, frame: Frame
