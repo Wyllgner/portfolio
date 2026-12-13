@@ -18,7 +18,8 @@ TOOLS = ROOT / "tools" / "checks"
 LHCI = TOOLS / "node_modules" / ".bin" / "lhci"
 CONFIG = TOOLS / "lighthouserc.json"
 RESULTS = ROOT / ".lighthouseci"
-PRESETS = {"celular": [], "desktop": ["--settings.preset=desktop"]}
+# No celular a nota de desempenho oscila no runner: vale a mediana de três rodadas
+PRESETS = {"celular": ["--collect.numberOfRuns=3"], "desktop": ["--settings.preset=desktop"]}
 
 
 def _chrome() -> dict[str, str]:
