@@ -17,7 +17,7 @@ from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import ContentError, Document, Site
 from builder.markdown import Labels, MarkdownError, Rendered, render
-from builder.models import LANGS, Lang, Publication, Section, YearMonth
+from builder.models import LANGS, Award, Lang, Publication, Section, YearMonth
 from builder.projects import Project, projects
 from builder.routes import Route, alternates, not_found_route, section_path
 
@@ -209,6 +209,8 @@ class Renderer:
             "feed": self.feed_url(route.lang) if self.site.config.is_published("blog") else None,
             "share_image": self.share_image(route.lang),
             "page_css": self.assets.page_css(PAGE_CSS.get(route.page, route.page)),
+            "paper_href": lambda pub: self.paper_url(pub, route.lang),
+            "award_href": lambda award: self.award_url(award, route.lang),
         }
 
     def page(self, route: Route, extra: dict[str, Any] | None = None) -> str:
@@ -273,6 +275,13 @@ class Renderer:
         if page:
             return f"{page}#{pub.key}"
         return f"https://doi.org/{pub.doi}" if pub.doi else pub.url
+
+    def award_url(self, award: Award, lang: Lang) -> str | None:
+        """O prêmio na lista da página de publicações, quando ela está no ar."""
+        page = self.link("publications", lang)
+        entries = (e for _, group in self.stats.record.awards for e in group if e.award is award)
+        entry = next(entries, None)
+        return f"{page}#{entry.anchor}" if page and entry else None
 
     def feed_url(self, lang: Lang) -> str:
         return self.url(f"{section_path('blog', lang)}rss.xml")

@@ -117,7 +117,8 @@
 {% for pub in pubs %}
 {% set venue = pub.venue_short.get(lang) if pub.venue_short else pub.venue %}
 <li class="highlights__row">
-<p class="highlights__name">{{ pub.title }}</p>
+{% set href = paper_href(pub) %}
+<p class="highlights__name">{% if href %}<a href="{{ href }}">{{ pub.title }}</a>{% else %}{{ pub.title }}{% endif %}</p>
 <p class="highlights__meta"><span>{{ venue }}{% if pub.year | string not in venue %} · {{ pub.year }}{% endif %}</span>{% for award in site.awards if award.publication == pub.key %}<span class="tag tag--award">{{ award.title.get(lang) }}</span>{% endfor %}</p>
 </li>
 {% endfor %}
@@ -131,7 +132,8 @@
 {% for award in awards %}
 {% set event = award.event.get(lang) %}
 <li class="highlights__row highlights__row--award">
-<p class="highlights__name">{{ award.title.get(lang) }}</p>
+{% set href = award_href(award) %}
+<p class="highlights__name">{% if href %}<a href="{{ href }}">{{ award.title.get(lang) }}</a>{% else %}{{ award.title.get(lang) }}{% endif %}</p>
 <p class="highlights__meta">{{ event }}{% if award.year | string not in event %} · {{ award.year }}{% endif %}</p>
 <span class="highlights__year num" aria-hidden="true">{{ award.year }}</span>
 </li>
