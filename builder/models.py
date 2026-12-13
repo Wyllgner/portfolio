@@ -373,6 +373,7 @@ class _Frontmatter(Model):
 
 
 class ProjectMeta(_Frontmatter):
+    area: str = Field(min_length=1)  # o filtro do índice: Previsão, Energia…
     lane: Lane
     code: OptUrl = None
     paper: OptStr = None

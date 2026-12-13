@@ -166,14 +166,25 @@ def test_cover_needs_alt_text_and_file(content: Path) -> None:
 
 
 def test_slugs_must_be_unique_per_language(content: Path) -> None:
-    project = "---\ntitle: P\nsummary: S\ndate: 2026-01-01\nlane: research\nslug: igual\n---\n"
+    project = "---\ntitle: P\nsummary: S\ndate: 2026-01-01\narea: A\nlane: research\n"
+    project += "slug: igual\n---\n"
     write(content, "projects/a/pt.md", project)
     write(content, "projects/b/pt.md", project)
     assert "o slug igual (pt) se repete em a e b" in problems(content)
 
 
+def test_project_needs_an_area(content: Path) -> None:
+    write(
+        content,
+        "projects/p/pt.md",
+        "---\ntitle: P\nsummary: S\ndate: 2026-01-01\nlane: research\n---\n",
+    )
+    assert "projects/p/pt.md › area: campo obrigatório" in problems(content)
+
+
 def test_project_paper_must_exist(content: Path) -> None:
-    project = "---\ntitle: P\nsummary: S\ndate: 2026-01-01\nlane: research\npaper: nada\n---\n"
+    project = "---\ntitle: P\nsummary: S\ndate: 2026-01-01\narea: A\nlane: research\n"
+    project += "paper: nada\n---\n"
     write(content, "projects/p/en.md", project)
     assert "projects/p/en.md › paper: a chave nada não existe" in problems(content)
 

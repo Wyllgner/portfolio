@@ -6,7 +6,9 @@ from builder.load import load_site
 from builder.routes import SECTION_PATHS, alternates, not_found_route, site_routes
 
 POST = "---\ntitle: T\nsummary: S\ndate: 2026-03-14\nkind: note\n{extra}---\n"
-PROJECT = "---\ntitle: T\nsummary: S\ndate: 2026-01-01\nlane: research\n{extra}---\n"
+PROJECT = (
+    "---\ntitle: T\nsummary: S\ndate: 2026-01-01\narea: A\nlane: research\n{extra}---\nTexto.\n"
+)
 
 
 def paths(content: Path) -> dict[str, str]:
@@ -34,6 +36,15 @@ def test_project_and_post_routes_use_each_language_slug(content: Path) -> None:
     assert found["project:demanda:en"] == "en/projects/demand/"
     assert found["post:2026-03-14-nota:pt"] == "blog/nota/"
     assert "post:2026-03-14-nota:en" not in found
+
+
+def test_project_without_text_stays_in_the_index(content: Path) -> None:
+    edit(content, "site.yaml", "published: [home]", "published: [home, projects]")
+    write(content, "projects/demanda/pt.md", PROJECT.format(extra=""))
+    write(content, "projects/curto/pt.md", PROJECT.format(extra="").removesuffix("Texto.\n"))
+    found = paths(content)
+    assert found["project:demanda:pt"] == "projetos/demanda/"
+    assert "project:curto:pt" not in found
 
 
 def test_untranslated_post_switches_to_blog_index(content: Path) -> None:

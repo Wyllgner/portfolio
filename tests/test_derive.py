@@ -40,7 +40,8 @@ def test_tool_years() -> None:
 
 def test_derived_numbers(content: Path) -> None:
     write(content, "publications.yaml", "teste2025: { kind: workshop }\n")
-    project = "---\ntitle: P\nsummary: S\ndate: 2026-01-01\nlane: research\ncode: https://github.com/x/y\n---\n"
+    project = "---\ntitle: P\nsummary: S\ndate: 2026-01-01\narea: A\nlane: research\n"
+    project += "code: https://github.com/x/y\n---\n"
     write(content, "projects/p/pt.md", project)
     stats = derive(load_site(content), TODAY)
     assert stats.experience_years == 4
