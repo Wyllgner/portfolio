@@ -1,0 +1,95 @@
+experience:
+  - role: { pt: Cientista de dados, en: Data scientist }
+    lane: industry
+    org:
+      pt: "SETIC-RO, Superintendência Estadual de Tecnologia da Informação e Comunicação"
+      en: "SETIC-RO, Rondônia State Superintendency of Information and Communication Technology"
+    short: SETIC-RO
+    city: Porto Velho
+    start: 2026-06
+    end: ""
+    highlights:
+      - pt: "Participa do desenvolvimento de uma solução de análise de dados geoespaciais para apoiar o Corpo de Bombeiros Militar de Rondônia na predição, identificação e tomada de decisão sobre focos de incêndio florestal."
+        en: "Helps develop a geospatial data analysis solution to support the Rondônia Military Fire Department in predicting, identifying and making decisions about wildfire hotspots."
+      - pt: "Coordenou com dois colegas o primeiro hackathon universitário do Governo de Rondônia (Conexão Tech.RO 2026), com sete equipes de estudantes."
+        en: "With two colleagues, coordinated the Rondônia state government’s first university hackathon (Conexão Tech.RO 2026), with seven student teams."
+
+  - role: { pt: Estagiário em engenharia de software, en: Software engineering intern }
+    lane: industry
+    org: DATAFull Tecnologia
+    short: DATAFull
+    start: 2025-08
+    end: 2026-01
+    highlights:
+      - pt: "Desenvolveu sistemas com front-end, back-end e módulos de IA (aprendizado de máquina, visão computacional e processamento de imagens) para automação, análise de dados e apoio à decisão."
+        en: "Built systems spanning front end, back end and AI modules (machine learning, computer vision and image processing) for automation, data analysis and decision support."
+
+  - role: { pt: Pesquisador em IA, en: AI researcher }
+    lane: research
+    org:
+      pt: "UNIR, grupo de pesquisa SACI (Segurança, Algoritmos, Computação e Inovação)"
+      en: "UNIR, SACI research group (Security, Algorithms, Computing and Innovation)"
+    short: { pt: "UNIR · grupo SACI", en: "UNIR · SACI group" }
+    city: Porto Velho
+    start: 2023-07
+    end: 2025-12
+    highlights:
+      - pt: "Coautor do PVPI, plataforma de verificação de autenticidade e detecção de imagens geradas por IA (capítulo de livro, UFSC 2025), e de um framework de dados sintéticos por simulação estatística (WebMedia 2025)."
+        en: "Co-authored PVPI, a platform for verifying authenticity and detecting AI-generated images (book chapter, UFSC 2025), and a framework for synthetic data through statistical simulation (WebMedia 2025)."
+      - pt: "Coautor de um sistema seguro e rastreável de emissão de diplomas para a UNIR, desenvolvido com XP (WSIS 2025)."
+        en: "Co-authored a secure, traceable diploma-issuance system for UNIR, built with XP (WSIS 2025)."
+
+  - role: { pt: Bolsista de iniciação científica, en: Undergraduate research fellow }
+    lane: research
+    org:
+      pt: "UNIR, orientação da Profa. Dra. Carolina Watanabe"
+      en: "UNIR, advised by Prof. Carolina Watanabe"
+    short: { pt: "IC · glaucoma", en: "Undergrad research · glaucoma" }
+    city: Porto Velho
+    start: 2024-07
+    end: 2025-08
+    highlights:
+      - pt: "Desenvolveu algoritmos de realce e segmentação de imagens de OCT que localizam a esclera e o corpo ciliar, para apoiar o tratamento a laser do glaucoma. Projeto certificado pelo Hospital de Olhos de Porto Velho."
+        en: "Developed enhancement and segmentation algorithms for OCT images that locate the sclera and the ciliary body, to support laser treatment of glaucoma. Project certified by Hospital de Olhos de Porto Velho."
+      - pt: "Apresentou o trabalho na III Feira Internacional de Ciências e Inovação na Amazônia; ele virou o TCC."
+        en: "Presented the work at the 3rd International Science and Innovation Fair of the Amazon; it became the undergraduate thesis."
+
+education:
+  - degree: { pt: Especialização em Inteligência Artificial Aplicada, en: Graduate specialization in Applied Artificial Intelligence }
+    lane: research
+    institution: { pt: Universidade Federal do Paraná (UFPR), en: Federal University of Paraná (UFPR) }
+    short: { pt: "UFPR · IA Aplicada", en: "UFPR · Applied AI" }
+    note:
+      pt: "360 h; conceito A em todas as disciplinas até agora"
+      en: "360 h; A grade in every course so far"
+    start: 2026-01
+    end: ""
+
+  - degree: { pt: Aluno especial de pós-graduação no PPG-CCMC, en: Non-degree graduate student in PPG-CCMC }
+    lane: research
+    institution: { pt: "ICMC, Universidade de São Paulo (USP)", en: "ICMC, University of São Paulo (USP)" }
+    short: ICMC/USP
+    note:
+      pt: "Disciplina SCC5989, Pesquisa em Computação com Dados: Privacidade, LGPD e Riscos (60 h)"
+      en: "Course SCC5989, Research in Computing with Data: Privacy, LGPD and Risks (60 h)"
+    start: 2026
+    end: 2026
+
+  - degree: { pt: Bacharelado em Ciência da Computação, en: BSc in Computer Science }
+    lane: research
+    institution: { pt: Universidade Federal de Rondônia (UNIR), en: Federal University of Rondônia (UNIR) }
+    short: { pt: "UNIR · Computação", en: "UNIR · Computer Science" }
+    note: { pt: "Média final 8,65", en: "Final GPA 8.65 out of 10" }
+    start: 2022-09
+    end: 2025-12
+    thesis:
+      pt: "TCC sobre realce e segmentação de imagens de OCT para o tratamento do glaucoma, orientado pela Profa. Dra. Carolina Watanabe."
+      en: "Thesis on OCT image enhancement and segmentation for glaucoma treatment, advised by Prof. Carolina Watanabe."
+
+  - degree: { pt: Programa de formação N.A.V.E. Tech, en: N.A.V.E. Tech training program }
+    lane: industry
+    institution: { pt: Samsung Eletrônica da Amazônia e UNIR, en: Samsung Eletrônica da Amazônia and UNIR }
+    short: { pt: "N.A.V.E. Tech · Samsung", en: "N.A.V.E. Tech · Samsung" }
+    note: { pt: "220 h, bolsista FUNDAPE", en: "220 h, FUNDAPE scholarship" }
+    start: 2023
+    end: 2024

@@ -40,5 +40,8 @@ allowed-confusables = ["›", "–"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-m 'not browser'"
-markers = ["browser: checagens no navegador (axe); rode com -m browser depois de make tools"]
+addopts = "-m 'not browser and not visual'"
+markers = [
+    "browser: checagens no navegador (axe); rode com -m browser depois de make tools",
+    "visual: comparação com as referências aprovadas; rode com make visual (Docker)",
+]

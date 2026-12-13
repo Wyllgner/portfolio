@@ -23,6 +23,7 @@ rascunhos/
 
 # Cache das imagens geradas pelo build
 .cache/
+test-results/
 
 # Resultados do Lighthouse CI
 .lighthouseci/
