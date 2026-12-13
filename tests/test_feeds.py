@@ -4,6 +4,7 @@ from xml.etree import ElementTree
 
 from blog_posts import add_posts
 from conftest import edit
+from project_samples import add_projects
 
 from builder.blog import posts
 from builder.build import I18N
@@ -114,3 +115,13 @@ def test_rss_lists_each_post_with_its_date(content: Path) -> None:
     assert note.findtext("category") == "Nota"
     assert note.findtext("pubDate") == "Mon, 02 Feb 2026 00:00:00 +0000"
     assert note.findtext("description") == "O truque que quase ninguém explica, numa nota curta."
+
+
+def test_projects_lead_to_their_case_or_their_row(content: Path) -> None:
+    add_projects(content, "teste2025")
+    inside = [item for item in known(content)["pt"] if item.get("in") == "projects"]
+    assert [item["url"] for item in inside] == [
+        "/portfolio/projetos/#classificacao",
+        "/portfolio/projetos/carga/",
+    ]
+    assert "Energia" in inside[1]["words"]

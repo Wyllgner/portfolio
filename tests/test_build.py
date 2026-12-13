@@ -6,6 +6,7 @@ import pytest
 from blog_posts import add_posts
 from conftest import edit
 from PIL import Image
+from project_samples import add_projects
 
 from builder.build import ROOT, UnsafeOutputDirError, build
 from builder.check import check_site
@@ -104,6 +105,15 @@ def test_blog_has_its_posts_and_a_feed_per_language(content: Path, tmp_path: Pat
         assert (out / folder / "rss.xml").read_text("utf-8").startswith("<?xml")
         assert (out / folder / "intervalos" / "index.html").is_file()
     assert not (out / "en/blog/cinco-linhas").exists()
+
+
+def test_projects_build_with_working_links(content: Path, tmp_path: Path) -> None:
+    add_projects(content, "teste2025")
+    out = tmp_path / "dist"
+    build(out, content)
+    assert check_site(out, "https://exemplo.github.io/portfolio/") == []
+    assert (out / "projetos" / "carga" / "index.html").is_file()
+    assert not (out / "projetos" / "classificacao").exists()
 
 
 def test_unpublished_blog_has_no_feed(site: Path) -> None:

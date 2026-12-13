@@ -10,14 +10,15 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
 from builder.assets import Assets, Picture
-from builder.blog import Citation, Post, citation, posts
+from builder.blog import Citation, Post, citation, posts, reading_minutes
 from builder.career import map_css
 from builder.cv import Cv
 from builder.derive import Stats
 from builder.i18n import Strings
 from builder.load import ContentError, Document, Site
 from builder.markdown import Labels, MarkdownError, Rendered, render
-from builder.models import LANGS, Lang, Section, YearMonth
+from builder.models import LANGS, Lang, Publication, Section, YearMonth
+from builder.projects import Project, projects
 from builder.routes import Route, alternates, not_found_route, section_path
 
 HTML_LANG: dict[Lang, str] = {"pt": "pt-BR", "en": "en"}
@@ -72,6 +73,22 @@ class PostPage:
 
 
 @dataclass(frozen=True)
+class ProjectItem:
+    project: Project
+    url: str | None  # o estudo de caso, quando o projeto tem texto
+    cover: Picture | None
+    paper_url: str | None  # o artigo na página de publicações, ou o DOI
+
+
+@dataclass(frozen=True)
+class ProjectPage:
+    item: ProjectItem
+    body: Rendered
+    next: ProjectItem | None
+    minutes: int
+
+
+@dataclass(frozen=True)
 class NavItem:
     section: Section
     label: str
@@ -99,6 +116,7 @@ class Renderer:
         self.site, self.stats, self.strings, self.routes = site, stats, strings, routes
         self.assets, self.cvs, self.updated = assets, cvs or {}, updated
         self._posts: dict[Lang, list[PostItem]] = {}
+        self._projects: dict[Lang, list[ProjectItem]] = {}
         self.env = Environment(
             loader=FileSystemLoader(templates),
             autoescape=True,
@@ -200,6 +218,18 @@ class Renderer:
     def page_data(self, route: Route) -> dict[str, Any]:
         if route.page == "blog":
             return {"posts": self.posts(route.lang)}
+        if route.page == "projects":
+            return {"projects": self.projects(route.lang)}
+        if route.page == "project" and route.entry:
+            items = self.projects(route.lang)
+            at = next(i for i, p in enumerate(items) if p.project.entry == route.entry)
+            later = [p for p in items[at + 1 :] + items[:at] if p.url]
+            doc = items[at].project.doc
+            body = self.markdown(doc)
+            page = ProjectPage(
+                items[at], body, later[0] if later else None, reading_minutes(doc.body)
+            )
+            return {"page": page}
         if route.page == "post" and route.entry:
             items = self.posts(route.lang)
             item = next(i for i in items if i.post.entry == route.entry)
@@ -223,6 +253,26 @@ class Renderer:
                 items.append(PostItem(post, href, image))
             self._posts[lang] = items
         return self._posts[lang]
+
+    def projects(self, lang: Lang) -> list[ProjectItem]:
+        """Os projetos do idioma, do mais novo ao mais antigo, com capa e artigo."""
+        if lang not in self._projects:
+            items = []
+            for project in projects(self.site, lang):
+                doc = project.doc
+                cover = doc.meta.cover
+                image = self.assets.image(doc.source.parent / cover) if cover else None
+                href = self.url(f"{section_path('projects', lang)}{doc.slug}/")
+                paper = self.paper_url(project.paper, lang) if project.paper else None
+                items.append(ProjectItem(project, href if project.has_case else None, image, paper))
+            self._projects[lang] = items
+        return self._projects[lang]
+
+    def paper_url(self, pub: Publication, lang: Lang) -> str | None:
+        page = self.link("publications", lang)
+        if page:
+            return f"{page}#{pub.key}"
+        return f"https://doi.org/{pub.doi}" if pub.doi else pub.url
 
     def feed_url(self, lang: Lang) -> str:
         return self.url(f"{section_path('blog', lang)}rss.xml")
