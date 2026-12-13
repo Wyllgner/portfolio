@@ -42,3 +42,12 @@ jobs:
       - run: uv run --frozen playwright install --with-deps chromium
       - run: uv run --frozen pytest -m browser
       - run: uv run --frozen python -m scripts.lighthouse
+      # Comparação visual com as referências aprovadas, no contêiner fixado no Makefile
+      - run: make visual
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparacao-visual
+          path: test-results/visual/
+          if-no-files-found: ignore
+          retention-days: 7
