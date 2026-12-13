@@ -87,6 +87,14 @@ def test_icon_sprite_gets_hash_in_name(static: Path, tmp_path: Path) -> None:
     )
 
 
+def test_url_never_reads_outside_static(static: Path, tmp_path: Path) -> None:
+    (tmp_path / "segredo.pdf").write_text("não")
+    assets = built(static, tmp_path / "out")
+    with pytest.raises(ContentError, match="fora de static/"):
+        assets.url("../segredo.pdf")
+    assert not list(tmp_path.glob("segredo.*.pdf"))
+
+
 @pytest.mark.parametrize(
     ("name", "text", "message"),
     [
