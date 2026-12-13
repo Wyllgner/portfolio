@@ -2,12 +2,15 @@
 // Filtro por tipo (DESIGN.md › Type filter): o botão escolhido mostra só as linhas do tipo dele
 // (data-kind), esconde as seções que ficam vazias e vai para o endereço (#ensaios, #notas).
 // O botão branco desliza até a escolha; as linhas que voltam aparecem sem mexer nada.
+// data-filter-scope marca onde estão as linhas (o pai do filtro, se faltar); data-status, o
+// id de um texto que passa a dizer o data-status do botão escolhido.
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** @param {HTMLElement} group */
 export function init(group) {
-  const scope = group.parentElement;
+  const scope = group.closest('[data-filter-scope]') ?? group.parentElement;
+  const status = document.getElementById(group.dataset.status ?? '');
   if (!scope) return;
   const buttons = /** @type {HTMLButtonElement[]} */ ([...group.querySelectorAll('[data-filter]')]);
   const knob = /** @type {HTMLElement | null} */ (group.querySelector('.filter__knob'));
@@ -37,6 +40,7 @@ export function init(group) {
     for (const section of sections) section.hidden = !section.querySelector('[data-kind]:not([hidden])');
     if (value) scope.dataset.filter = value;
     else delete scope.dataset.filter;
+    if (status && button.dataset.status) status.textContent = button.dataset.status;
     group.classList.toggle('is-animated', animate && !reduce.matches);
     place();
   };
