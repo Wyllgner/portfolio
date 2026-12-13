@@ -291,3 +291,6 @@ md:
   figure: Figure
   note: "Note {n}"
   back: Back to the text
+  show_code: Show code
+  code_sheet: Code for the figure
+  hide_code: Hide code

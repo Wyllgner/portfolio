@@ -4,6 +4,7 @@
 {% from "partials/copy.html" import copy_button with context %}
 {% from "partials/sheet.html" import sheet with context %}
 {% from "partials/blog.html" import kind_tag, minutes, day_month with context %}
+{% from "partials/article.html" import apparatus with context %}
 {% set item = page.item %}
 {% set post = item.post %}
 {% set meta = post.meta %}
@@ -65,7 +66,7 @@
 </section>
 {% endif %}
 
-<div class="post-body article article--numbered t-prose" data-behavior="notes code-copy">
+<div class="post-body article article--numbered t-prose" data-behavior="notes code-copy code-reveal">
 {{ body.html }}
 </div>
 
@@ -130,19 +131,6 @@
 </article>
 </div>
 
-{% if body.notes %}
-<div class="popover note-pop" id="nota" popover="manual" role="dialog" aria-labelledby="nota-title">
-<b class="note-pop__title" id="nota-title" data-note-heading data-note-format="{{ t('md.note') }}"></b>
-<div class="note-pop__text" data-note-text></div>
-<a class="note-pop__go" href="#notas" data-note-go data-land>{{ t("post.see_note") }}{{ icon("i-down2") }}</a>
-</div>
-
-{% call sheet("folha-nota", t("post.notes")) %}
-<div class="note-card" data-note-text></div>
-<div class="group note-card__group"><a class="group__row" href="#notas" data-note-go data-land><span class="group__text"><b class="group__title">{{ t("post.see_note") }}</b></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a></div>
-{% endcall %}
-{% endif %}
-
 {% if toc %}
 {% call sheet("folha-sumario", t("post.contents")) %}
 <div class="group post-toc-sheet">
@@ -153,6 +141,6 @@
 {% endcall %}
 {% endif %}
 
-<template id="copiar-codigo">{{ copy_button("", "", t("post.code_done"), label=t("post.copy_code"), class="codecell__copy") }}</template>
+{{ apparatus(body) }}
 </div>
 {% endblock %}

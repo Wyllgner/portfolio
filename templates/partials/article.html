@@ -1,0 +1,29 @@
+{% from "partials/icon.html" import icon %}
+{% from "partials/copy.html" import copy_button with context %}
+{% from "partials/sheet.html" import sheet with context %}
+{# O que o texto de um post ou estudo de caso usa fora dele: a nota aberta (popover e folha),
+   a folha do código de uma figura e o botão de copiar que entra em cada célula de código. #}
+{% macro apparatus(body) %}
+{% if body.notes %}
+<div class="popover note-pop" id="nota" popover="manual" role="dialog" aria-labelledby="nota-title">
+<b class="note-pop__title" id="nota-title" data-note-heading data-note-format="{{ t('md.note') }}"></b>
+<div class="note-pop__text" data-note-text></div>
+<a class="note-pop__go" href="#notas" data-note-go data-land>{{ t("post.see_note") }}{{ icon("i-down2") }}</a>
+</div>
+
+{% call sheet("folha-nota", t("post.notes")) %}
+<div class="note-card" data-note-text></div>
+<div class="group note-card__group"><a class="group__row" href="#notas" data-note-go data-land><span class="group__text"><b class="group__title">{{ t("post.see_note") }}</b></span><span class="group__end group__end--chevron">{{ icon("i-chev") }}</span></a></div>
+{% endcall %}
+{% endif %}
+
+{% if 'class="out__reveal"' in body.html %}
+{% call sheet("folha-codigo", t("md.code_sheet")) %}
+<p class="code-sheet__cap" data-code-caption></p>
+<div class="code-sheet" data-code-target></div>
+{{ copy_button("", "", t("post.code_done"), select="#folha-codigo pre", label=t("post.copy_code"), class="code-sheet__copy") }}
+{% endcall %}
+{% endif %}
+
+<template id="copiar-codigo">{{ copy_button("", "", t("post.code_done"), label=t("post.copy_code"), class="codecell__copy") }}</template>
+{% endmacro %}
