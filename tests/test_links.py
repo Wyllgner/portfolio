@@ -123,12 +123,22 @@ def test_markdown_groups_by_kind_and_shortens_the_pages() -> None:
     assert "Conferidos em 14/12/2026: 3 links em 9 páginas; 1 funcionando." in report
     assert "### Quebrados: 1" in report
     assert (
-        "| https://doi.org/10.1/x | 404 Not Found | `/portfolio/`, `/portfolio/en/`, "
+        "| https://doi.org/10.1/x | `404 Not Found` | `/portfolio/`, `/portfolio/en/`, "
         "`/portfolio/trajetoria/` e mais 1 |" in report
     )
-    assert "| https://www.linkedin.com/in/x | 999 | `/portfolio/` |" in report
+    assert "| https://www.linkedin.com/in/x | `999` | `/portfolio/` |" in report
     assert "### Instáveis" not in report
     assert "fecha sozinha" in report
+
+
+def test_markdown_keeps_the_server_reason_as_code() -> None:
+    reason = "@octocat ![x](https://mal.example/x.png) | `a`\n<b>"
+    link = Link("https://doi.org/10.1/x?a|b", ["/portfolio/"], BROKEN, 404, reason)
+    report = markdown([link], 1, date(2026, 12, 14))
+    assert (
+        "| https://doi.org/10.1/x?a%7Cb | `404 @octocat ![x](https://mal.example/x.png) \\| 'a' "
+        "<b>` | `/portfolio/` |" in report
+    )
 
 
 def test_markdown_without_problems_has_no_tables() -> None:

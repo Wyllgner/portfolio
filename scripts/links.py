@@ -126,6 +126,13 @@ def answer(link: Link) -> str:
     return f"{link.status} {link.reason}".strip()
 
 
+def _code(text: str) -> str:
+    """O motivo vem do servidor do link: num trecho de código não vira link, imagem nem @menção."""
+    printable = "".join(c if c.isprintable() else " " for c in text)
+    clean = " ".join(printable.replace("`", "'").split())[:120].replace("|", "\\|")
+    return f"`{clean}`" if clean else ""
+
+
 def markdown(links: list[Link], pages: int, today: date) -> str:
     by_kind = {kind: [link for link in links if link.kind == kind] for kind in TITLES}
     ok = sum(link.kind == OK for link in links)
@@ -143,7 +150,8 @@ def markdown(links: list[Link], pages: int, today: date) -> str:
             where = ", ".join(f"`{p}`" for p in link.pages[:3])
             if len(link.pages) > 3:
                 where += f" e mais {len(link.pages) - 3}"
-            lines.append(f"| {link.url} | {answer(link)} | {where} |")
+            url = link.url.replace("|", "%7C")
+            lines.append(f"| {url} | {_code(answer(link))} | {where} |")
     if by_kind[BROKEN]:
         lines += [
             "",
