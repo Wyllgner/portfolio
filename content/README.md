@@ -32,6 +32,32 @@ Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se al
 
 `kind` vem do tipo do BibTeX (`@article` → `journal`, `@inproceedings` → `conference`, `@incollection` → `chapter`). Use `publications.yaml` para `workshop`, `symposium` ou `abstract`. Contam como revisados por pares `journal`, `conference`, `workshop` e `symposium`; `pubstate = {accepted}` no `.bib` marca um artigo aceito, contado à parte.
 
+## Projetos
+
+Cada projeto é uma pasta `projects/slug/` com `pt.md`, `en.md` ou os dois, e as figuras. A pasta `projects/exemplo/` é um projeto de exemplo, com dados sintéticos: copie-a para começar e apague-a quando subir os seus.
+
+```markdown
+---
+title: Previsão de demanda
+summary: O resultado em uma frase, com o número; vira a linha do índice e a descrição da página.
+date: 2025-06-01      # ordena o índice; o ano aparece ao lado da área
+area: Previsão        # o filtro do índice, por idioma
+lane: research        # research ou industry
+code: https://github.com/voce/repositorio   # opcional; mostra "Código no GitHub" e "Rode você mesmo"
+paper: chave2025      # opcional; a chave do artigo em publications.bib
+cover: grafico.png    # opcional; a prova ao lado do resultado, sempre com cover_alt
+cover_alt: O que o gráfico mostra
+---
+```
+
+- **Estudo de caso:** o texto abaixo do frontmatter. Sem texto, o projeto fica só no índice, sem página própria.
+- **Resultado:** o que vem antes do primeiro `##` abre a página, com letra maior.
+- **Código de uma figura:** um bloco ```` ```python figura ```` logo depois da figura fica recolhido nela, atrás de "Ver código" (no celular, abre numa folha).
+- **Tabela de resultados:** a primeira coluna é a métrica, a última é o seu método, em destaque; ponha as métricas em que ele perde também.
+- **Limites:** uma lista no fim, com o que o método não resolve.
+
+O resto do Markdown é o mesmo dos posts, abaixo.
+
 ## Posts
 
 Cada post é uma pasta `posts/AAAA-MM-DD-slug/` com `pt.md`, `en.md` ou os dois. O endereço é o `slug` da pasta (`blog/intervalos/`, `en/blog/intervalos/`); um post sem tradução fica só no blog do seu idioma.
