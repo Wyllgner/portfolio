@@ -1,0 +1,63 @@
+# Relatório semanal dos links externos (rotina da seção 5.3 do FASES). Quando algum link quebra,
+# abre a issue "Links externos quebrados" (ou atualiza a que estiver aberta); quando todos voltam
+# a responder, comenta e fecha. O relatório completo fica no resumo da execução.
+name: links
+
+on:
+  schedule:
+    # toda segunda, 9h17 UTC
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: links
+  cancel-in-progress: true
+
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.14"
+          # sha256 oficial de uv-x86_64-unknown-linux-gnu.tar.gz 0.13.14; mude junto com a versão
+          checksum: "7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595"
+          require-checksums: "true"
+          enable-cache: "false"
+      - run: uv sync --locked
+      - run: uv run --frozen python -m builder build
+      - run: uv run --frozen python -m scripts.links dist --markdown links.md --json links.json
+      - run: cat links.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Abrir, atualizar ou fechar a issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          title="Links externos quebrados"
+          number=$(gh api "repos/$REPO/issues?state=open&per_page=100" \
+            --jq ".[] | select(.pull_request == null and .title == \"$title\") | .number" | head -n 1)
+          broken=$(jq '.broken | length' links.json)
+          if [ "$broken" -gt 0 ] && [ -n "$number" ]; then
+            gh api -X PATCH "repos/$REPO/issues/$number" -F body=@links.md > /dev/null
+            echo "issue #$number atualizada"
+          elif [ "$broken" -gt 0 ]; then
+            gh api "repos/$REPO/issues" -f title="$title" -F body=@links.md --jq '"issue #\(.number) aberta"'
+          elif [ -n "$number" ]; then
+            gh api "repos/$REPO/issues/$number/comments" \
+              -f body="Na conferência de $(date -u +%d/%m/%Y), todos os links voltaram a responder." > /dev/null
+            gh api -X PATCH "repos/$REPO/issues/$number" -f state=closed -f state_reason=completed > /dev/null
+            echo "issue #$number fechada"
+          else
+            echo "nenhum link quebrado"
+          fi
