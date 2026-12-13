@@ -230,7 +230,13 @@ class Renderer:
     def markdown(self, doc: Document, sizes: str = PROSE_SIZES) -> Rendered:
         """O corpo de um post ou projeto em HTML; um problema no texto vira erro de conteúdo."""
         texts = self.strings[doc.lang]
-        labels = Labels(texts["md.figure"], texts["md.note"], texts["md.back"])
+        labels = Labels(
+            texts["md.figure"],
+            texts["md.note"],
+            texts["md.back"],
+            texts["md.show_code"],
+            texts["md.hide_code"],
+        )
         macro = self.env.get_template("partials/picture.html").module.picture  # type: ignore[attr-defined]
 
         def picture(path: Path, alt: str) -> str:

@@ -521,3 +521,145 @@ math {
     transition: none;
   }
 }
+
+/* "Ver código": o código que fez a figura, recolhido dentro da célula */
+.out__reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: none;
+  height: 1.875rem;
+  padding: 0 0.75rem 0 0.625rem;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  box-shadow: var(--shadow-chip);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--dur-hover) ease,
+    transform 120ms var(--ease-out);
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  & svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.out__hide,
+.out__reveal[aria-expanded="true"] .out__show {
+  display: none;
+}
+
+.out__reveal[aria-expanded="true"] .out__hide {
+  display: inline;
+}
+
+.out__src {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-reveal) var(--ease-out);
+
+  & > div {
+    min-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 0s var(--dur-reveal);
+  }
+
+  & .code {
+    margin-bottom: 0.875rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--r-group);
+    background: var(--bg);
+    box-shadow: var(--shadow-inset-edge);
+    opacity: 0;
+    filter: blur(4px);
+    transition:
+      opacity 240ms ease,
+      filter 320ms ease;
+  }
+}
+
+.out.is-open .out__src {
+  grid-template-rows: 1fr;
+
+  & > div {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  & .code {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+/* A folha do celular com o código de uma figura */
+.code-sheet__cap {
+  margin-bottom: 0.75rem;
+  color: var(--mute-grouped);
+  font-size: var(--fs-label);
+}
+
+.code-sheet .code {
+  padding: 1rem;
+  border-radius: var(--r-group);
+  background: var(--bg);
+  font-size: var(--fs-code-phone);
+}
+
+.code-sheet__copy {
+  margin-top: 0.75rem;
+}
+
+@media (width < 800px) {
+  .out__reveal {
+    background: var(--fill-3);
+    box-shadow: none;
+  }
+}
+
+/* No celular o código abre na folha; sem JS ele fica à vista, na célula */
+@media (width < 800px) and (scripting: enabled) {
+  .out__src {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .out__reveal {
+    display: none;
+  }
+
+  .out__src {
+    grid-template-rows: 1fr;
+
+    & > div {
+      visibility: visible;
+    }
+
+    & .code {
+      opacity: 1;
+      filter: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .out__src,
+  .out__src > div,
+  .out__src .code {
+    transition: none;
+  }
+}

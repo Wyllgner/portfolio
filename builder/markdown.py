@@ -29,6 +29,7 @@ from pygments.util import ClassNotFound
 from builder.career import slug
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+FIGURE_CODE = {"figura", "figure"}  # ```python figura logo após a figura: o código dela
 
 
 class MarkdownError(Exception):
@@ -44,6 +45,8 @@ class Labels:
     figure: str  # "Figura": a legenda começa por "Figura 1."
     note: str  # "Nota {n}": o nome do link da nota para o leitor de tela
     back: str  # "Voltar ao texto"
+    show_code: str  # "Ver código": o código que fez a figura
+    hide_code: str  # "Ocultar código"
 
 
 @dataclass(frozen=True)
@@ -130,6 +133,10 @@ def _structure(core: StateCore) -> None:
             token.type, tokens[i + 2].type = "figure_open", "figure_close"
             token.meta = {"n": state.figures, "caption": str(image.attrGet("title") or "")}
             image.meta = {"figure": True}
+            after = tokens[i + 3] if i + 3 < len(tokens) else None
+            if after and after.type == "fence" and _title(after) in FIGURE_CODE:
+                token.meta["code"] = after
+                after.type = "figure_code"
 
 
 def _lone_image(inline: Token) -> bool:
@@ -142,14 +149,29 @@ def _lone_image(inline: Token) -> bool:
 def _figure_open(
     self: RendererHTML, tokens: list[Token], idx: int, options: OptionsDict, env: EnvType
 ) -> str:
+    """Com um bloco ```python figura logo depois, a figura leva o código que a fez, recolhido."""
     state = _site(env)
     n, caption = tokens[idx].meta["n"], tokens[idx].meta["caption"].strip()
     if not caption:
         state.problems.append(f'figura {n} sem legenda: ![texto alternativo](arquivo "Legenda")')
     anchor = _unique(state, f"fig-{n}")
+    cap = f'<span class="cap"><b>{escape(state.labels.figure)} {n}.</b> {escape(caption)}</span>'
+    code = tokens[idx].meta.get("code")
+    if code is None:
+        return (
+            f'<figure class="out" id="{anchor}">\n<figcaption class="out-head">{cap}</figcaption>\n'
+        )
+    labels, src = state.labels, f"{anchor}-src"
+    button = (
+        f'<button type="button" class="out__reveal" aria-expanded="false" aria-controls="{src}">'
+        f'<svg class="icon" aria-hidden="true"><use href="{state.icons}#i-code"></use></svg>'
+        f'<span class="out__show">{escape(labels.show_code)}</span>'
+        f'<span class="out__hide">{escape(labels.hide_code)}</span></button>'
+    )
+    pre = _pre(state, code.content, code.info.split()[0])
     return (
-        f'<figure class="out" id="{anchor}">\n<figcaption class="out-head"><span class="cap">'
-        f"<b>{escape(state.labels.figure)} {n}.</b> {escape(caption)}</span></figcaption>\n"
+        f'<figure class="out out--code" id="{anchor}">\n<figcaption class="out-head">{cap}{button}'
+        f'</figcaption>\n<div class="out__src" id="{src}"><div>{pre}</div></div>\n'
     )
 
 
@@ -181,27 +203,43 @@ def _image(
     return state.picture(state.folder / path, alt)
 
 
-def _code(
-    self: RendererHTML, tokens: list[Token], idx: int, options: OptionsDict, env: EnvType
-) -> str:
-    state = _site(env)
-    token = tokens[idx]
-    lang, _, title = token.info.strip().partition(" ")
-    body = escape(token.content)
+def _title(token: Token) -> str:
+    return token.info.strip().partition(" ")[2].strip()
+
+
+def _pre(state: _Env, content: str, lang: str) -> str:
+    body = escape(content)
     if lang:
         try:
-            body = highlight(token.content, get_lexer_by_name(lang), HtmlFormatter(nowrap=True))
+            body = highlight(content, get_lexer_by_name(lang), HtmlFormatter(nowrap=True))
         except ClassNotFound:
             state.problems.append(
                 f"bloco de código em {lang!r}: linguagem que o Pygments não conhece"
             )
     language = f' class="language-{escape(lang)}"' if lang else ""
-    pre = f'<pre class="code" tabindex="0"><code{language}>{body.rstrip()}</code></pre>'
-    if not title.strip():
+    return f'<pre class="code" tabindex="0"><code{language}>{body.rstrip()}</code></pre>'
+
+
+def _figure_code(
+    self: RendererHTML, tokens: list[Token], idx: int, options: OptionsDict, env: EnvType
+) -> str:
+    return ""
+
+
+def _code(
+    self: RendererHTML, tokens: list[Token], idx: int, options: OptionsDict, env: EnvType
+) -> str:
+    state = _site(env)
+    token = tokens[idx]
+    lang, title = token.info.strip().partition(" ")[0], _title(token)
+    if title in FIGURE_CODE:
+        state.problems.append(f"bloco ```{lang} {title} sem uma figura logo antes")
+    pre = _pre(state, token.content, lang)
+    if not title:
         return pre + "\n"
     return (
         f'<figure class="codecell">\n<figcaption class="out-head"><span class="cap">'
-        f"{escape(title.strip())}</span></figcaption>\n{pre}\n</figure>\n"
+        f"{escape(title)}</span></figcaption>\n{pre}\n</figure>\n"
     )
 
 
@@ -308,6 +346,7 @@ def _parser() -> MarkdownIt:
         "figure_close": _figure_close,
         "image": _image,
         "fence": _code,
+        "figure_code": _figure_code,
         "code_block": _code,
         "math_inline": _math_inline,
         "math_block": _math_block,

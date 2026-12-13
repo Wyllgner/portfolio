@@ -9,7 +9,7 @@ from test_render import make_renderer
 from builder.load import ContentError, load_site
 from builder.markdown import Heading, Labels, MarkdownError, Rendered, render
 
-LABELS = Labels("Figura", "Nota {n}", "Voltar ao texto")
+LABELS = Labels("Figura", "Nota {n}", "Voltar ao texto", "Ver código", "Ocultar código")
 SITE = "https://exemplo.github.io/portfolio/"
 
 
@@ -77,6 +77,25 @@ def test_lone_image_is_a_numbered_figure_with_caption(tmp_path: Path) -> None:
         "<b>Figura 1.</b> Antes</span></figcaption>\n<picture>a.png|Barras</picture>\n</figure>"
     ) in html
     assert 'id="fig-2"' in html and "<b>Figura 2.</b> Depois" in html
+
+
+def test_code_right_after_a_figure_goes_inside_it(tmp_path: Path) -> None:
+    Image.new("RGB", (8, 8)).save(tmp_path / "a.png")
+    text = '![Barras](a.png "Erro por mês")\n\n```python figura\nplot(x)\n```\n\nDepois.\n'
+    html = md(text, tmp_path).html
+    assert html.startswith('<figure class="out out--code" id="fig-1">')
+    assert (
+        '<button type="button" class="out__reveal" aria-expanded="false" aria-controls="fig-1-src">'
+    ) in html
+    assert '<span class="out__show">Ver código</span>' in html
+    src = html.split('<div class="out__src" id="fig-1-src"><div>', 1)[1]
+    assert src.startswith('<pre class="code" tabindex="0"><code class="language-python">')
+    assert src.index("</pre>") < src.index("<picture>") < src.index("</figure>")
+    assert html.count("<pre") == 1 and "<p>Depois.</p>" in html
+
+
+def test_figure_code_needs_a_figure_before_it() -> None:
+    assert "sem uma figura logo antes" in problems("Texto.\n\n```python figura\nx\n```\n")[0]
 
 
 @pytest.mark.parametrize(
