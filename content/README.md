@@ -10,7 +10,7 @@ Tudo que o site mostra sobre mim sai daqui. O build valida cada arquivo e, se al
 | `tools.yaml` | ferramentas (nível e ano em que comecei), métodos e áreas |
 | `awards.yaml` | prêmios; `publication` liga o prêmio a uma chave do `.bib`; sem artigo, `kind: competition` põe o prêmio em "Em competições" (o padrão é "Outras distinções") |
 | `publications.bib` | as publicações, em BibTeX |
-| `publications.yaml` | o que o BibTeX não diz, pela chave: `kind`, `highlight`, `venue`, `why`, `pdf` |
+| `publications.yaml` | o que o BibTeX não diz, pela chave: `kind`, `highlight`, `venue`, `why`, `pdf` (`https://…` ou um `.pdf` de `static/`, ex.: `pdf/artigo.pdf`) |
 | `projects/<slug>/` | `pt.md` e/ou `en.md`, com frontmatter, e as imagens do projeto |
 | `posts/<AAAA-MM-DD-slug>/` | `pt.md` e/ou `en.md`, com frontmatter, e as figuras |
 
@@ -81,7 +81,7 @@ No texto:
 - **Seções:** `## Título` vira uma seção numerada; com duas ou mais, o post ganha sumário.
 - **Figura:** uma imagem sozinha no parágrafo, com legenda: `![texto alternativo](figura.png "Legenda")`.
 - **Notas:** `texto.[^1]` e, no fim, `[^1]: A nota.` Abrem no lugar e ficam listadas no fim do post.
-- **Matemática:** `$c$` no meio da frase; `$$ … $$` em linhas próprias vira uma equação numerada, e `$$ (nome)` no fim dá a ela o endereço `#eq-nome`.
+- **Matemática:** `$c$` no meio da frase; `$$ … $$` em linhas próprias vira uma equação numerada, e `$$ (nome)` no fim dá a ela o endereço `#eq-nome`. `\href`, `\class` e `\style` não valem dentro da fórmula.
 - **Código:** ```` ```python cobertura.py ```` com o nome do arquivo ganha cabeçalho e botão de copiar.
 - **Tabelas:** a tabela do Markdown; a última coluna sai em destaque.
 
