@@ -73,10 +73,11 @@ def test_page_has_language_and_csp(site: Path, page: str, lang: str) -> None:
 
 
 def test_nothing_inline(site: Path) -> None:
-    """A CSP proíbe script, estilo e eventos inline; o HTML não pode depender deles."""
+    """A CSP proíbe script, estilo e eventos inline; o HTML não pode depender deles. O JSON-LD
+    é dado, não código: o navegador não o executa."""
     for page in site.rglob("*.html"):
         html = page.read_text(encoding="utf-8")
-        assert not re.search(r"<script(?![^>]*\bsrc=)", html), page
+        assert not re.search(r'<script(?![^>]*\b(src=|type="application/ld\+json"))', html), page
         assert "<style" not in html, page
         assert not re.search(r"\sstyle=", html), page
         assert not re.search(r"\son[a-z]+=", html), page

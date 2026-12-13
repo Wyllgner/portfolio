@@ -148,6 +148,7 @@ class Renderer:
             asset=assets.url,
             image=lambda name: assets.image(assets.static / name),
         )
+        self.env.policies["json.dumps_kwargs"] = {"sort_keys": False, "ensure_ascii": False}
         favicon = self.env.get_template("favicon.svg").render(
             initials=initials(site.profile.name), color=colors
         )
@@ -194,6 +195,63 @@ class Renderer:
             alt = texts["seo.image_alt_page"].format(name=p.name, title=card.title)
         return ShareImage(self._cards[card, lang], alt)
 
+    def person(self, lang: Lang) -> dict[str, Any]:
+        """Quem escreve o site, em schema.org; o mesmo @id em todas as páginas."""
+        p = self.site.profile
+        photo = self.assets.image(self.assets.static / p.photo.file).fallback.url
+        person: dict[str, Any] = {
+            "@type": "Person",
+            "@id": self.site.config.url + "#person",
+            "name": p.name,
+            "url": self.absolute(section_path("home", lang)),
+            "jobTitle": p.role.get(lang),
+            "description": p.lede.get(lang),
+            "image": self.absolute(photo.removeprefix(self.site.config.base_path)),
+            "homeLocation": {"@type": "Place", "name": p.city.get(lang)},
+            "sameAs": [url for url in p.links.model_dump().values() if url],
+        }
+        jobs = [job for job in self.site.path.experience if job.end is None]
+        if jobs:
+            person["worksFor"] = [{"@type": "Organization", "name": j.org.get(lang)} for j in jobs]
+        schools = [school for school in self.site.path.education if school.end is not None]
+        if schools:
+            person["alumniOf"] = [
+                {"@type": "EducationalOrganization", "name": s.institution.get(lang)}
+                for s in schools
+            ]
+        return person
+
+    def structured(self, route: Route, share: ShareImage) -> dict[str, Any] | None:
+        """O JSON-LD da página: o perfil no Início, o artigo em posts e projetos."""
+        context = {"@context": "https://schema.org"}
+        canonical = self.absolute(route.path)
+        if route.page == "home":
+            return context | {
+                "@type": "ProfilePage",
+                "url": canonical,
+                "inLanguage": HTML_LANG[route.lang],
+                "mainEntity": self.person(route.lang),
+            }
+        if route.page in ("post", "project") and route.entry:
+            doc = route.entry.versions[route.lang]
+            meta = doc.meta
+            author = self.person(route.lang)
+            article = context | {
+                "@type": "BlogPosting" if route.page == "post" else "Article",
+                "headline": meta.title,
+                "description": meta.summary,
+                "datePublished": meta.date.isoformat(),
+                "inLanguage": HTML_LANG[route.lang],
+                "url": canonical,
+                "mainEntityOfPage": canonical,
+                "image": share.url,
+                "author": {key: author[key] for key in ("@type", "@id", "name", "url")},
+            }
+            if keywords := getattr(meta, "keywords", ()):
+                article["keywords"] = ", ".join(keywords)
+            return article
+        return None
+
     def link(self, section: Section, lang: Lang) -> str | None:
         published = self.site.config.is_published(section)
         return self.url(section_path(section, lang)) if published else None
@@ -228,6 +286,7 @@ class Renderer:
 
         pairs = alternates(route, [*self.routes, route])
         share = self.share_image(route)
+        structured = self.structured(route, share)
         return {
             "site": self.site,
             "stats": self.stats,
@@ -255,6 +314,9 @@ class Renderer:
             "og_locales": OG_LOCALE,
             "feed": self.feed_url(route.lang) if self.site.config.is_published("blog") else None,
             "share": share,
+            "og_type": "article" if route.page in ("post", "project") else "website",
+            "structured": structured,
+            "published": structured.get("datePublished") if structured else None,
             "page_css": self.assets.page_css(PAGE_CSS.get(route.page, route.page)),
             "paper_href": lambda pub: self.paper_url(pub, route.lang),
             "award_href": lambda award: self.award_url(award, route.lang),
