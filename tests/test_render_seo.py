@@ -1,3 +1,4 @@
+import json
 import re
 from pathlib import Path
 
@@ -19,6 +20,12 @@ def meta(html: str, prop: str) -> str:
     found = re.search(rf'<meta property="{prop}" content="([^"]*)">', html)
     assert found, prop
     return found[1]
+
+
+def structured(html: str) -> dict:
+    found = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+    assert len(found) == 1
+    return json.loads(found[0])
 
 
 @pytest.fixture
@@ -70,3 +77,57 @@ def test_post_and_project_cards_say_what_they_are(full: Path, tmp_path: Path) ->
     card = renderer.share_card(project)
     assert card.kind == "entry"
     assert card.eyebrow.startswith("Projeto · ")
+
+
+def test_home_describes_the_person(full: Path, tmp_path: Path) -> None:
+    renderer = make_renderer(full, tmp_path / "dist")
+    html = render(renderer, "home", "en")
+    data = structured(html)
+    assert data["@type"] == "ProfilePage"
+    assert data["url"] == "https://exemplo.github.io/portfolio/en/"
+    person = data["mainEntity"]
+    assert person["@id"] == "https://exemplo.github.io/portfolio/#person"
+    assert person["name"] == "Ana Teste"
+    assert person["jobTitle"] == "Data scientist"
+    assert person["sameAs"] == ["https://github.com/exemplo"]
+    assert person["worksFor"] == [{"@type": "Organization", "name": "Universidade"}]
+    assert person["alumniOf"] == [{"@type": "EducationalOrganization", "name": "Universidade"}]
+    assert person["image"].startswith("https://exemplo.github.io/portfolio/img/retrato-")
+    assert meta(html, "og:type") == "website"
+
+
+def test_post_is_a_blog_posting(full: Path, tmp_path: Path) -> None:
+    renderer = make_renderer(full, tmp_path / "dist")
+    route = next(r for r in renderer.routes if r.page == "post" and r.path.endswith("/intervalos/"))
+    html = renderer.page(route)
+    data = structured(html)
+    assert data["@type"] == "BlogPosting"
+    assert data["headline"] == "Por que o intervalo de previsão mente"
+    assert data["datePublished"] == "2026-03-14"
+    assert data["inLanguage"] == "pt-BR"
+    assert data["keywords"] == "incerteza, calibração, conformal prediction"
+    assert data["image"] == meta(html, "og:image")
+    assert data["author"]["@id"] == "https://exemplo.github.io/portfolio/#person"
+    assert meta(html, "og:type") == "article"
+    assert meta(html, "article:published_time") == "2026-03-14"
+
+
+def test_project_is_an_article(full: Path, tmp_path: Path) -> None:
+    renderer = make_renderer(full, tmp_path / "dist")
+    route = next(r for r in renderer.routes if r.page == "project")
+    data = structured(renderer.page(route))
+    assert data["@type"] == "Article"
+    assert "keywords" not in data
+
+
+def test_sections_have_no_structured_data(full: Path, tmp_path: Path) -> None:
+    renderer = make_renderer(full, tmp_path / "dist")
+    assert "application/ld+json" not in render(renderer, "publications")
+
+
+def test_json_ld_cannot_close_the_script(full: Path, tmp_path: Path) -> None:
+    edit(full, "profile.yaml", "name: Ana Teste", 'name: "Ana </script><b>Teste"')
+    html = render(make_renderer(full, tmp_path / "dist"), "home")
+    block = html.split('<script type="application/ld+json">', 1)[1].split("</script>", 1)[0]
+    assert "<" not in block
+    assert structured(html)["mainEntity"]["name"] == "Ana </script><b>Teste"
