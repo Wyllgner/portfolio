@@ -43,6 +43,7 @@ export function init(group) {
     if (status && button.dataset.status) status.textContent = button.dataset.status;
     group.classList.toggle('is-animated', animate && !reduce.matches);
     place();
+    if (animate) button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
   group.addEventListener('click', (event) => {
