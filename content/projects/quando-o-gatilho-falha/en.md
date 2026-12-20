@@ -43,7 +43,7 @@ def essential_sig(tool, args_called, expected_args):
     if _null(args_called):
         args_called = {}
     essential = {}
-    for k in (expected_args or {}):
+    for k in expected_args or {}:
         essential[k] = norm_val(args_called.get(k))
     return (tool, tuple(sorted(essential.items(), key=lambda x: x[0])))
 ```
@@ -67,7 +67,7 @@ It is a silent failure. The call is valid, the tool is the right one and no alar
 | Accuracy against the answer key | 66.6% | 71.4% |
 | Median time per call | 1.1 s | 8.7 s |
 
-The difference between the two is significant (Wilcoxon, $p = 0.025$, over 23 tasks). The more consistent model was also the slower one, by about eight times.
+The difference between the two is significant (Wilcoxon, *p* = 0.025, over 23 tasks). The more consistent model was also the slower one, by about eight times.
 
 ## How to read the 41%
 
