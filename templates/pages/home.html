@@ -160,7 +160,7 @@
 <p class="work-card__finding">{{ m.summary }}</p>
 <p class="work-card__tags"><span class="tag tag--proj">{{ t("project.tag") }}</span>{% if item.paper_url %}<a class="tag tag--pub work-card__paper" href="{{ item.paper_url }}"><span>{{ t("projects.paper") }} · {{ venue_of(item.project.paper) }}</span></a>{% else %}<span>{{ m.area }} · {{ m.date.year }}</span>{% endif %}</p>
 {% if item.cover %}
-<figure class="work-card__proof">{{ picture(item.cover, m.cover_alt, sizes="(width >= 800px) " ~ ("44vw" if lead else "32vw") ~ ", 16rem") }}</figure>
+<figure class="work-card__proof">{{ picture(item.cover, m.cover_alt, sizes="(width >= 800px) " ~ ("88vw" if work | length == 1 else "44vw" if lead else "32vw") ~ ", 16rem") }}</figure>
 {% endif %}
 {% if m.code or (lead and item.url) %}
 <p class="work-card__links">{% if m.code %}<a class="text-link" href="{{ m.code }}">{{ t("projects.code") }}{{ icon("i-out") }}</a>{% endif %}{% if lead and item.url %}<a class="text-link" href="{{ item.url }}">{{ t("home.case") }}{{ icon("i-right") }}</a>{% endif %}</p>
