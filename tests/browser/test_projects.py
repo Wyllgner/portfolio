@@ -82,6 +82,18 @@ def test_area_filter_says_how_many_are_left(browser: Browser, base: str) -> None
     assert visible_rows(arrived) == ["classificacao"]
 
 
+def test_phone_filter_never_cuts_a_name(browser: Browser, base: str) -> None:
+    page = open_page(browser, base + "projetos/", 320)
+    names = page.locator(".filter__option")
+    names.nth(1).evaluate("el => el.textContent = 'Uma área de nome bem comprido'")
+    assert names.evaluate_all("els => els.every(el => el.scrollWidth <= el.clientWidth)")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    last = names.last
+    last.click()
+    bar, box = page.locator(".filter").bounding_box(), last.bounding_box()
+    assert bar and box and box["x"] + box["width"] <= bar["x"] + bar["width"] + 1
+
+
 def test_phone_card_keeps_room_for_its_proof(browser: Browser, base: str) -> None:
     context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True)
     page = context.new_page()

@@ -224,8 +224,11 @@
   .projects-head {
     display: block;
 
+    /* Botões iguais enquanto os nomes cabem; com muitas áreas, a barra rola de lado */
     & > .filter {
       margin-top: 1.375rem;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
 
     & .filter__count {
@@ -233,9 +236,7 @@
     }
 
     & .filter__option {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      min-width: max-content;
     }
   }
 
