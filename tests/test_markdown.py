@@ -26,7 +26,7 @@ def md(text: str, folder: Path = Path()) -> Rendered:
     return render(
         text,
         folder=folder,
-        picture=lambda path, alt: f"<picture>{path.name}|{alt}</picture>",
+        picture=lambda path, alt, *_: f"<picture>{path.name}|{alt}</picture>",
         labels=LABELS,
         icons="/portfolio/icons.svg",
         site_url=SITE,
@@ -229,7 +229,8 @@ def test_folder_of_pages_is_a_scrolling_figure(tmp_path: Path) -> None:
         (tmp_path / "artigo" / f"p-{n}.png").touch()
     html = md(text, tmp_path).html
     assert '<a class="out__pdf" href="https://anais.exemplo.org/1" rel="noopener">' in html
-    assert '<div class="pages" role="region" aria-label="O artigo" tabindex="0">' in html
+    box = '<div class="pages" role="region" aria-label="O artigo" tabindex="0" '
+    assert box + 'data-behavior="pages">' in html
     assert re.findall(r"<picture>([^<]+)</picture>", html) == [
         "p-1.png|Página 1 de 3",
         "p-2.png|Página 2 de 3",

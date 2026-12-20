@@ -29,6 +29,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
 from pygments.util import ClassNotFound
 
+from builder.assets import PAGE_QUALITY
 from builder.career import slug
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
@@ -73,7 +74,7 @@ class Rendered:
 @dataclass
 class _Env:
     folder: Path
-    picture: Callable[[Path, str], str]
+    picture: Callable[..., str]
     labels: Labels
     icons: str
     site_host: str
@@ -88,7 +89,7 @@ def render(
     text: str,
     *,
     folder: Path,
-    picture: Callable[[Path, str], str],
+    picture: Callable[..., str],
     labels: Labels,
     icons: str,
     site_url: str,
@@ -250,10 +251,13 @@ def _pages(state: _Env, folder: Path, src: str, alt: str) -> str:
     if not alt:
         state.problems.append(f"páginas {src} sem texto alternativo")
     pages = "\n".join(
-        state.picture(file, state.labels.page.format(n=n, total=len(files)))
+        state.picture(file, state.labels.page.format(n=n, total=len(files)), PAGE_QUALITY)
         for n, file in enumerate(files, 1)
     )
-    return f'<div class="pages" role="region" aria-label="{escape(alt)}" tabindex="0">{pages}</div>'
+    return (
+        f'<div class="pages" role="region" aria-label="{escape(alt)}" tabindex="0" '
+        f'data-behavior="pages">{pages}</div>'
+    )
 
 
 def _title(token: Token) -> str:

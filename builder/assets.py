@@ -19,6 +19,8 @@ LAYERS = ("reset", "tokens", "base", "layout", "components", "pages", "utilities
 UNLAYERED = "fonts.css"
 WIDTHS = (480, 720, 960, 1440)
 WEBP_QUALITY = 80
+# Página de artigo é só texto: com menos qualidade ela fica igual aos olhos e bem mais leve
+PAGE_QUALITY = 60
 JPEG_QUALITY = 82
 SRGB = ImageCms.createProfile("sRGB")
 CSS_URL = re.compile(r"""url\(\s*(['"]?)([^'")]+)\1\s*\)""")
@@ -57,7 +59,7 @@ class Assets:
     def __init__(self, static: Path, out: Path, base_path: str, cache: Path | None = None) -> None:
         self.static, self.out, self.base, self.cache = static, out, base_path, cache
         self.urls: dict[str, str] = {}
-        self.pictures: dict[Path, Picture] = {}
+        self.pictures: dict[tuple[Path, int], Picture] = {}
         self.problems: list[str] = []
 
     def build(self) -> None:
@@ -111,10 +113,10 @@ class Assets:
         self.urls[name] = self.base + hashed
         return self.urls[name]
 
-    def image(self, source: Path) -> Picture:
-        if source not in self.pictures:
-            self.pictures[source] = self._picture(source)
-        return self.pictures[source]
+    def image(self, source: Path, quality: int = WEBP_QUALITY) -> Picture:
+        if (source, quality) not in self.pictures:
+            self.pictures[source, quality] = self._picture(source, quality)
+        return self.pictures[source, quality]
 
     def _write(self, name: str, data: bytes) -> None:
         target = self.out / name
@@ -178,15 +180,15 @@ class Assets:
 
         return CSS_URL.sub(replace, text)
 
-    def _picture(self, source: Path) -> Picture:
+    def _picture(self, source: Path, quality: int) -> Picture:
         data = source.read_bytes()
-        key = digest(data + json.dumps([WIDTHS, WEBP_QUALITY, JPEG_QUALITY]).encode())
+        key = digest(data + json.dumps([WIDTHS, quality, JPEG_QUALITY]).encode())
         cached = self.cache / key if self.cache else None
         if cached and (cached / "meta.json").is_file():
             meta = json.loads((cached / "meta.json").read_text())
             files = {name: (cached / name).read_bytes() for name in meta["files"]}
         else:
-            meta, files = _encode(data)
+            meta, files = _encode(data, quality)
             if cached:
                 cached.mkdir(parents=True, exist_ok=True)
                 for name, content in files.items():
@@ -221,7 +223,7 @@ def _to_srgb(image: Image.Image) -> Image.Image:
     return image.convert(mode)
 
 
-def _encode(data: bytes) -> tuple[dict, dict[str, bytes]]:
+def _encode(data: bytes, quality: int) -> tuple[dict, dict[str, bytes]]:
     """Reencoda nas larguras de WIDTHS sem passar EXIF, GPS, XMP nem perfil de cor."""
     with Image.open(BytesIO(data)) as opened:
         image = _to_srgb(ImageOps.exif_transpose(opened))
@@ -232,7 +234,7 @@ def _encode(data: bytes) -> tuple[dict, dict[str, bytes]]:
         height = round(image.height * width / image.width)
         resized = image.resize((width, height), Image.Resampling.LANCZOS)
         webp = BytesIO()
-        resized.save(webp, "WEBP", quality=WEBP_QUALITY, method=6)
+        resized.save(webp, "WEBP", quality=quality, method=6)
         files[f"{width}.webp"] = webp.getvalue()
         if resized.mode == "RGBA":
             flat = Image.new("RGB", resized.size, "white")

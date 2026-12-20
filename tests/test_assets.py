@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from builder.assets import Assets
+from builder.assets import PAGE_QUALITY, WEBP_QUALITY, Assets
 from builder.load import ContentError
 
 BASE = "/portfolio/"
@@ -144,6 +144,18 @@ def test_image_variants_without_metadata(static: Path, tmp_path: Path) -> None:
             assert image.width == variant.width
             assert not image.getexif()
             assert "icc_profile" not in image.info
+
+
+def test_paper_page_is_lighter(static: Path, tmp_path: Path) -> None:
+    assets, source = Assets(static, tmp_path / "out", BASE), tmp_path / "pagina.png"
+    Image.effect_noise((960, 1200), 60).convert("RGB").save(source)
+    sizes = [
+        (tmp_path / "out" / assets.image(source, quality).webp[0].url.removeprefix(BASE))
+        .stat()
+        .st_size
+        for quality in (PAGE_QUALITY, WEBP_QUALITY)
+    ]
+    assert sizes[0] < sizes[1]
 
 
 def test_small_image_is_not_enlarged(static: Path, tmp_path: Path) -> None:

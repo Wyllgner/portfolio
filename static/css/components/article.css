@@ -163,6 +163,17 @@
   & img {
     border-radius: 0;
   }
+
+  & picture {
+    aspect-ratio: 17 / 22;
+  }
+}
+
+/* Escondida, a imagem lazy não é baixada; a proporção guarda o lugar dela (pages.js) */
+@media (scripting: enabled) {
+  .out .pages:not(.is-open) picture:not(:first-child) img {
+    display: none;
+  }
 }
 
 .out-head {
