@@ -328,7 +328,7 @@ project:
   crumb: Breadcrumb
   tag: Project
   contents: In this notebook
-  result: Result
+  summary: Summary
   read: "{n} min read"
   run: Run it yourself
   run_lede: Clone the repository and follow the README to get the same result.

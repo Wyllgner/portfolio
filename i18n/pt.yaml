@@ -328,7 +328,7 @@ project:
   crumb: Caminho
   tag: Projeto
   contents: Neste caderno
-  result: Resultado
+  summary: Resumo
   read: "Leitura de {n} min"
   run: Rode você mesmo
   run_lede: Clone o repositório e siga o README para chegar ao mesmo resultado.

@@ -10,7 +10,7 @@
 {% set back = {"href": index_url, "label": t("nav.projects")} %}
 {% set nav_title = meta.title %}
 {% set repo = meta.code.split("://", 1)[-1].rstrip("/") if meta.code else "" %}
-{% set ns = namespace(toc=[("resultado", t("project.result"))]) %}
+{% set ns = namespace(toc=[("resumo", t("project.summary"))]) %}
 {% for heading in body.headings %}{% set ns.toc = ns.toc + [(heading.id, heading.text)] %}{% endfor %}
 {% if body.notes %}{% set ns.toc = ns.toc + [("notas", t("post.notes"))] %}{% endif %}
 {% set toc = ns.toc if body.headings else [] %}
@@ -24,7 +24,7 @@
 <nav class="case-crumb only-desktop" aria-label="{{ t('project.crumb') }}"><a href="{{ index_url }}">{{ icon("i-left") }}{{ t("nav.projects") }}</a><span aria-hidden="true">/</span><span>{{ meta.area }}</span></nav>
 
 <div class="case-grid{% if not toc %} case-grid--plain{% endif %}">
-<header class="case-head" id="resultado">
+<header class="case-head" id="resumo">
 <h1 class="case-title">{{ meta.title }}</h1>
 <p class="case-meta"><span class="tag tag--proj">{{ t("project.tag") }}</span>{% if item.paper_url %}<a class="tag tag--pub case-meta__paper" href="{{ item.paper_url }}">{{ t("projects.paper") }} · {{ venue(project.paper) }}</a>{% endif %}<span>{{ meta.area }} · <span class="num">{{ meta.date.year }}</span></span></p>
 </header>
