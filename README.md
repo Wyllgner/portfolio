@@ -4,7 +4,7 @@ Código do meu site pessoal, sobre pesquisa e indústria em IA, em português e 
 
 Um gerador pequeno em Python (`builder/`) lê os dados e os textos e grava o site em `dist/`, que o GitHub Pages publica. Quem visita recebe só HTML, CSS e JavaScript estáticos: sem framework, sem rastreamento e sem nada carregado de terceiros.
 
-**Situação:** no ar em <https://wyllgner.github.io/portfolio/> com Início, Trajetória, Publicações e Para recrutadores, nos dois idiomas. Projetos e Blog estão prontos e entram no ar junto com o conteúdo real.
+**Situação:** no ar em <https://wyllgner.github.io/portfolio/> com Início, Projetos, Trajetória, Publicações e Para recrutadores, nos dois idiomas. O Blog está pronto e entra no ar junto com o primeiro post.
 
 ## Rodar no seu computador
 
@@ -47,9 +47,8 @@ O endereço, o tempo de leitura, o cartão de compartilhamento, o RSS e o sitema
 
 ## Publicar um projeto
 
-1. Crie a pasta `content/projects/slug/` com `pt.md`, `en.md` ou os dois, e as figuras. A pasta `content/projects/exemplo/` serve de modelo; o frontmatter está em [`content/README.md`](content/README.md#projetos).
-2. **No primeiro projeto real:** apague `content/projects/exemplo/` e ponha `projects` em `published`.
-3. Sem texto abaixo do frontmatter, o projeto fica só no índice; com texto, ganha um estudo de caso.
+1. Crie a pasta `content/projects/slug/` com `pt.md`, `en.md` ou os dois, e as figuras. A pasta `content/projects/progsinais/` serve de modelo; o frontmatter está em [`content/README.md`](content/README.md#projetos).
+2. Sem texto abaixo do frontmatter, o projeto fica só no índice; com texto, ganha um estudo de caso.
 
 ## Atualizar o perfil e o CV
 
