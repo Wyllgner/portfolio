@@ -53,7 +53,7 @@ cover_alt: O que o gráfico mostra
 ```
 
 - **Estudo de caso:** o texto abaixo do frontmatter. Sem texto, o projeto fica só no índice, sem página própria.
-- **Resultado:** o que vem antes do primeiro `##` abre a página, com letra maior.
+- **Resumo:** o que vem antes do primeiro `##` abre a página, com letra maior; ponha ali o resultado com o número.
 - **Código de uma figura:** um bloco ```` ```python figura ```` logo depois da figura fica recolhido nela, atrás de "Ver código" (no celular, abre numa folha).
 - **Tabela de resultados:** a primeira coluna é a métrica, a última é o seu método, em destaque; ponha as métricas em que ele perde também.
 - **Limites:** uma lista no fim, com o que o método não resolve.

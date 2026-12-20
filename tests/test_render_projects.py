@@ -60,7 +60,7 @@ def test_case_study_has_its_notebook_index_and_run_card(
     page = render(projects_content, tmp_path, "project", slug="carga")
     toc = page.split('class="case-toc"', 1)[1].split("</nav>", 1)[0]
     assert re.findall(r'href="#([^"]+)"', toc) == [
-        "resultado",
+        "resumo",
         "o-problema",
         "validacao",
         "notas",
