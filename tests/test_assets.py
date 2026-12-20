@@ -134,7 +134,9 @@ def photo(path: Path, size: tuple[int, int], *, orientation: int = 1, mode: str 
 def test_image_variants_without_metadata(static: Path, tmp_path: Path) -> None:
     out = tmp_path / "out"
     picture = Assets(static, out, BASE).image(photo(tmp_path / "foto.jpg", (2000, 1000)))
-    assert [v.width for v in picture.webp] == [v.width for v in picture.jpeg] == [480, 960, 1440]
+    assert (
+        [v.width for v in picture.webp] == [v.width for v in picture.jpeg] == [480, 720, 960, 1440]
+    )
     assert (picture.width, picture.height) == (1440, 720)
     assert picture.fallback.width == 960
     for variant in picture.webp + picture.jpeg:
