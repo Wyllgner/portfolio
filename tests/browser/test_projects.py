@@ -27,6 +27,12 @@ def base(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     shutil.copytree(CONTENT, content)
     shutil.rmtree(content / "projects", ignore_errors=True)
     add_projects(content, load_site(content).publications[0].key)
+    case = content / "projects" / "carga"
+    for n in (1, 2, 3):
+        (case / "artigo").mkdir(exist_ok=True)
+        shutil.copy(case / "figura.png", case / "artigo" / f"p-{n}.png")
+    with (case / "pt.md").open("a", encoding="utf-8") as text:
+        text.write('\n[![O artigo](artigo/ "Role para ler")](https://anais.exemplo.org/1)\n')
     out = root / "dist"
     build(out, content)
     httpd = server(out, 0, quiet=True)
@@ -111,6 +117,19 @@ def test_phone_figure_code_opens_the_sheet(browser: Browser, base: str) -> None:
     expect(sheet.locator("pre")).to_have_text("grafico_cobertura(res)")
     sheet.locator(".code-sheet__copy").click()
     assert page.evaluate("navigator.clipboard.readText()") == "grafico_cobertura(res)"
+    assert page.errors == []  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize("width", [390, 1440])
+def test_paper_pages_wait_until_the_box_is_used(browser: Browser, base: str, width: int) -> None:
+    page = open_page(browser, base + "projetos/carga/", width)
+    box = page.locator(".pages")
+    box.evaluate("el => el.scrollIntoView({block: 'center'})")
+    expect(box.locator("img:visible")).to_have_count(1)
+    height = box.evaluate("el => el.scrollHeight")
+    box.evaluate("el => el.scrollTo(0, 40)")
+    expect(box.locator("img:visible")).to_have_count(3)
+    assert box.evaluate("el => el.scrollHeight") == height
     assert page.errors == []  # type: ignore[attr-defined]
 
 

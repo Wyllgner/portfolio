@@ -9,7 +9,7 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from builder.assets import Assets, Picture
+from builder.assets import WEBP_QUALITY, Assets, Picture
 from builder.blog import Citation, Post, citation, posts, reading_minutes
 from builder.career import map_css, slug
 from builder.cv import Cv
@@ -415,8 +415,8 @@ class Renderer:
         )
         macro = self.env.get_template("partials/picture.html").module.picture  # type: ignore[attr-defined]
 
-        def picture(path: Path, alt: str) -> str:
-            return str(macro(self.assets.image(path), alt, sizes=sizes))
+        def picture(path: Path, alt: str, quality: int = WEBP_QUALITY) -> str:
+            return str(macro(self.assets.image(path, quality), alt, sizes=sizes))
 
         try:
             return render(
