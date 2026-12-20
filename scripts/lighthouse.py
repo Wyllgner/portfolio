@@ -1,6 +1,7 @@
 """Lighthouse em cada página do dist/, no celular e no desktop, com o orçamento do plano (seção 6).
 
-Uso: uv run python -m scripts.lighthouse  (depois de make build e make tools)
+Uso: uv run python -m scripts.lighthouse [parte/total]  (depois de make build e make tools)
+Com 2/3, mede só o segundo terço das páginas: o CI roda as partes ao mesmo tempo.
 """
 
 import os
@@ -32,7 +33,15 @@ def _chrome() -> dict[str, str]:
     return env
 
 
-def main() -> int:
+def share(urls: list[str], part: str) -> list[str]:
+    """As páginas da parte pedida; juntas, as partes cobrem todas, sem repetir."""
+    number, total = (int(n) for n in part.split("/"))
+    if not 1 <= number <= total:
+        raise ValueError(f"parte {part} não existe")
+    return urls[number - 1 :: total]
+
+
+def main(part: str = "1/1") -> int:
     if not LHCI.is_file():
         print("falta o Lighthouse CI: rode make tools", file=sys.stderr)
         return 1
@@ -40,7 +49,7 @@ def main() -> int:
     httpd = server(DEFAULT_OUT, 0, quiet=True)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     origin = f"http://127.0.0.1:{httpd.server_address[1]}"
-    urls = [origin + path for path in page_urls(DEFAULT_OUT, base)]
+    urls = share([origin + path for path in page_urls(DEFAULT_OUT, base)], part)
     env = _chrome()
     failed = False
     for name, flags in PRESETS.items():
@@ -64,4 +73,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(*sys.argv[1:]))
