@@ -83,3 +83,16 @@ def test_case_study_has_its_notebook_index_and_run_card(
 def test_unpublished_projects_have_no_pages(content: Path, tmp_path: Path) -> None:
     renderer = make_renderer(content, tmp_path)
     assert not [r for r in renderer.routes if r.page in ("projects", "project")]
+
+
+def test_case_study_links_the_paper_pdf(projects_content: Path, tmp_path: Path) -> None:
+    case = "code: https://github.com/exemplo/carga\n"
+    edit(projects_content, "projects/carga/pt.md", case, case + "paper: teste2025\n")
+    assert "PDF do artigo" not in render(projects_content, tmp_path, "project", slug="carga")
+    (projects_content / "publications.yaml").write_text(
+        "teste2025:\n  pdf: https://anais.exemplo.org/artigo/1\n", encoding="utf-8"
+    )
+    page = render(projects_content, tmp_path / "2", "project", slug="carga")
+    row = '<a class="case-links__row" href="https://anais.exemplo.org/artigo/1">'
+    assert row in page
+    assert "<b>PDF do artigo</b><small>anais.exemplo.org</small>" in page

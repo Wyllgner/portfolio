@@ -73,6 +73,11 @@
 {% if item.paper_url %}
 <a class="case-links__row" href="{{ item.paper_url }}"><span class="case-links__tile case-links__tile--pub">{{ icon("i-doc") }}</span><span class="case-links__text"><b>{{ t("project.paper") }}</b><small>{{ venue(project.paper) }} · {{ project.paper.year }}</small></span>{{ icon("i-chev", class="case-links__out") }}</a>
 {% endif %}
+{% if project.paper and project.paper.pdf %}
+{% set pdf = project.paper.pdf %}
+{% set hosted = "://" not in pdf %}
+<a class="case-links__row" href="{{ asset(pdf) if hosted else pdf }}"><span class="case-links__tile case-links__tile--pub">{{ icon("i-doc2") }}</span><span class="case-links__text"><b>{{ t("project.pdf") }}</b>{% if not hosted %}<small>{{ pdf.split("/")[2] }}</small>{% endif %}</span>{{ icon("i-out", class="case-links__out") }}</a>
+{% endif %}
 </nav>
 </div>
 {% endif %}
