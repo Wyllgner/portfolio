@@ -42,7 +42,7 @@ def essential_sig(tool, args_called, expected_args):
     if _null(args_called):
         args_called = {}
     essential = {}
-    for k in (expected_args or {}):
+    for k in expected_args or {}:
         essential[k] = norm_val(args_called.get(k))
     return (tool, tuple(sorted(essential.items(), key=lambda x: x[0])))
 ```
@@ -66,7 +66,7 @@ O agente quase sempre acerta a ferramenta e falha nos argumentos. Nas 600 chamad
 | Acerto contra o gabarito | 66,6% | 71,4% |
 | Tempo mediano por chamada | 1,1 s | 8,7 s |
 
-A diferença entre os dois é significativa (Wilcoxon, $p = 0{,}025$, em 23 tarefas). O modelo mais consistente foi também o mais lento, cerca de oito vezes.
+A diferença entre os dois é significativa (Wilcoxon, *p* = 0,025, em 23 tarefas). O modelo mais consistente foi também o mais lento, cerca de oito vezes.
 
 ## Como ler os 41%
 
