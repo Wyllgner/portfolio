@@ -1,6 +1,7 @@
 """Posts de teste para o blog: um ensaio em dois idiomas com tudo o que o Markdown faz, um
 ensaio sem capa e uma nota. Nunca vão para o site publicado."""
 
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -122,7 +123,13 @@ def add_posts(content: Path) -> None:
     ):
         (posts / folder).mkdir()
         (posts / folder / "pt.md").write_text(text, encoding="utf-8")
+    publish(content, "blog")
+
+
+def publish(content: Path, section: str) -> None:
+    """Põe a seção em published; o conteúdo real pode já trazê-la."""
     site = content / "site.yaml"
     text = site.read_text(encoding="utf-8")
     start = text.index("published: [") + len("published: [")
-    site.write_text(text[:start] + "blog, " + text[start:], encoding="utf-8")
+    if section not in re.split(r"[,\s]+", text[start : text.index("]", start)]):
+        site.write_text(f"{text[:start]}{section}, {text[start:]}", encoding="utf-8")
