@@ -36,7 +36,7 @@ No Início, cada seção publicada ganha seu bloco: os três projetos mais novos
 
 ## Projetos
 
-Cada projeto é uma pasta `projects/slug/` com `pt.md`, `en.md` ou os dois, e as figuras. A pasta `projects/exemplo/` é um projeto de exemplo, com dados sintéticos: copie-a para começar e apague-a quando subir os seus.
+Cada projeto é uma pasta `projects/slug/` com `pt.md`, `en.md` ou os dois, e as figuras. A pasta `projects/progsinais/` serve de modelo.
 
 ```markdown
 ---
@@ -46,7 +46,7 @@ date: 2025-06-01      # ordena o índice; o ano aparece ao lado da área
 area: Previsão        # o filtro do índice, por idioma
 lane: research        # research ou industry
 code: https://github.com/voce/repositorio   # opcional; mostra "Código no GitHub" e "Rode você mesmo"
-paper: chave2025      # opcional; a chave do artigo em publications.bib
+paper: chave2025      # opcional; a chave do artigo em publications.bib; com `pdf` em publications.yaml, a página ganha o link do PDF
 cover: grafico.png    # opcional; a prova ao lado do resultado, sempre com cover_alt
 cover_alt: O que o gráfico mostra
 ---
