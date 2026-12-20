@@ -28,7 +28,7 @@ OG_LOCALE: dict[Lang, str] = {"pt": "pt_BR", "en": "en_US"}
 PAGE_CSS = {"404": "not-found"}
 PARENT_SECTION: dict[str, Section] = {"project": "projects", "post": "blog", "recruiters": "home"}
 # A coluna de texto dos posts e projetos tem até 45rem
-PROSE_SIZES = "(width >= 800px) 45rem, 100vw"
+PROSE_SIZES = "(width >= 800px) 45rem, calc(100vw - 4rem)"
 # O título do cartão de compartilhamento das seções; posts e projetos usam o próprio título
 CARD_TITLES = {
     "path": "nav.path",

@@ -17,7 +17,7 @@ from builder.load import ContentError
 
 LAYERS = ("reset", "tokens", "base", "layout", "components", "pages", "utilities")
 UNLAYERED = "fonts.css"
-WIDTHS = (480, 960, 1440)
+WIDTHS = (480, 720, 960, 1440)
 WEBP_QUALITY = 80
 JPEG_QUALITY = 82
 SRGB = ImageCms.createProfile("sRGB")
