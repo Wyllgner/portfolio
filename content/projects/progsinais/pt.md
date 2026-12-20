@@ -12,7 +12,7 @@ cover_alt: Tela do ProgSinais no exercício de contagem regressiva, com o enunci
 
 O ProgSinais é um ambiente web de exercícios de Programação I em Python para estudantes surdos. O estudante escreve o código no navegador e recebe a explicação do erro em português simplificado, que o avatar do VLibras traduz para **Libras**. Cada dica que o modelo de linguagem escreve é medida antes de aparecer na tela: se não dá para sinalizar, ela volta para ser reescrita.
 
-![Tela do ProgSinais no exercício de contagem regressiva: à esquerda o conteúdo, ao centro o editor e o diagnóstico de laço infinito com a primeira dica, à direita o avatar do VLibras](interface.png "O exercício de contagem regressiva, com um laço que nunca termina")
+[![Páginas do artigo do ProgSinais](artigo/ "O artigo do WFA 2026. Role para ler as quatro páginas")](https://sol.sbc.org.br/index.php/webmedia_estendido/article/view/46592/46350)
 
 ## O problema
 
