@@ -10,7 +10,15 @@ from test_render import make_renderer
 from builder.load import ContentError, load_site
 from builder.markdown import Heading, Labels, MarkdownError, Rendered, render
 
-LABELS = Labels("Figura", "Nota {n}", "Voltar ao texto", "Ver código", "Ocultar código")
+LABELS = Labels(
+    "Figura",
+    "Nota {n}",
+    "Voltar ao texto",
+    "Ver código",
+    "Ocultar código",
+    "Página {n} de {total}",
+    "Abrir PDF",
+)
 SITE = "https://exemplo.github.io/portfolio/"
 
 
@@ -211,3 +219,19 @@ def test_renderer_uses_the_image_pipeline_and_names_the_file(content: Path, tmp_
     with pytest.raises(ContentError) as error:
         renderer.markdown(doc)
     assert error.value.problems[0].startswith("posts/2026-03-14-nota/pt.md: título de nível 1")
+
+
+def test_folder_of_pages_is_a_scrolling_figure(tmp_path: Path) -> None:
+    text = '[![O artigo](artigo/ "Role para ler")](https://anais.exemplo.org/1)\n'
+    assert "a pasta não tem imagens" in problems(text, tmp_path)[0]
+    (tmp_path / "artigo").mkdir()
+    for n in (10, 2, 1):
+        (tmp_path / "artigo" / f"p-{n}.png").touch()
+    html = md(text, tmp_path).html
+    assert '<a class="out__pdf" href="https://anais.exemplo.org/1" rel="noopener">' in html
+    assert '<div class="pages" role="region" aria-label="O artigo" tabindex="0">' in html
+    assert re.findall(r"<picture>([^<]+)</picture>", html) == [
+        "p-1.png|Página 1 de 3",
+        "p-2.png|Página 2 de 3",
+        "p-10.png|Página 3 de 3",
+    ]

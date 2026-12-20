@@ -410,6 +410,8 @@ class Renderer:
             texts["md.back"],
             texts["md.show_code"],
             texts["md.hide_code"],
+            texts["md.page"],
+            texts["md.open_pdf"],
         )
         macro = self.env.get_template("partials/picture.html").module.picture  # type: ignore[attr-defined]
 
