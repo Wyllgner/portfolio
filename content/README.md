@@ -80,6 +80,7 @@ No texto:
 
 - **Seções:** `## Título` vira uma seção numerada; com duas ou mais, o post ganha sumário.
 - **Figura:** uma imagem sozinha no parágrafo, com legenda: `![texto alternativo](figura.png "Legenda")`.
+- **Artigo em páginas:** `[![Título](artigo/ "Legenda")](https://…)` mostra numa caixa que rola as imagens da pasta `artigo/`, uma por página, com o botão "Abrir PDF". Para gerar as imagens: `pdftoppm -png -scale-to-x 1440 -scale-to-y -1 artigo.pdf artigo/artigo`.
 - **Notas:** `texto.[^1]` e, no fim, `[^1]: A nota.` Abrem no lugar e ficam listadas no fim do post.
 - **Matemática:** `$c$` no meio da frase; `$$ … $$` em linhas próprias vira uma equação numerada, e `$$ (nome)` no fim dá a ela o endereço `#eq-nome`. `\href`, `\class` e `\style` não valem dentro da fórmula.
 - **Código:** ```` ```python cobertura.py ```` com o nome do arquivo ganha cabeçalho e botão de copiar.

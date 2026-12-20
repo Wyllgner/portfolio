@@ -351,3 +351,5 @@ md:
   show_code: Show code
   code_sheet: Code for the figure
   hide_code: Hide code
+  page: "Page {n} of {total}"
+  open_pdf: Open PDF

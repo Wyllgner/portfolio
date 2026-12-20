@@ -53,6 +53,8 @@ class Labels:
     back: str  # "Voltar ao texto"
     show_code: str  # "Ver código": o código que fez a figura
     hide_code: str  # "Ocultar código"
+    page: str  # "Página {n} de {total}": o texto alternativo de cada página de um PDF
+    open_pdf: str  # "Abrir PDF"
 
 
 @dataclass(frozen=True)
@@ -133,11 +135,16 @@ def _structure(core: StateCore) -> None:
             token.attrSet("id", anchor)
             if token.tag == "h2":
                 state.headings.append(Heading(anchor, title))
-        elif token.type == "paragraph_open" and _lone_image(tokens[i + 1]):
+        elif token.type == "paragraph_open" and (image := _lone_image(tokens[i + 1])):
             state.figures += 1
-            image = tokens[i + 1].children[0]  # type: ignore[index]
+            pdf = _pages_link(tokens[i + 1])
+            tokens[i + 1].children = [image]
             token.type, tokens[i + 2].type = "figure_open", "figure_close"
-            token.meta = {"n": state.figures, "caption": str(image.attrGet("title") or "")}
+            token.meta = {
+                "n": state.figures,
+                "caption": str(image.attrGet("title") or ""),
+                "pdf": pdf,
+            }
             image.meta = {"figure": True}
             after = tokens[i + 3] if i + 3 < len(tokens) else None
             if after and after.type == "fence" and _title(after) in FIGURE_CODE:
@@ -145,11 +152,25 @@ def _structure(core: StateCore) -> None:
                 after.type = "figure_code"
 
 
-def _lone_image(inline: Token) -> bool:
+def _lone_image(inline: Token) -> Token | None:
     children = [
         c for c in inline.children or [] if not (c.type == "text" and not c.content.strip())
     ]
-    return len(children) == 1 and children[0].type == "image"
+    if _pages_link(inline):
+        return children[1]
+    return children[0] if len(children) == 1 and children[0].type == "image" else None
+
+
+def _pages_link(inline: Token) -> str:
+    """O endereço do PDF em [![título](pasta/ "Legenda")](https://…): as páginas numa caixa."""
+    children = [
+        c for c in inline.children or [] if not (c.type == "text" and not c.content.strip())
+    ]
+    if [c.type for c in children] != ["link_open", "image", "link_close"]:
+        return ""
+    if not str(children[1].attrGet("src") or "").endswith("/"):
+        return ""
+    return str(children[0].attrGet("href") or "")
 
 
 def _figure_open(
@@ -163,6 +184,13 @@ def _figure_open(
     anchor = _unique(state, f"fig-{n}")
     cap = f'<span class="cap"><b>{escape(state.labels.figure)} {n}.</b> {escape(caption)}</span>'
     code = tokens[idx].meta.get("code")
+    if pdf := tokens[idx].meta["pdf"]:
+        return (
+            f'<figure class="out" id="{anchor}">\n<figcaption class="out-head">{cap}'
+            f'<a class="out__pdf" href="{escape(pdf)}" rel="noopener">'
+            f'<svg class="icon" aria-hidden="true"><use href="{state.icons}#i-doc2"></use></svg>'
+            f"{escape(state.labels.open_pdf)}</a></figcaption>\n"
+        )
     if code is None:
         return (
             f'<figure class="out" id="{anchor}">\n<figcaption class="out-head">{cap}</figcaption>\n'
@@ -201,12 +229,31 @@ def _image(
     if urlsplit(src).scheme or path.is_absolute() or ".." in path.parts:
         state.problems.append(f"imagem {src}: use um arquivo da pasta do texto")
         return ""
+    if src.endswith("/"):
+        return _pages(state, state.folder / path, src, alt)
     if path.suffix.lower() not in IMAGE_SUFFIXES or not (state.folder / path).is_file():
         state.problems.append(f"imagem {src}: arquivo não encontrado (jpg, png ou webp)")
         return ""
     if not alt:
         state.problems.append(f"imagem {src} sem texto alternativo")
     return state.picture(state.folder / path, alt)
+
+
+def _pages(state: _Env, folder: Path, src: str, alt: str) -> str:
+    """As páginas de um PDF, uma imagem cada, numa caixa que rola."""
+    files = sorted(
+        (f for f in folder.glob("*") if f.suffix.lower() in IMAGE_SUFFIXES),
+        key=lambda f: (len(f.stem), f.stem),
+    )
+    if not files:
+        state.problems.append(f"páginas {src}: a pasta não tem imagens (jpg, png ou webp)")
+    if not alt:
+        state.problems.append(f"páginas {src} sem texto alternativo")
+    pages = "\n".join(
+        state.picture(file, state.labels.page.format(n=n, total=len(files)))
+        for n, file in enumerate(files, 1)
+    )
+    return f'<div class="pages" role="region" aria-label="{escape(alt)}" tabindex="0">{pages}</div>'
 
 
 def _title(token: Token) -> str:
