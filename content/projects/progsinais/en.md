@@ -12,7 +12,7 @@ cover_alt: ProgSinais screen on the countdown exercise, with the lesson, the cod
 
 ProgSinais is a web environment for introductory Python exercises, built for Deaf students. The student writes code in the browser and gets the error explained in simplified Portuguese, which the VLibras avatar translates into **Libras** (Brazilian Sign Language). Every hint the language model writes is measured before it reaches the screen: if it can't be signed, it goes back to be rewritten.
 
-![ProgSinais screen on the countdown exercise: the lesson on the left, the editor and the infinite loop diagnosis with the first hint in the middle, the VLibras avatar on the right](interface.png "The countdown exercise, with a loop that never ends (interface in Portuguese)")
+[![Pages of the ProgSinais paper](artigo/ "The WFA 2026 paper, in Portuguese. Scroll to read its four pages")](https://sol.sbc.org.br/index.php/webmedia_estendido/article/view/46592/46350)
 
 ## The problem
 
