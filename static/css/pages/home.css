@@ -619,6 +619,11 @@ a.proof {
     flex: 1;
     place-items: center;
   }
+
+  /* Na grade, o <source> vazio ocuparia uma linha e tiraria a capa do centro */
+  & source {
+    display: none;
+  }
 }
 
 .work-card__tags + .work-card__links {
