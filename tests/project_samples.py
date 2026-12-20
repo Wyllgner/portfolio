@@ -3,7 +3,7 @@ nota. Nunca vão para o site publicado."""
 
 from pathlib import Path
 
-from blog_posts import figure
+from blog_posts import figure, publish
 
 INDEX_ONLY = """\
 ---
@@ -62,7 +62,4 @@ def add_projects(content: Path, paper: str) -> None:
         target.mkdir(parents=True)
         (target / "pt.md").write_text(text, encoding="utf-8")
         figure(target / "figura.png")
-    site = content / "site.yaml"
-    text = site.read_text(encoding="utf-8")
-    start = text.index("published: [") + len("published: [")
-    site.write_text(text[:start] + "projects, " + text[start:], encoding="utf-8")
+    publish(content, "projects")
