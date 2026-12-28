@@ -3,7 +3,7 @@
 
 # Contêiner da comparação visual: o navegador desenha igual aqui e no CI. A versão é a do
 # playwright do uv.lock; ao atualizar um, atualize o outro (tag e digest) e rode make visual-update.
-VISUAL_IMAGE := mcr.microsoft.com/playwright/python:v1.65.3-noble@sha256:480ed4660a817474a498c4d4f8cd58871a6d4354e57aa048d8ed53c3f2cc17f6
+VISUAL_IMAGE := mcr.microsoft.com/playwright/python:v1.66.0-noble@sha256:3bf4f79ee1a783259b966e0b6f5ec2275c50090afdcb08b12bb4cc03d53396d0
 VISUAL = docker run --rm --init --ipc=host --user "$$(id -u):$$(id -g)" \
 	-e HOME=/tmp -e UV_PROJECT_ENVIRONMENT=/tmp/venv -e UV_CACHE_DIR=/uv-cache -e UV_LINK_MODE=copy \
 	-e VISUAL_IMAGE=$(VISUAL_IMAGE) -e VISUAL_UPDATE \
