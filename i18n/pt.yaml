@@ -315,14 +315,14 @@ projects:
   open_all: todos com código aberto
   open_all_one: com código aberto
   open_some: "{n} com código aberto"
-  lede_more: Cada um com o resultado em uma frase e o gráfico que o prova.
-  in_area: "{count} em {area}"
-  filter: Filtrar por área
-  all: Todos
+  about: Projetos com o problema, os resultados e, quando existem, o código e o artigo.
   code: Código no GitHub
+  code_short: Código
+  code_of: "Código de {name} no GitHub"
   paper: Do artigo
-  case: "Estudo de caso: {title}"
+  code_and_paper: Código e artigo
   github: Perfil no GitHub
+  github_see: Ver o perfil no GitHub
   github_sub: Todo o código, aberto
 project:
   crumb: Caminho

@@ -4,6 +4,7 @@ nota. Nunca vão para o site publicado."""
 from pathlib import Path
 
 from blog_posts import figure, publish
+from PIL import Image
 
 INDEX_ONLY = """\
 ---
@@ -16,6 +17,8 @@ code: https://github.com/exemplo/classificacao
 paper: {paper}
 cover: figura.png
 cover_alt: F1 por número de rótulos
+card: Separa textos curtos por assunto.
+art: capa.png
 ---
 """
 
@@ -62,4 +65,5 @@ def add_projects(content: Path, paper: str) -> None:
         target.mkdir(parents=True)
         (target / "pt.md").write_text(text, encoding="utf-8")
         figure(target / "figura.png")
+        Image.new("RGB", (1440, 810), "#0b7a3d").save(target / "capa.png")
     publish(content, "projects")

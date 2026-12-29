@@ -23,24 +23,34 @@ def render(content: Path, out: Path, page: str, lang: str = "pt", slug: str = ""
     return renderer.page(route)
 
 
-def test_index_filters_by_area_and_says_so(projects_content: Path, tmp_path: Path) -> None:
+def test_index_has_a_card_per_project(projects_content: Path, tmp_path: Path) -> None:
     page = render(projects_content, tmp_path, "projects")
     assert "<title>Projetos · Ana Teste</title>" in page
-    lede = '<span id="projetos-conta" aria-live="polite">2 projetos, todos com código aberto.'
-    assert lede in page
-    filters = re.findall(r'data-filter="(\w*)"(?: data-hash="(\w+)")?', page)
-    assert filters == [("", ""), ("linguagem", "linguagem"), ("energia", "energia")]
-    assert 'data-status="1 projeto em Energia, com código aberto."' in page
-    rows = re.findall(r'<article class="proj[^"]*" id="([^"]+)" data-kind="(\w+)"', page)
-    assert rows == [("classificacao", "linguagem"), ("carga", "energia")]
+    assert "2 projetos, todos com código aberto.</p>" in page
+    assert re.findall(r'<li class="proj[^"]*" id="([^"]+)"', page) == ["classificacao", "carga"]
+    assert '<p class="proj__result">Separa textos curtos por assunto.</p>' in page
+    assert '<p class="proj__result">Intervalos de 90% que cobrem 89% das horas.</p>' in page
+    assert page.count('<div class="proj__cover">') == 1, "só um dos dois tem capa"
+    assert 'aria-label="Código de Carga elétrica com incerteza no GitHub"' in page
+
+
+def test_card_name_stops_at_the_colon(projects_content: Path, tmp_path: Path) -> None:
+    title = "title: Carga elétrica com incerteza"
+    edit(projects_content, "projects/carga/pt.md", title, 'title: "Carga: com incerteza"')
+    page = render(projects_content, tmp_path, "projects")
+    assert '<a href="/portfolio/projetos/carga/">Carga</a></h2>' in page
+
+
+def test_card_without_art_shows_the_figure(projects_content: Path, tmp_path: Path) -> None:
+    edit(projects_content, "projects/classificacao/pt.md", "art: capa.png\n", "")
+    page = render(projects_content, tmp_path, "projects")
+    assert "proj__cover--figure" in page and 'alt="F1 por número de rótulos"' in page
 
 
 def test_only_a_project_with_text_links_its_title(projects_content: Path, tmp_path: Path) -> None:
     page = render(projects_content, tmp_path, "projects")
-    case = 'href="/portfolio/projetos/carga/" aria-label="Estudo de caso: '
-    case += 'Carga elétrica com incerteza"'
-    assert case in page
-    titles = re.findall(r'<h2 class="proj__title" id="[^"]+">(<a )?', page)
+    assert '<a href="/portfolio/projetos/carga/">' in page
+    titles = re.findall(r'<h2 class="proj__title">(<a )?', page)
     assert titles == ["", "<a "]
     doi = '<a class="proj__paper" href="https://doi.org/10.1234/evento.2025.1">'
     assert doi in page

@@ -1,7 +1,6 @@
-"""Projetos no navegador, com os projetos de teste: o filtro por área diz quantos sobram, a
+"""Projetos no navegador, com os projetos de teste: o cartão inteiro abre o caso, a
 figura mostra o código que a fez e o índice do caderno acompanha a leitura."""
 
-import re
 import shutil
 import threading
 from collections.abc import Iterator
@@ -63,43 +62,43 @@ def open_page(browser: Browser, url: str, width: int, **options: object) -> Page
     return page
 
 
-def visible_rows(page: Page) -> list[str]:
-    return page.locator(".proj:not([hidden])").evaluate_all("rows => rows.map((row) => row.id)")
-
-
-def test_area_filter_says_how_many_are_left(browser: Browser, base: str) -> None:
-    page = open_page(browser, base + "projetos/", 1440)
-    assert visible_rows(page) == ["classificacao", "carga"]
-    page.get_by_role("button", name=re.compile("^Energia")).click()
-    assert visible_rows(page) == ["carga"]
-    assert page.url.endswith("/projetos/#energia")
-    expect(page.locator("#projetos-conta")).to_have_text("1 projeto em Energia, com código aberto.")
-    page.get_by_role("button", name=re.compile("^Todos")).click()
-    expect(page.locator("#projetos-conta")).to_have_text("2 projetos, todos com código aberto.")
+@pytest.mark.parametrize("width", [390, 1440])
+def test_whole_card_opens_the_case(browser: Browser, base: str, width: int) -> None:
+    page = open_page(browser, base + "projetos/", width)
+    card = page.locator("#carga")
+    box = card.bounding_box()
+    assert box
+    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + 12)
+    page.wait_for_url("**/projetos/carga/")
     assert page.errors == []  # type: ignore[attr-defined]
 
-    arrived = open_page(browser, base + "projetos/#linguagem", 390)
-    assert visible_rows(arrived) == ["classificacao"]
+
+def test_code_link_sits_above_the_card(browser: Browser, base: str) -> None:
+    page = open_page(browser, base + "projetos/", 1440)
+    code = page.get_by_role("link", name="Código de Carga elétrica com incerteza no GitHub")
+    code.click(trial=True)
+    expect(code).to_have_attribute("href", "https://github.com/exemplo/carga")
 
 
-def test_phone_filter_never_cuts_a_name(browser: Browser, base: str) -> None:
-    page = open_page(browser, base + "projetos/", 320)
-    names = page.locator(".filter__option")
-    names.nth(1).evaluate("el => el.textContent = 'Uma área de nome bem comprido'")
-    assert names.evaluate_all("els => els.every(el => el.scrollWidth <= el.clientWidth)")
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    last = names.last
-    last.click()
-    bar, box = page.locator(".filter").bounding_box(), last.bounding_box()
-    assert bar and box and box["x"] + box["width"] <= bar["x"] + bar["width"] + 1
+def test_small_phone_card_says_what_exists(browser: Browser, base: str) -> None:
+    page = open_page(browser, base + "projetos/", 390)
+    expect(page.locator("#carga .proj__code")).to_be_hidden()
+    expect(page.locator("#carga .proj__has")).to_have_text("Código")
+    expect(page.locator("#classificacao .proj__code")).to_be_visible()
 
 
-def test_phone_card_keeps_room_for_its_proof(browser: Browser, base: str) -> None:
+def test_index_never_scrolls_sideways(browser: Browser, base: str) -> None:
+    for width in (320, 390, 820, 1024):
+        page = open_page(browser, base + "projetos/", width)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+
+
+def test_phone_card_keeps_room_for_its_cover(browser: Browser, base: str) -> None:
     context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True)
     page = context.new_page()
     page.route("**/*.{webp,jpg,png}", lambda route: route.abort())
     page.goto(base + "projetos/", wait_until="load")
-    box = page.locator("#classificacao .proj__proof").bounding_box()
+    box = page.locator("#classificacao .proj__cover").bounding_box()
     assert box and box["width"] > 300 and box["height"] > 100, "a imagem não empurra o texto"
     context.close()
 

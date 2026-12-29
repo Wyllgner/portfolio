@@ -315,14 +315,14 @@ projects:
   open_all: all with open code
   open_all_one: with open code
   open_some: "{n} with open code"
-  lede_more: Each one with its result in one sentence and the chart that proves it.
-  in_area: "{count} in {area}"
-  filter: Filter by area
-  all: All
+  about: Projects with the problem, the results and, when available, the code and the paper.
   code: Code on GitHub
+  code_short: Code
+  code_of: "{name} code on GitHub"
   paper: From the paper
-  case: "Case study: {title}"
+  code_and_paper: Code and paper
   github: Profile on GitHub
+  github_see: See the profile on GitHub
   github_sub: All the code, open
 project:
   crumb: Breadcrumb
