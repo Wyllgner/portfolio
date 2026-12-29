@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 
-from builder.career import slug
 from builder.load import Document, Entry, Site
 from builder.models import Lang, ProjectMeta, Publication
 
@@ -18,9 +17,9 @@ class Project:
         return self.doc.meta  # type: ignore[return-value]
 
     @property
-    def area_id(self) -> str:
-        """A área no endereço do filtro (#previsao)."""
-        return slug(self.meta.area)
+    def name(self) -> str:
+        """O nome no cartão do índice: o título até os dois-pontos."""
+        return self.meta.title.split(": ", 1)[0]
 
     @property
     def has_case(self) -> bool:
