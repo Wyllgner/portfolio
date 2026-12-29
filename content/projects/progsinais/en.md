@@ -1,6 +1,8 @@
 ---
 title: "ProgSinais: programming feedback in Libras"
 summary: Explains a Deaf student's coding error in Brazilian Sign Language. The signable-text index rises from 0.25 to 0.83, on a small development base.
+card: Explains a Deaf student's coding error in Brazilian Sign Language (Libras).
+art: capa.png
 date: 2026-09-30
 area: Accessibility
 lane: research

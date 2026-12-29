@@ -1,6 +1,8 @@
 ---
 title: "When2Escalate: quando o modelo pequeno pede ajuda"
 summary: Mede que sinal deve fazer um modelo pequeno passar a tarefa a um maior. Conferir o formato da chamada venceu a confiança do próprio modelo em 7 de 8 casos.
+card: Mede que sinal deve fazer um modelo pequeno passar a tarefa a um maior.
+art: capa.png
 date: 2026-07-10
 area: Agentes de IA
 lane: research

@@ -1,6 +1,8 @@
 ---
 title: "DMathDetect: sinais de discalculia com IA"
 summary: Protótipo que busca sinais de discalculia em 25 questões de matemática. Acertou 84 de 100 casos de teste, todos sintéticos.
+card: Protótipo que busca sinais de discalculia em 25 questões de matemática.
+art: capa.png
 date: 2025-02-15
 area: Educação
 lane: research
