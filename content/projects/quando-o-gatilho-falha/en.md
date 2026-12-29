@@ -1,6 +1,8 @@
 ---
 title: "When the trigger fails: testing AI agents"
 summary: The same request, in Portuguese instead of English, changes the agent's action in up to 41% of the stable tasks. Paraphrase and typing noise stay under 11%.
+card: Switching the request's language changes the AI agent's action in up to 41% of the stable tasks.
+art: capa.png
 date: 2026-09-08
 area: AI agents
 lane: research
