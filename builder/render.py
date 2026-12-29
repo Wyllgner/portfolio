@@ -86,6 +86,7 @@ class ProjectItem:
     project: Project
     url: str | None  # o estudo de caso, quando o projeto tem texto
     cover: Picture | None
+    art: Picture | None  # a capa do índice
     paper_url: str | None  # o artigo na página de publicações, ou o DOI
 
 
@@ -379,9 +380,12 @@ class Renderer:
                 doc = project.doc
                 cover = doc.meta.cover
                 image = self.assets.image(doc.source.parent / cover) if cover else None
+                art = project.meta.art
+                drawn = self.assets.image(doc.source.parent / art) if art else None
                 href = self.url(f"{section_path('projects', lang)}{doc.slug}/")
+                case = href if project.has_case else None
                 paper = self.paper_url(project.paper, lang) if project.paper else None
-                items.append(ProjectItem(project, href if project.has_case else None, image, paper))
+                items.append(ProjectItem(project, case, image, drawn, paper))
             self._projects[lang] = items
         return self._projects[lang]
 

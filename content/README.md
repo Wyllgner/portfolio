@@ -41,18 +41,22 @@ Cada projeto é uma pasta `projects/slug/` com `pt.md`, `en.md` ou os dois, e as
 ```markdown
 ---
 title: Previsão de demanda
-summary: O resultado em uma frase, com o número; vira a linha do índice e a descrição da página.
+summary: O resultado em uma frase, com o número; aparece no Início e na descrição da página.
+card: O que o projeto faz, em uma frase curta   # opcional; a frase do cartão no índice (sem ela, vale o summary)
+art: capa.png         # opcional; a capa do cartão no índice, 1440×810
 date: 2025-06-01      # ordena o índice; o ano aparece ao lado da área
-area: Previsão        # o filtro do índice, por idioma
+area: Previsão        # aparece ao lado do ano, por idioma
 lane: research        # research ou industry
 code: https://github.com/voce/repositorio   # opcional; mostra "Código no GitHub" e "Rode você mesmo"
 paper: chave2025      # opcional; a chave do artigo em publications.bib; com `pdf` em publications.yaml, a página ganha o link do PDF
-cover: grafico.png    # opcional; a prova ao lado do resultado, sempre com cover_alt
+cover: grafico.png    # opcional; o gráfico do cartão no Início, sempre com cover_alt
 cover_alt: O que o gráfico mostra
 ---
 ```
 
 - **Estudo de caso:** o texto abaixo do frontmatter. Sem texto, o projeto fica só no índice, sem página própria.
+- **Capa (`art`):** um desenho do assunto do projeto, sem gráficos. As bordas esquerda e direita somem nos cartões menores: deixe o que importa nos 1080 px do meio, com letras de 60 px ou mais. Se tiver texto, faça uma por idioma. Sem `art`, o cartão mostra a figura de `cover`.
+- **Nome no cartão:** o título até os dois-pontos.
 - **Resumo:** o que vem antes do primeiro `##` abre a página, com letra maior; ponha ali o resultado com o número.
 - **Código de uma figura:** um bloco ```` ```python figura ```` logo depois da figura fica recolhido nela, atrás de "Ver código" (no celular, abre numa folha).
 - **Tabela de resultados:** a primeira coluna é a métrica, a última é o seu método, em destaque; ponha as métricas em que ele perde também.
