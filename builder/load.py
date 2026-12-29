@@ -320,6 +320,9 @@ def _load_entries[M: (ProjectMeta, PostMeta)](
                 )
             if meta.cover and not (item / meta.cover).is_file():
                 report.add(source, f"a imagem {meta.cover} não está na pasta", "cover")
+            art = getattr(meta, "art", None)
+            if art and not (item / art).is_file():
+                report.add(source, f"a imagem {art} não está na pasta", "art")
             versions[lang] = Document(lang, meta.slug or default_slug, meta, parts[1], source)
         if not any((item / f"{lang}.md").is_file() for lang in LANGS):
             report.add(item, "precisa de pt.md, en.md ou os dois")

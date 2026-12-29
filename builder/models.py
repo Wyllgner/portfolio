@@ -395,7 +395,9 @@ class _Frontmatter(Model):
 
 
 class ProjectMeta(_Frontmatter):
-    area: str = Field(min_length=1)  # o filtro do índice: Previsão, Energia…
+    area: str = Field(min_length=1)
+    card: OptStr = None  # a frase do cartão no índice; sem ela, vale o summary
+    art: OptFile = None  # a capa do índice; decorativa, por isso sem texto alternativo
     lane: Lane
     code: OptUrl = None
     paper: OptStr = None
