@@ -54,7 +54,7 @@ def test_card_of_an_awarded_paper_names_the_award(projects_content: Path, tmp_pa
     page = render(projects_content, tmp_path, "projects")
     awarded, plain = page.split('<li class="proj')[1:]
     assert "<b>Menção honrosa</b> <small>Evento 2025</small>" in awarded
-    assert "proj__award" not in plain
+    assert "distinction" not in plain
 
 
 SCENES = sorted(p.stem for p in (TEMPLATES / "scenes").glob("[!_]*.html"))
@@ -64,7 +64,7 @@ SCENES = sorted(p.stem for p in (TEMPLATES / "scenes").glob("[!_]*.html"))
 def test_card_draws_its_scene(projects_content: Path, tmp_path: Path, scene: str) -> None:
     edit(projects_content, "projects/classificacao/pt.md", "art: capa.png", f"scene: {scene}")
     page = render(projects_content, tmp_path, "projects")
-    drawing = page.split(f'<svg class="scene scene--{scene}"', 1)[1].split("</svg>", 1)[0]
+    drawing = page.split('<svg class="scene"', 1)[1].split("</svg>", 1)[0]
     assert 'aria-hidden="true"' in drawing and "scene__in" in drawing
     assert "style=" not in drawing, "a política de segurança recusa estilo no HTML"
 

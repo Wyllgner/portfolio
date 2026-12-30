@@ -20,7 +20,7 @@
 <div class="projects__intro">
 <p class="projects__lede t-lede-page">{{ lede(projects) }}</p>
 {% if projects | selectattr("project.meta.scene") | list %}
-<button class="projects__motion" type="button" data-play="{{ t('projects.motion_play') }}">{{ t("projects.motion_pause") }}</button>
+{% include "partials/motion-toggle.html" %}
 {% endif %}
 </div>
 
@@ -29,21 +29,18 @@
 {% set meta = item.project.meta %}
 {% set name = item.project.name %}
 {% set wide = loop.index <= 2 %}
-{% set won = stats.record.won.get(item.project.paper.key, ()) if item.project.paper else () %}
 <li class="proj{% if not item.url %} proj--index{% endif %}" id="{{ item.project.doc.slug }}" tabindex="-1">
 {% if meta.scene %}
-<div class="proj__cover proj__cover--scene"><svg class="scene scene--{{ meta.scene }}" viewBox="52 0 536 360" aria-hidden="true" focusable="false">
-{% include "scenes/" ~ meta.scene ~ ".html" %}
-</svg></div>
+<div class="proj__cover scene-field">
+{% include "partials/scene.html" %}
+</div>
 {% elif item.art or item.cover %}
 <div class="proj__cover{% if not item.art %} proj__cover--figure{% endif %}">{{ picture(item.art or item.cover, "" if item.art else meta.cover_alt, sizes="(width >= 1376px) " ~ ("628px" if wide else "548px") ~ ", (width >= 900px) " ~ ("46vw" if wide else "40vw") ~ ", (width >= 800px) 92vw, " ~ ("92vw" if loop.first else "60vw"), eager=loop.first) }}</div>
 {% endif %}
 <div class="proj__text">
 <div class="proj__head">
 <h2 class="proj__title">{% if item.url %}<a href="{{ item.url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</h2>
-{% for entry in won %}
-<p class="proj__award">{% include "partials/laurel.html" %}<span><b>{{ entry.award.title.get(lang) }}</b> <small>{{ entry.award.event.get(lang) }}</small></span>{% include "partials/laurel.html" %}</p>
-{% endfor %}
+{% include "partials/distinctions.html" %}
 </div>
 <p class="proj__result">{{ meta.card or meta.summary }}</p>
 <div class="proj__foot">

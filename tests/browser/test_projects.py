@@ -120,7 +120,7 @@ def test_scene_starts_on_its_first_frame(browser: Browser, base: str) -> None:
 def test_reduced_motion_shows_the_last_frame(browser: Browser, base: str) -> None:
     page = open_page(browser, base + "projetos/", 1440, reduced_motion="reduce")
     expect(page.locator(VERDICT)).to_have_css("opacity", "1")
-    expect(page.locator(".projects__motion")).to_be_hidden()
+    expect(page.locator(".motion-toggle")).to_be_hidden()
     assert page.evaluate(f"{MOVING}.length") == 0
 
 

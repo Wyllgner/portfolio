@@ -1,5 +1,5 @@
 // @ts-check
-// Cenas do índice de projetos: tocam em loop enquanto estão na tela, uma começando depois da
+// Cenas dos projetos, no índice e no Início: tocam em loop enquanto estão na tela, uma começando depois da
 // outra. O quadro final espera para dar tempo de ler. O botão para todas nesse quadro.
 
 const GAP = 900;
@@ -10,7 +10,7 @@ const VISIBLE = 0.6;
 /** @param {HTMLElement} root */
 export function init(root) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const toggle = root.querySelector('.projects__motion');
+  const toggle = root.querySelector('.motion-toggle');
   let free = 0;
   let paused = false;
 
