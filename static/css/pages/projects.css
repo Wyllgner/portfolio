@@ -33,6 +33,60 @@
   }
 }
 
+.proj__figure {
+  position: relative;
+}
+
+/* A medalha fica presa na borda de baixo da capa; o nome do prêmio vem escrito no texto */
+.rosette {
+  position: absolute;
+  right: 1.25rem;
+  bottom: -1.75rem;
+  width: 4rem;
+  overflow: visible;
+  filter: drop-shadow(0 2px 5px var(--hair-strong));
+
+  .proj:nth-child(-n + 2) & {
+    width: 5rem;
+    bottom: -2.25rem;
+  }
+}
+
+.rosette__ribbon {
+  fill: var(--award-ink);
+}
+
+.rosette__edge {
+  fill: var(--award);
+}
+
+.rosette__disc {
+  fill: var(--award-soft);
+}
+
+.rosette__star {
+  fill: var(--award-ink);
+  stroke: var(--award-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* O título longo quebra antes das fitas */
+.proj__figure:has(.rosette) + .proj__text .proj__title {
+  padding-right: 6.5rem;
+}
+
+.proj__award {
+  margin-top: 0.375rem;
+  color: var(--award-ink);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+
+  & b {
+    font-weight: 700;
+  }
+}
+
 .proj__cover {
   overflow: hidden;
   aspect-ratio: 4 / 3;
@@ -374,6 +428,42 @@
     .proj:first-child & {
       font-size: var(--fs-title);
     }
+  }
+
+  .rosette {
+    right: 0.5rem;
+
+    .proj:nth-child(n + 2) & {
+      width: 2.5rem;
+      bottom: -1.25rem;
+    }
+
+    .proj:first-child & {
+      width: 3.25rem;
+      right: 0.75rem;
+      bottom: -1.75rem;
+    }
+  }
+
+  .proj__figure:has(.rosette) + .proj__text .proj__title {
+    padding-right: 2.25rem;
+
+    .proj:first-child & {
+      padding-right: 3.5rem;
+    }
+  }
+
+  .proj__award {
+    margin-top: 0.25rem;
+    font-size: var(--fs-small);
+
+    .proj:first-child & {
+      font-size: var(--fs-body-phone);
+    }
+  }
+
+  .proj:nth-child(n + 2) .proj__award span {
+    display: none;
   }
 
   .proj__result {
@@ -821,6 +911,25 @@
   .scene .scene__arm--right {
     transform-origin: 100% 100%;
     animation-name: scene-arm-right;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rosette {
+    transform-origin: 50% 40%;
+    animation: rosette-land 700ms var(--ease-out) 500ms backwards;
+  }
+}
+
+@keyframes rosette-land {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-24deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.96) rotate(5deg);
   }
 }
 
