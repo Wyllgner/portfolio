@@ -1,0 +1,16 @@
+{# O portão mede a dica, devolve ao modelo a que não dá para sinalizar e só a segunda passa. #}
+{% set pt = lang == "pt" %}
+<g class="scene__old">
+<text x="80" y="84"><tspan class="scene__mono">n <tspan class="scene__bad">&gt;=</tspan> 1</tspan> {{ "nunca fica falso" if pt else "never turns false" }}</text>
+</g>
+<text class="scene__bad scene__in b2" x="80" y="126">{{ "símbolo sem sinal" if pt else "no sign for the symbol" }}</text>
+<text class="scene__type b4" x="80" y="188">{{ "A condição nunca fica falsa" if pt else "The condition stays true" }}</text>
+<path class="scene__line" d="M86 252h468"/>
+<path class="scene__trace b5" pathLength="1" d="M86 252h468"/>
+<circle class="scene__node" cx="86" cy="252" r="7"/>
+<circle class="scene__node" cx="320" cy="252" r="7"/>
+<circle class="scene__node scene__node--good scene__in b8" cx="554" cy="252" r="9"/>
+<circle class="scene__pulse" cx="86" cy="252" r="6"/>
+<text class="scene__mute" x="80" y="302">LLM</text>
+<text class="scene__mute" x="320" y="302" text-anchor="middle">{{ "Portão" if pt else "Gate" }}</text>
+<text x="560" y="302" text-anchor="end">Libras</text>

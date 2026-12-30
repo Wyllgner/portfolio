@@ -96,6 +96,12 @@ def _pdf(value: str | None) -> str | None:
     return value
 
 
+def _scene(value: str | None) -> str | None:
+    if value and not SLUG.match(value):
+        raise ValueError("use só o nome do arquivo de templates/scenes/, sem .html")
+    return value
+
+
 def _in_folder(value: str | None) -> str | None:
     """Um arquivo da pasta do texto, ex.: capa.jpg."""
     if value is not None:
@@ -118,6 +124,7 @@ OptUrl = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_
 OptEmail = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_email)]
 OptStr = Annotated[str | None, BeforeValidator(_blank_to_none)]
 OptPdf = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_pdf)]
+OptScene = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_scene)]
 OptFile = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_in_folder)]
 
 
@@ -397,6 +404,7 @@ class _Frontmatter(Model):
 class ProjectMeta(_Frontmatter):
     area: str = Field(min_length=1)
     card: OptStr = None  # a frase do cartão no índice; sem ela, vale o summary
+    scene: OptScene = None  # a animação do índice: templates/scenes/<scene>.html
     art: OptFile = None  # a capa do índice; decorativa, por isso sem texto alternativo
     lane: Lane
     code: OptUrl = None

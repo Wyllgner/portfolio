@@ -6,6 +6,9 @@ from conftest import edit
 from project_samples import add_projects
 from test_render import make_renderer
 
+from builder.build import TEMPLATES
+from builder.load import ContentError
+
 
 @pytest.fixture
 def projects_content(content: Path) -> Path:
@@ -47,12 +50,40 @@ def test_card_without_art_shows_the_figure(projects_content: Path, tmp_path: Pat
     assert "proj__cover--figure" in page and 'alt="F1 por número de rótulos"' in page
 
 
+def test_card_of_an_awarded_paper_names_the_award(projects_content: Path, tmp_path: Path) -> None:
+    page = render(projects_content, tmp_path, "projects")
+    awarded, plain = page.split('<li class="proj')[1:]
+    assert "<b>Menção honrosa</b> <small>Evento 2025</small>" in awarded
+    assert "distinction" not in plain and "<b>Energia</b> <small>2023</small>" in plain
+
+
+SCENES = sorted(p.stem for p in (TEMPLATES / "scenes").glob("[!_]*.html"))
+
+
+@pytest.mark.parametrize("scene", SCENES)
+def test_card_draws_its_scene(projects_content: Path, tmp_path: Path, scene: str) -> None:
+    edit(projects_content, "projects/classificacao/pt.md", "art: capa.png", f"scene: {scene}")
+    page = render(projects_content, tmp_path, "projects")
+    drawing = page.split('<svg class="scene"', 1)[1].split("</svg>", 1)[0]
+    assert 'aria-hidden="true"' in drawing and "scene__in" in drawing
+    assert "style=" not in drawing, "a política de segurança recusa estilo no HTML"
+
+
+@pytest.mark.parametrize("scene", ["nao-existe", "../pages/home"])
+def test_unknown_scene_is_a_content_error(
+    projects_content: Path, tmp_path: Path, scene: str
+) -> None:
+    edit(projects_content, "projects/classificacao/pt.md", "art: capa.png", f"scene: {scene}")
+    with pytest.raises(ContentError, match="scene"):
+        render(projects_content, tmp_path, "projects")
+
+
 def test_only_a_project_with_text_links_its_title(projects_content: Path, tmp_path: Path) -> None:
     page = render(projects_content, tmp_path, "projects")
     assert '<a href="/portfolio/projetos/carga/">' in page
     titles = re.findall(r'<h2 class="proj__title">(<a )?', page)
     assert titles == ["", "<a "]
-    doi = '<a class="proj__paper" href="https://doi.org/10.1234/evento.2025.1">'
+    doi = '<a class="text-link" href="https://doi.org/10.1234/evento.2025.1">Artigo</a>'
     assert doi in page
     edit(
         projects_content,
@@ -61,7 +92,7 @@ def test_only_a_project_with_text_links_its_title(projects_content: Path, tmp_pa
         "published: [projects, publications, ",
     )
     linked = render(projects_content, tmp_path / "2", "projects")
-    assert '<a class="proj__paper" href="/portfolio/publicacoes/#teste2025">' in linked
+    assert '<a class="text-link" href="/portfolio/publicacoes/#teste2025">Artigo</a>' in linked
 
 
 def test_case_study_has_its_notebook_index_and_run_card(

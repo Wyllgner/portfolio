@@ -1,8 +1,8 @@
 ---
 title: "Quando o gatilho falha: testando agentes de IA"
 summary: O mesmo pedido, em português em vez de inglês, muda a ação do agente em até 41% das tarefas estáveis. Paráfrase e erro de digitação ficam abaixo de 11%.
-card: Trocar o idioma do pedido muda a ação do agente de IA em até 41% das tarefas estáveis.
-art: capa.png
+card: "Mesmo pedido, outro idioma: o agente de IA muda de ação em até 41% das tarefas estáveis."
+scene: gatilho
 date: 2026-09-08
 area: Agentes de IA
 lane: research

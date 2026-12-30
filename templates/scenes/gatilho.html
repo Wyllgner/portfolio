@@ -1,0 +1,10 @@
+{# O mesmo pedido em dois idiomas: a ferramenta é a mesma, e o argumento muda. #}
+<text class="scene__mute scene__mono" x="80" y="84">EN</text>
+<text class="scene__mute" x="142" y="84">Weather in Tokyo</text>
+<text class="scene__mono scene__type b1" x="142" y="128">get_weather("Tokyo")</text>
+<path class="scene__line" d="M80 162h480"/>
+<text class="scene__mute scene__mono scene__in b3" x="80" y="210">PT</text>
+<text class="scene__mute scene__in b3" x="142" y="210">Tempo em Tóquio</text>
+<text class="scene__mono scene__type b4" x="142" y="254">get_weather("Tóquio")</text>
+<path class="scene__under b7" pathLength="1" d="M344 140h84M344 266h101"/>
+<text class="scene__bad scene__in b8" x="142" y="312">{{ "mesmo pedido, outra ação" if lang == "pt" else "same request, new action" }}</text>

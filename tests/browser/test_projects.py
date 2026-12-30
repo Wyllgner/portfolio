@@ -6,6 +6,7 @@ import threading
 from collections.abc import Iterator
 
 import pytest
+from conftest import edit
 from playwright.sync_api import Browser, Page, expect, sync_playwright
 from project_samples import add_projects
 from test_pages import AXE, VIEWPORTS, _audit
@@ -32,6 +33,7 @@ def base(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
         shutil.copy(case / "figura.png", case / "artigo" / f"p-{n}.png")
     with (case / "pt.md").open("a", encoding="utf-8") as text:
         text.write('\n[![O artigo](artigo/ "Role para ler")](https://anais.exemplo.org/1)\n')
+    edit(content, "projects/carga/pt.md", "lane: industry\n", "lane: industry\nscene: tokenaudit\n")
     out = root / "dist"
     build(out, content)
     httpd = server(out, 0, quiet=True)
@@ -80,11 +82,64 @@ def test_code_link_sits_above_the_card(browser: Browser, base: str) -> None:
     expect(code).to_have_attribute("href", "https://github.com/exemplo/carga")
 
 
-def test_small_phone_card_says_what_exists(browser: Browser, base: str) -> None:
+def test_small_phone_card_leaves_links_to_the_case(browser: Browser, base: str) -> None:
     page = open_page(browser, base + "projetos/", 390)
-    expect(page.locator("#carga .proj__code")).to_be_hidden()
-    expect(page.locator("#carga .proj__has")).to_have_text("Código")
-    expect(page.locator("#classificacao .proj__code")).to_be_visible()
+    expect(page.locator("#carga .project-foot__links")).to_be_hidden()
+    expect(page.locator("#classificacao .project-foot__links")).to_be_visible()
+
+
+@pytest.mark.parametrize("path", ["", "projetos/"])
+@pytest.mark.parametrize("width", [820, 1000, 1440])
+def test_side_by_side_cards_align_their_feet(
+    browser: Browser, base: str, path: str, width: int
+) -> None:
+    page = open_page(browser, base + path, width)
+    boxes = [foot.bounding_box() for foot in page.locator(".project-foot").all()]
+    first, second = (box for box in boxes if box)
+    if first["x"] != second["x"]:
+        assert abs(first["y"] - second["y"]) < 1
+
+
+VERDICT = "#carga .scene__warn"
+MOVING = "document.querySelector('#carga .scene').getAnimations({subtree: true})"
+
+
+def test_scene_keeps_its_dark_field(browser: Browser, base: str) -> None:
+    for path in ("", "projetos/"):
+        page = open_page(browser, base + path, 1440)
+        field = page.locator(".scene-field").first
+        expect(field).to_have_css("background-color", "rgb(17, 19, 23)")
+
+
+def test_scene_loops_until_paused(browser: Browser, base: str) -> None:
+    page = open_page(browser, base + "projetos/", 1440)
+    verdict = page.locator(VERDICT)
+    for opacity in ("1", "0", "1"):
+        expect(verdict).to_have_css("opacity", opacity, timeout=10_000)
+    page.get_by_role("button", name="Pausar animações").click()
+    page.wait_for_timeout(7500)
+    assert page.evaluate(f"{MOVING}.length") == 0
+    expect(verdict).to_have_css("opacity", "1")
+    page.get_by_role("button", name="Rodar animações").click()
+    expect(verdict).to_have_css("opacity", "0")
+    expect(verdict).to_have_css("opacity", "1")
+    assert page.errors == []  # type: ignore[attr-defined]
+
+
+def test_scene_starts_on_its_first_frame(browser: Browser, base: str) -> None:
+    context = browser.new_context(viewport={"width": 1440, "height": 844})
+    page = context.new_page()
+    page.route("**/behaviors/scenes.js", lambda route: route.abort())
+    page.goto(base + "projetos/", wait_until="load")
+    expect(page.locator(VERDICT)).to_have_css("opacity", "0")
+    context.close()
+
+
+def test_reduced_motion_shows_the_last_frame(browser: Browser, base: str) -> None:
+    page = open_page(browser, base + "projetos/", 1440, reduced_motion="reduce")
+    expect(page.locator(VERDICT)).to_have_css("opacity", "1")
+    expect(page.locator(".motion-toggle")).to_be_hidden()
+    assert page.evaluate(f"{MOVING}.length") == 0
 
 
 def test_index_never_scrolls_sideways(browser: Browser, base: str) -> None:

@@ -42,12 +42,22 @@
   --award: #f27d0c;
   --award-ink: #a84d00;
   --award-tint: #fff1e2;
+  --award-laurel: #8f6a1f;
   --proj: #1aa053;
   --proj-ink: #0b7a3d;
   --proj-tint: #e6f6ec;
   --blog: #e3337f;
   --blog-ink: #b81e62;
   --blog-tint: #fdeaf2;
+
+  /* Cenas do índice de projetos (DESIGN.md › Project scene) */
+  --scene-field: #111317;
+  --scene-text: #f5f5f7;
+  --scene-mute: #9c9ca6;
+  --scene-line: rgba(255, 255, 255, 0.2);
+  --scene-good: #5fd39a;
+  --scene-bad: #ff8078;
+  --scene-warn: #f0b95e;
 
   /* Superfícies do navegador */
   --selection: rgba(10, 102, 224, 0.18);

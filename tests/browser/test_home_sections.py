@@ -57,7 +57,7 @@ def open_page(browser: Browser, url: str, width: int) -> Page:
     return page
 
 
-@pytest.mark.parametrize("width", [1440, 1000, 850, 390])
+@pytest.mark.parametrize("width", [1440, 1000, 850, 390, 320])
 def test_nothing_scrolls_sideways(browser: Browser, base: str, width: int) -> None:
     page = open_page(browser, base, width)
     assert page.evaluate("document.documentElement.scrollWidth") == width
@@ -84,7 +84,7 @@ def test_phone_shelf_scrolls_sideways(browser: Browser, base: str) -> None:
     sizes = shelf.evaluate("el => [el.scrollWidth, el.clientWidth]")
     assert sizes[0] > sizes[1]
     assert page.locator(".work-card").first.bounding_box()["width"] == 292
-    expect(page.locator(".work-card__links").first).to_be_hidden()
+    expect(page.locator(".project-foot__links").first).to_be_hidden()
     expect(page.locator("#home-pubs-phone-title")).to_be_visible()
     expect(page.locator("#home-pubs-title")).to_be_hidden()
 

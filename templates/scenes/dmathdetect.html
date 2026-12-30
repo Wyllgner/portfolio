@@ -1,0 +1,12 @@
+{# A árvore de decisão: acerto e tempo escolhem o caminho, que dá para ler até a resposta. #}
+{% set pt = lang == "pt" %}
+<path class="scene__line" d="M320 66 196 134M320 66l124 68M196 134l-62 68M196 134l62 68M444 134l-62 68M444 134l62 68M134 202l-31 64M134 202l31 64M258 202l-31 64M258 202l31 64M382 202l-31 64M382 202l31 64M506 202l-31 64M506 202l31 64"/>
+{% for x, y in ((196, 134), (134, 202), (258, 202), (506, 202), (444, 134), (382, 202), (351, 266), (103, 266), (165, 266), (227, 266), (289, 266), (413, 266), (475, 266), (537, 266)) %}<circle class="scene__node scene__node--off" cx="{{ x }}" cy="{{ y }}" r="6"/>{% endfor %}
+<path class="scene__trace scene__trace--long" pathLength="1" d="M320 66l124 68-62 68-31 64"/>
+<circle class="scene__node" cx="320" cy="66" r="8"/>
+<circle class="scene__node scene__in b3" cx="444" cy="134" r="8"/>
+<circle class="scene__node scene__in b5" cx="382" cy="202" r="8"/>
+<circle class="scene__node scene__node--warn scene__in b7" cx="351" cy="266" r="9"/>
+<text x="342" y="62">{{ "acerto" if pt else "accuracy" }}</text>
+<text class="scene__in b3" x="466" y="130">{{ "tempo" if pt else "time" }}</text>
+<text class="scene__warn scene__in b8" x="351" y="316" text-anchor="middle">{{ "com sinais" if pt else "signs found" }}</text>

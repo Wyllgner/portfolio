@@ -185,9 +185,7 @@ def test_work_and_blog_sections(content: Path, tmp_path: Path) -> None:
         ("/portfolio/projetos/carga/", "Carga elétrica com incerteza"),
     ]
     assert 'class="work work--2"' in work
-    assert (
-        'class="tag tag--pub work-card__paper" href="https://doi.org/10.1234/evento.2025.1"' in work
-    )
+    assert '<a class="text-link" href="https://doi.org/10.1234/evento.2025.1">Artigo</a>' in work
     assert ">Estudo de caso<" not in work
     assert 'href="/portfolio/projetos/"' in work
 
@@ -199,11 +197,23 @@ def test_work_and_blog_sections(content: Path, tmp_path: Path) -> None:
     assert re.findall(r'href="#([^"]+)"', rail) == ["topo", "trabalho", "blog", "contato"]
 
 
+def test_project_shows_its_scene_and_award(content: Path, tmp_path: Path) -> None:
+    add_projects(content, "teste2025")
+    assert "motion-toggle" not in home(content, tmp_path)
+    edit(content, "projects/classificacao/pt.md", "art: capa.png", "scene: tokenaudit")
+    page = home(content, tmp_path / "2")
+    lead = page.split('class="work-card work-card--lead"', 1)[1].split("</article>", 1)[0]
+    assert '<svg class="scene"' in lead and "work-card__proof" not in lead
+    assert "<b>Menção honrosa</b> <small>Evento 2025</small>" in lead
+    assert '<p class="work-card__finding">Separa textos curtos por assunto.</p>' in lead
+    assert "motion-toggle" in page
+
+
 def test_lead_project_opens_its_case_study(content: Path, tmp_path: Path) -> None:
     add_projects(content, "teste2025")
     edit(content, "projects/carga/pt.md", "date: 2023-09-01", "date: 2025-09-01")
     page = home(content, tmp_path, "pt")
     lead = page.split('class="work-card work-card--lead"', 1)[1].split("</article>", 1)[0]
     assert 'href="/portfolio/projetos/carga/"><span>' not in lead
-    assert '<a class="text-link" href="/portfolio/projetos/carga/">Estudo de caso' in lead
-    assert '<a class="text-link" href="https://github.com/exemplo/carga">Código no GitHub' in lead
+    assert '<a class="text-link" href="/portfolio/projetos/carga/">Estudo de caso</a>' in lead
+    assert '<a class="text-link" href="https://github.com/exemplo/carga" aria-label=' in lead

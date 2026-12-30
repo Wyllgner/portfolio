@@ -1,0 +1,38 @@
+/* Distinção: o nome do prêmio entre dois ramos de louro */
+.distinction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 15.5rem;
+  font-size: var(--fs-small);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+
+  & b {
+    display: block;
+    font-weight: 600;
+  }
+
+  & small {
+    color: var(--mute);
+    font-size: var(--fs-caption);
+  }
+}
+
+.laurel {
+  flex: none;
+  width: 1.875rem;
+  fill: var(--award-laurel);
+
+  &:last-child {
+    transform: scaleX(-1);
+  }
+}
+
+.laurel__stem {
+  fill: none;
+  stroke: var(--award-laurel);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}

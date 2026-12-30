@@ -1,0 +1,3 @@
+{% for entry in (stats.record.won.get(item.project.paper.key, ()) if item.project.paper else ()) %}
+<p class="distinction">{% include "partials/laurel.html" %}<span><b>{{ entry.award.title.get(lang) }}</b> <small>{{ entry.award.event.get(lang) }}</small></span>{% include "partials/laurel.html" %}</p>
+{% endfor %}

@@ -134,7 +134,7 @@ home:
     blog: blog
     contact: contact
   work: Selected work
-  work_sub: Real problems, with the chart that proves the result.
+  work_sub: Real problems, and what each AI system does.
   work_all: All projects
   see_all: See all
   see_all_f: See all
@@ -316,11 +316,11 @@ projects:
   open_all_one: with open code
   open_some: "{n} with open code"
   about: Projects with the problem, the results and, when available, the code and the paper.
-  code: Code on GitHub
   code_short: Code
   code_of: "{name} code on GitHub"
   paper: From the paper
-  code_and_paper: Code and paper
+  motion_pause: Pause animations
+  motion_play: Play animations
   github: Profile on GitHub
   github_see: See the profile on GitHub
   github_sub: All the code, open

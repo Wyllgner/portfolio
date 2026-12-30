@@ -1,10 +1,10 @@
 ---
 title: "TokenAudit: does the token keep its promises?"
 summary: Compares a token's offering document with its contract. Fixed rules give the verdict; a small model deciding alone got 3 of 45 wrong.
-card: Checks whether a token's contract keeps what its offering promises.
-art: capa-en.png
+card: "AI reads what a token promises. Fixed rules check whether the contract delivers."
+scene: tokenaudit
 date: 2026-08-10
-area: Web3
+area: AI and Web3
 lane: research
 code: https://github.com/Wyllgner/TokenAudita
 paper: amorim2026tokenaudit

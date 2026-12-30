@@ -8,21 +8,41 @@
   color: var(--mute);
 }
 
+.projects__intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+
+  & .motion-toggle {
+    margin-bottom: -0.75rem;
+  }
+}
+
 .projects-list {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 3rem 1.5rem;
+  gap: var(--space-grid-gap);
   margin-top: 2rem;
 }
 
 .proj {
-  --radius: var(--r-card);
+  --radius: var(--r-card-lg);
 
   position: relative;
   display: flex;
   flex-direction: column;
   grid-column: span 2;
+  padding: 1.25rem 1.25rem 0.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
   scroll-margin-top: 6rem;
+  transition: background-color 200ms ease;
+
+  &:not(.proj--index):hover {
+    background: var(--surface-pressed);
+  }
 
   &:focus {
     outline: none;
@@ -36,8 +56,11 @@
 .proj__cover {
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: var(--r-track);
+
+  &:not(.scene-field) {
+    background: var(--bg);
+  }
 
   .proj:nth-child(-n + 2) & {
     aspect-ratio: 16 / 9;
@@ -66,7 +89,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding-top: 1.125rem;
+  padding: 1.125rem 0.5rem 0;
 }
 
 .proj__title {
@@ -112,7 +135,7 @@
       transform: scale(1.03);
     }
 
-    &:not(:has(.proj__foot a:hover)) .proj__title a {
+    &:not(:has(.project-foot__links a:hover)) .proj__title a {
       text-decoration-color: currentColor;
     }
   }
@@ -120,106 +143,11 @@
 
 .proj__result {
   max-width: 48ch;
-  margin: 0.375rem 0 0.875rem;
+  margin: 0.375rem 0 1.125rem;
   color: var(--ink-2);
   font-size: 1.0625rem;
   line-height: 1.45;
   text-wrap: pretty;
-}
-
-.proj__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  min-height: 1.625rem;
-  margin-top: auto;
-
-  & a {
-    position: relative;
-    z-index: 1;
-  }
-}
-
-.proj__meta {
-  margin-left: auto;
-  color: var(--mute);
-  font-size: var(--fs-small);
-  white-space: nowrap;
-
-  &:first-child {
-    margin-left: 0;
-  }
-}
-
-.proj__has {
-  display: none;
-}
-
-.proj__code {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--fs-list-title);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--hair-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  transition: text-decoration-color var(--dur-hover) ease;
-
-  &:hover {
-    text-decoration-color: currentColor;
-  }
-
-  & svg {
-    width: 16px;
-    height: 16px;
-    color: var(--ink-2);
-  }
-}
-
-.proj__paper {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  height: 1.625rem;
-  padding: 0 0.625rem;
-  border-radius: var(--r-pill);
-  background: var(--pub-tint);
-  color: var(--pub-ink);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color var(--dur-hover) ease;
-
-  &::before {
-    content: "";
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--pub);
-  }
-
-  &:hover {
-    background: var(--pub-tint-hover);
-  }
-
-  & > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  & svg {
-    display: none;
-  }
-}
-
-/* O nome do evento só cabe ao lado da área nos dois cartões largos */
-.proj:nth-child(n + 3) .proj__venue {
-  display: none;
 }
 
 .projects__github {
@@ -242,14 +170,6 @@
 }
 
 @media (width < 1100px) {
-  .proj .proj__venue {
-    display: none;
-  }
-
-  .projects-list {
-    gap: 2.5rem 1.25rem;
-  }
-
   .proj__title {
     font-size: var(--fs-title);
 
@@ -263,18 +183,11 @@
   }
 }
 
-/* Três por linha com pouco espaço: a área fica numa linha só dela, igual nos três */
-@media (900px <= width < 1100px) {
-  .proj:nth-child(n + 3) {
-    & .proj__foot {
-      align-content: start;
-      min-height: 3.5rem;
-    }
-
-    & .proj__meta {
-      order: -1;
-      width: 100%;
-      margin: 0;
+/* Três por linha sem prêmio entre eles: o rodapé estreito não reserva a altura do louro */
+@media (width >= 900px) {
+  @container (width < 22rem) {
+    .projects-list:not(:has(.proj:nth-child(n + 3) .distinction)) .proj:nth-child(n + 3) .project-foot {
+      min-height: 6rem;
     }
   }
 }
@@ -322,7 +235,7 @@
   .proj {
     --radius: var(--r-tile-phone);
 
-    border-radius: var(--radius);
+    padding: 0;
     background: var(--bg);
     scroll-margin-top: calc(var(--bar-height-phone) + var(--safe-top) + 1rem);
     -webkit-tap-highlight-color: transparent;
@@ -337,6 +250,10 @@
       --radius: var(--r-card);
 
       grid-column: 1 / -1;
+    }
+
+    &:not(.proj--index):hover {
+      background: var(--bg);
     }
 
     &:not(.proj--index):active {
@@ -386,70 +303,44 @@
     }
   }
 
-  .proj__foot {
-    gap: 0 1.5rem;
+  .proj .project-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
     min-height: 0;
+    padding-block: 0.625rem 0;
+    border-top: 0.5px solid var(--separator);
   }
 
-  .proj__meta,
-  .proj__has {
-    order: -1;
-    width: 100%;
-    margin: 0;
-    color: var(--mute-grouped);
-    font-size: var(--fs-caption-phone);
-    line-height: 1.5;
-    white-space: normal;
+  .proj .project-foot__links a {
+    min-height: 3rem;
+  }
 
-    .proj:first-child & {
+  /* No cartão pequeno, o prêmio vai sem os ramos e os links ficam no estudo de caso */
+  .proj:not(:first-child) {
+    & .project-foot__meta,
+    & .distinction {
+      margin-left: 0;
       font-size: var(--fs-label);
+      text-align: left;
+      text-wrap: wrap;
     }
-  }
 
-  .proj__has {
-    display: block;
-  }
+    & .distinction b {
+      color: var(--award-laurel);
+    }
 
-  .proj__code,
-  .proj__paper {
-    gap: 0.5rem;
-    height: 3rem;
-    padding: 0;
-    background: none;
-    font-size: var(--fs-list-title);
-    text-decoration: none;
-
-    &::before {
+    & .laurel {
       display: none;
     }
 
-    &:hover {
-      background: none;
-    }
-
-    & svg {
-      display: block;
-      flex: none;
-      width: 18px;
-      height: 18px;
+    &:not(.proj--index) .project-foot__links {
+      display: none;
     }
   }
 
-  /* No cartão pequeno os links ficam no estudo de caso; sem ele, continuam aqui */
-  .proj:not(:first-child, .proj--index) :is(.proj__code, .proj__paper),
-  .proj:is(:first-child, .proj--index) .proj__has {
-    display: none;
-  }
-
-  .proj:first-child:has(.proj__code, .proj__paper) {
-    & .proj__meta {
-      padding-bottom: 0.625rem;
-      border-bottom: 0.5px solid var(--separator);
-    }
-
-    & .proj__text {
-      padding-bottom: 0;
-    }
+  .proj:first-child:has(.project-foot__links) .proj__text {
+    padding-bottom: 0.25rem;
   }
 
   .projects-github {

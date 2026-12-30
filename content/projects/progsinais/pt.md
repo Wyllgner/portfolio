@@ -1,10 +1,10 @@
 ---
 title: "ProgSinais: feedback de programação em Libras"
 summary: Explica em Libras o erro no código do estudante surdo. O índice de texto sinalizável sobe de 0,25 para 0,83, numa base pequena de desenvolvimento.
-card: Explica em Libras o erro no código do estudante surdo.
-art: capa.png
+card: "A IA explica o erro no código do estudante surdo, e um avatar traduz para Libras."
+scene: progsinais
 date: 2026-09-30
-area: Acessibilidade
+area: IA e acessibilidade
 lane: research
 code: https://github.com/Wyllgner/LLMSinais
 paper: amorim2026progsinais

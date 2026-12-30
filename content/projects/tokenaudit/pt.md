@@ -1,10 +1,10 @@
 ---
 title: "TokenAudit: o contrato cumpre a oferta?"
 summary: Compara o documento de oferta de um token com o contrato. Regras fixas dão o veredito; um modelo pequeno, decidindo sozinho, errou 3 de 45.
-card: Confere se o contrato de um token cumpre o que a oferta promete.
-art: capa-pt.png
+card: "A IA lê o que o token promete. Regras fixas conferem se o contrato cumpre."
+scene: tokenaudit
 date: 2026-08-10
-area: Web3
+area: IA e Web3
 lane: research
 code: https://github.com/Wyllgner/TokenAudita
 paper: amorim2026tokenaudit

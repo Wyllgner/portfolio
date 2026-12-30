@@ -1,0 +1,55 @@
+/* Rodapé do cartão de projeto: o prêmio, ou a área e o evento, à esquerda; os links à direita */
+.project-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  min-height: 5rem;
+  margin-top: auto;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--hair);
+
+  /* O ramo tem uma folga no desenho: assim ele encosta na margem do texto */
+  & .distinction {
+    margin-left: -0.25rem;
+  }
+}
+
+.project-foot__meta {
+  font-size: var(--fs-small);
+  line-height: 1.25;
+
+  & b {
+    display: block;
+    font-weight: 600;
+  }
+
+  & small {
+    color: var(--mute);
+    font-size: var(--fs-caption);
+  }
+}
+
+.project-foot__links {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  gap: 1.25rem;
+}
+
+/* Cartão estreito: os links descem para uma linha só deles */
+@media (width >= 800px) {
+  .proj__text,
+  .work-card__text {
+    container-type: inline-size;
+  }
+
+  @container (width < 22rem) {
+    .project-foot {
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: 7.5rem;
+    }
+  }
+}

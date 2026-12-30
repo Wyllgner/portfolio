@@ -1,0 +1,12 @@
+{# Cada promessa da oferta é lida contra o contrato e recebe o seu veredito. #}
+{% if lang == "pt" %}
+{% set rows = (("Sem venda aos EUA", "conforme", "good", 2), ("1 ano sem negociar", "divergente", "bad", 5), ("Até 50 investidores", "não verificável", "warn", 8)) %}
+{% else %}
+{% set rows = (("No US sales", "compliant", "good", 2), ("1 year, no trading", "divergent", "bad", 5), ("Up to 50 investors", "unverifiable", "warn", 8)) %}
+{% endif %}
+<rect class="scene__scan" x="64" y="44" width="512" height="90" rx="8"/>
+{% for promise, verdict, kind, beat in rows %}
+<text x="80" y="{{ 99 + loop.index0 * 90 }}">{{ promise }}</text>
+<text class="scene__{{ kind }} scene__in b{{ beat }}" x="560" y="{{ 99 + loop.index0 * 90 }}" text-anchor="end">{{ verdict }}</text>
+{% endfor %}
+<path class="scene__line" d="M80 134h480M80 224h480"/>
