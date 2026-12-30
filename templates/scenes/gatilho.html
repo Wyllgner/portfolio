@@ -1,0 +1,20 @@
+{# O mesmo pedido em dois idiomas chega ao agente, e o argumento da ação sai diferente. #}
+{% from "scenes/_kit.html" import badge %}
+<path class="scene__card" d="M104 56h232a24 24 0 0 1 24 24v36a24 24 0 0 1-24 24H132l-28 24v-26a24 24 0 0 1-24-22V80a24 24 0 0 1 24-24z"/>
+<text class="scene__text" x="220" y="109" text-anchor="middle">Weather in Tokyo</text>
+<path class="scene__route b1" pathLength="1" d="M374 98h40"/>
+<g class="scene__rise b2">
+<rect class="scene__card" x="428" y="68" width="132" height="60" rx="18"/>
+<text class="scene__code" x="494" y="108" text-anchor="middle">Tokyo</text>
+</g>
+<g class="scene__rise b3">
+<path class="scene__card" d="M104 220h232a24 24 0 0 1 24 24v36a24 24 0 0 1-24 24H132l-28 24v-26a24 24 0 0 1-24-22v-36a24 24 0 0 1 24-24z"/>
+<text class="scene__text" x="220" y="273" text-anchor="middle">Tempo em Tóquio</text>
+</g>
+<path class="scene__route b5" pathLength="1" d="M374 262h40"/>
+<g class="scene__rise b6">
+<rect class="scene__card" x="428" y="232" width="132" height="60" rx="18"/>
+<text class="scene__code" x="494" y="272" text-anchor="middle">Tóquio</text>
+</g>
+<path class="scene__link b7" pathLength="1" d="M494 128v104"/>
+{{ badge("differs", 494, 180, "b8") }}

@@ -130,6 +130,7 @@ class Renderer:
         cards_cache: Path | None = None,
     ) -> None:
         """updated: o último commit dos dados que entram no CV e no resumo dos recrutadores."""
+        self.templates = templates
         self.site, self.stats, self.strings, self.routes = site, stats, strings, routes
         self.assets, self.cvs, self.updated = assets, cvs or {}, updated
         self._posts: dict[Lang, list[PostItem]] = {}
@@ -380,6 +381,10 @@ class Renderer:
                 doc = project.doc
                 cover = doc.meta.cover
                 image = self.assets.image(doc.source.parent / cover) if cover else None
+                scene = project.meta.scene
+                if scene and not (self.templates / "scenes" / f"{scene}.html").is_file():
+                    where = doc.source.relative_to(doc.source.parents[2]).as_posix()
+                    raise ContentError([f"{where}: scene: falta templates/scenes/{scene}.html"])
                 art = project.meta.art
                 drawn = self.assets.image(doc.source.parent / art) if art else None
                 href = self.url(f"{section_path('projects', lang)}{doc.slug}/")

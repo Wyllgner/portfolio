@@ -45,6 +45,13 @@
   --proj: #1aa053;
   --proj-ink: #0b7a3d;
   --proj-tint: #e6f6ec;
+
+  /* Cenas do índice de projetos (DESIGN.md › Project scene) */
+  --scene-field: #cdebd8;
+  --scene-soft: #a9dbbc;
+  --scene-mark: #ffe2bd;
+  --scene-skin: #9a5b3c;
+  --scene-unknown: #946200;
   --blog: #e3337f;
   --blog-ink: #b81e62;
   --blog-tint: #fdeaf2;

@@ -68,7 +68,10 @@ def _audit(
         assert response and response.status == 404, url
         errors = [e for e in errors if not e.startswith("Failed to load resource")]
     # A entrada do Início anima a opacidade; o contraste vale para o estado final.
-    page.evaluate("Promise.all(document.getAnimations().map((a) => a.finished))")
+    page.evaluate(
+        "Promise.all(document.getAnimations().filter((a) => a.playState === 'running')"
+        ".map((a) => a.finished))"
+    )
     result = page.evaluate(
         f"axe.run(document, {{runOnly: {{type: 'tag', values: {json.dumps(AXE_TAGS)}}}}})"
     )

@@ -1,0 +1,15 @@
+{# A chamada do modelo pequeno sai com o tipo errado, e a tarefa passa ao modelo maior. #}
+{% from "scenes/_kit.html" import badge, chip %}
+<rect class="scene__card" x="80" y="36" width="480" height="150" rx="24"/>
+<g class="scene__code">
+<text x="106" y="78">weather(</text>
+<text x="140" y="116">city: "Natal",</text>
+<text x="140" y="155">days: "two"<tspan dx="8">)</tspan></text>
+<g class="scene__pop b2"><rect class="scene__mark scene__mark--error" x="234" y="125" width="98" height="42" rx="11"/><text class="scene__str" x="240.8" y="155">"two"</text></g>
+</g>
+{{ badge("no", 522, 146, "b3") }}
+{{ chip(134, 262, 28) }}
+<path class="scene__route b4" pathLength="1" d="M190 262h218"/>
+<g class="scene__packet"><rect x="192" y="248" width="40" height="28" rx="8"/><path d="M202 262h20"/></g>
+{{ chip(482, 262, 44, "scene__chip--big b6") }}
+{{ badge("ok", 530, 214, "b8") }}

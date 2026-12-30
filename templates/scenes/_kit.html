@@ -1,0 +1,18 @@
+{# Peças comuns às cenas. As classes b0 a b8 dizem em que tempo cada peça entra. #}
+{% macro badge(kind, x, y, beat) %}
+<g transform="translate({{ x }} {{ y }})"><g class="scene__badge scene__badge--{{ kind }} {{ beat }}"><circle r="21"/>
+{%- if kind == "ok" %}<path d="m-9 .5 6 6.5L9-6.5"/>
+{%- elif kind == "no" %}<path d="m-7-7L7 7M7-7L-7 7"/>
+{%- elif kind == "unknown" %}<path d="M-8 0H8"/>
+{%- elif kind == "differs" %}<path d="M-9-4.5H9M-9 4.5H9M5-10.5L-5 10.5"/>
+{%- elif kind == "loop" %}<path d="M8.5-3.5A9.5 9.5 0 1 0 9 3M9.5-10v7h-7"/>
+{%- endif %}</g></g>
+{% endmacro %}
+
+{% macro chip(x, y, half, class="") %}
+<g transform="translate({{ x }} {{ y }})"><g class="scene__chip {{ class }}">
+<path class="scene__pins" d="{% for i in (-1, 0, 1) %}M{{ i * half * 0.55 }} {{ -half - 10 }}V{{ half + 10 }}M{{ -half - 10 }} {{ i * half * 0.55 }}H{{ half + 10 }}{% endfor %}"/>
+<rect class="scene__body" x="{{ -half }}" y="{{ -half }}" width="{{ half * 2 }}" height="{{ half * 2 }}" rx="{{ half * 0.28 }}"/>
+<rect class="scene__core" x="{{ -half * 0.46 }}" y="{{ -half * 0.46 }}" width="{{ half * 0.92 }}" height="{{ half * 0.92 }}" rx="{{ half * 0.16 }}"/>
+</g></g>
+{% endmacro %}

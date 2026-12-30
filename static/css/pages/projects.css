@@ -477,3 +477,502 @@
     transform: none;
   }
 }
+
+/* Cenas (DESIGN.md › Project scene): as mesmas peças, cores e tempos em todos os projetos.
+   O estilo de cada peça é o do quadro final; a animação só conta como se chegou nele. */
+.proj__cover--scene {
+  background: var(--scene-field);
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--text);
+  text-rendering: geometricPrecision;
+  user-select: none;
+
+  & text {
+    fill: var(--ink);
+    white-space: pre;
+  }
+
+  & g,
+  & rect,
+  & circle {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  & [transform] {
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+}
+
+.scene__card {
+  fill: var(--bg);
+}
+
+.scene__card--front {
+  stroke: var(--scene-field);
+  stroke-width: 10;
+  paint-order: stroke;
+}
+
+.scene__text {
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.scene__text--lg {
+  font-size: 2.25rem;
+}
+
+.scene__code {
+  font-family: var(--mono);
+  font-size: 1.75rem;
+  font-feature-settings: "calt" 0;
+}
+
+.scene .scene__key,
+.scene .scene__fn {
+  fill: var(--proj-ink);
+}
+
+.scene__key {
+  font-weight: 700;
+}
+
+.scene__mark {
+  fill: var(--scene-mark);
+}
+
+.scene__mark--error {
+  fill: var(--error);
+}
+
+.scene .scene__str {
+  fill: var(--on-ink);
+}
+
+.scene__mark--scan {
+  fill: var(--proj-tint);
+  opacity: 0;
+}
+
+.scene__pill {
+  fill: var(--scene-mark);
+}
+
+.scene .scene__pill-text {
+  fill: var(--award-ink);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.scene__rule {
+  stroke: var(--hair);
+  stroke-width: 2;
+}
+
+.scene__slot {
+  fill: none;
+  stroke: var(--scene-soft);
+  stroke-width: 3;
+}
+
+.scene__badge {
+  fill: var(--proj);
+
+  & path {
+    fill: none;
+    stroke: var(--on-ink);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.scene__badge--no,
+.scene__badge--differs {
+  fill: var(--error);
+}
+
+.scene__badge--unknown,
+.scene__badge--loop {
+  fill: var(--scene-unknown);
+}
+
+.scene__route,
+.scene__link {
+  fill: none;
+  stroke: var(--proj);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+}
+
+.scene__link {
+  stroke: var(--error);
+}
+
+.scene__pins {
+  stroke: var(--proj-ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.scene__body {
+  fill: var(--proj-ink);
+}
+
+.scene__core {
+  fill: var(--scene-soft);
+}
+
+.scene__packet {
+  fill: var(--proj);
+  opacity: 0;
+
+  & path {
+    stroke: var(--on-ink);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+}
+
+.scene__skin {
+  fill: var(--scene-skin);
+}
+
+.scene__hair {
+  fill: var(--ink);
+}
+
+.scene__shirt {
+  fill: var(--proj);
+}
+
+.scene__arm path {
+  fill: none;
+  stroke: var(--proj-ink);
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+
+.scene__face {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.scene .scene__fingers {
+  fill: none;
+  stroke: var(--scene-skin);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.scene__dot {
+  fill: var(--proj-ink);
+}
+
+.scene__clock {
+  fill: var(--bg);
+}
+
+.scene__clock-arc {
+  fill: none;
+  stroke: var(--proj);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 0.7 1;
+}
+
+.scene__choice {
+  fill: none;
+  stroke: var(--proj);
+  stroke-width: 8;
+}
+
+.scene__tap {
+  fill: var(--proj);
+  opacity: 0;
+}
+
+/* Sem JS as cenas ficam no quadro final; com JS, esperam no primeiro até o scenes.js tocar */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .scene {
+    --beat: 350ms;
+
+    & * {
+      animation-duration: var(--dur-reveal);
+      animation-timing-function: var(--ease-out);
+      animation-fill-mode: backwards;
+      animation-play-state: paused;
+    }
+
+    & .b0 {
+      animation-delay: 0ms;
+    }
+
+    & .b1 {
+      animation-delay: var(--beat);
+    }
+
+    & .b2 {
+      animation-delay: calc(var(--beat) * 2);
+    }
+
+    & .b3 {
+      animation-delay: calc(var(--beat) * 3);
+    }
+
+    & .b4 {
+      animation-delay: calc(var(--beat) * 4);
+    }
+
+    & .b5 {
+      animation-delay: calc(var(--beat) * 5);
+    }
+
+    & .b6 {
+      animation-delay: calc(var(--beat) * 6);
+    }
+
+    & .b7 {
+      animation-delay: calc(var(--beat) * 7);
+    }
+
+    & .b8 {
+      animation-delay: calc(var(--beat) * 8);
+    }
+  }
+
+  .scene__rise {
+    animation-name: scene-rise;
+  }
+
+  .scene__pop,
+  .scene__badge {
+    animation-name: scene-pop;
+  }
+
+  .scene__choice {
+    animation-name: scene-fade;
+  }
+
+  .scene__route,
+  .scene__link {
+    animation-name: scene-draw;
+  }
+
+  .scene .scene__mark--loop {
+    animation-name: scene-loop;
+    animation-duration: calc(var(--beat) * 5);
+    animation-timing-function: var(--ease-sheet);
+  }
+
+  .scene .scene__mark--scan {
+    animation-name: scene-scan;
+    animation-duration: calc(var(--beat) * 9);
+    animation-timing-function: var(--ease-sheet);
+  }
+
+  .scene .scene__packet {
+    animation-name: scene-packet;
+    animation-delay: calc(var(--beat) * 4);
+    animation-duration: calc(var(--beat) * 2.5);
+    animation-timing-function: var(--ease-sheet);
+  }
+
+  .scene--when2escalate .scene__chip--big {
+    animation-name: scene-wake;
+    animation-duration: calc(var(--beat) * 2);
+  }
+
+  .scene .scene__clock-arc {
+    animation-name: scene-clock;
+    animation-duration: calc(var(--beat) * 6);
+    animation-timing-function: linear;
+  }
+
+  .scene .scene__tap {
+    animation-name: scene-tap;
+    animation-delay: calc(var(--beat) * 5);
+    animation-duration: calc(var(--beat) * 2);
+  }
+
+  .scene .scene__arm {
+    animation-duration: calc(var(--beat) * 6);
+    animation-delay: calc(var(--beat) * 7);
+    animation-timing-function: ease-in-out;
+  }
+
+  .scene .scene__arm--left {
+    transform-origin: 0 100%;
+    animation-name: scene-arm-left;
+  }
+
+  .scene .scene__arm--right {
+    transform-origin: 100% 100%;
+    animation-name: scene-arm-right;
+  }
+}
+
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes scene-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scene-draw {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  20% {
+    opacity: 1;
+  }
+}
+
+@keyframes scene-loop {
+  0%,
+  12%,
+  40%,
+  52%,
+  80% {
+    transform: none;
+  }
+
+  20%,
+  32%,
+  60%,
+  72% {
+    transform: translateY(52px);
+  }
+}
+
+@keyframes scene-scan {
+  0% {
+    opacity: 0;
+  }
+
+  6%,
+  25% {
+    opacity: 1;
+    transform: none;
+  }
+
+  36%,
+  58% {
+    transform: translateY(92px);
+  }
+
+  69%,
+  90% {
+    opacity: 1;
+    transform: translateY(184px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(184px);
+  }
+}
+
+@keyframes scene-packet {
+  0% {
+    opacity: 0;
+  }
+
+  15%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(176px);
+  }
+}
+
+@keyframes scene-wake {
+  from {
+    opacity: 0.35;
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes scene-clock {
+  from {
+    stroke-dasharray: 0 1;
+  }
+}
+
+@keyframes scene-tap {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  40% {
+    opacity: 0.55;
+    transform: none;
+  }
+
+  55% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes scene-arm-left {
+  25%,
+  75% {
+    transform: rotate(-24deg);
+  }
+
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes scene-arm-right {
+  25%,
+  75% {
+    transform: rotate(-10deg);
+  }
+
+  50% {
+    transform: rotate(24deg);
+  }
+}

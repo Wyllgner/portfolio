@@ -6,6 +6,9 @@ from conftest import edit
 from project_samples import add_projects
 from test_render import make_renderer
 
+from builder.build import TEMPLATES
+from builder.load import ContentError
+
 
 @pytest.fixture
 def projects_content(content: Path) -> Path:
@@ -45,6 +48,27 @@ def test_card_without_art_shows_the_figure(projects_content: Path, tmp_path: Pat
     edit(projects_content, "projects/classificacao/pt.md", "art: capa.png\n", "")
     page = render(projects_content, tmp_path, "projects")
     assert "proj__cover--figure" in page and 'alt="F1 por número de rótulos"' in page
+
+
+SCENES = sorted(p.stem for p in (TEMPLATES / "scenes").glob("[!_]*.html"))
+
+
+@pytest.mark.parametrize("scene", SCENES)
+def test_card_draws_its_scene(projects_content: Path, tmp_path: Path, scene: str) -> None:
+    edit(projects_content, "projects/classificacao/pt.md", "art: capa.png", f"scene: {scene}")
+    page = render(projects_content, tmp_path, "projects")
+    drawing = page.split(f'<svg class="scene scene--{scene}"', 1)[1].split("</svg>", 1)[0]
+    assert 'aria-hidden="true"' in drawing and "scene__badge" in drawing
+    assert "style=" not in drawing, "a política de segurança recusa estilo no HTML"
+
+
+@pytest.mark.parametrize("scene", ["nao-existe", "../pages/home"])
+def test_unknown_scene_is_a_content_error(
+    projects_content: Path, tmp_path: Path, scene: str
+) -> None:
+    edit(projects_content, "projects/classificacao/pt.md", "art: capa.png", f"scene: {scene}")
+    with pytest.raises(ContentError, match="scene"):
+        render(projects_content, tmp_path, "projects")
 
 
 def test_only_a_project_with_text_links_its_title(projects_content: Path, tmp_path: Path) -> None:

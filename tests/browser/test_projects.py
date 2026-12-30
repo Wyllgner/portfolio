@@ -6,6 +6,7 @@ import threading
 from collections.abc import Iterator
 
 import pytest
+from conftest import edit
 from playwright.sync_api import Browser, Page, expect, sync_playwright
 from project_samples import add_projects
 from test_pages import AXE, VIEWPORTS, _audit
@@ -32,6 +33,7 @@ def base(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
         shutil.copy(case / "figura.png", case / "artigo" / f"p-{n}.png")
     with (case / "pt.md").open("a", encoding="utf-8") as text:
         text.write('\n[![O artigo](artigo/ "Role para ler")](https://anais.exemplo.org/1)\n')
+    edit(content, "projects/carga/pt.md", "lane: industry\n", "lane: industry\nscene: tokenaudit\n")
     out = root / "dist"
     build(out, content)
     httpd = server(out, 0, quiet=True)
@@ -85,6 +87,37 @@ def test_small_phone_card_says_what_exists(browser: Browser, base: str) -> None:
     expect(page.locator("#carga .proj__code")).to_be_hidden()
     expect(page.locator("#carga .proj__has")).to_have_text("Código")
     expect(page.locator("#classificacao .proj__code")).to_be_visible()
+
+
+BADGE = "#carga .scene__badge--unknown"
+MOVING = "document.querySelector('#carga .scene').getAnimations({subtree: true})"
+
+
+def test_scene_plays_on_view_and_again_on_hover(browser: Browser, base: str) -> None:
+    page = open_page(browser, base + "projetos/", 1440)
+    badge = page.locator(BADGE)
+    expect(badge).to_have_css("opacity", "1")
+    page.evaluate(f"Promise.all({MOVING}.map((a) => a.finished))")
+    page.locator("#carga").hover()
+    expect(badge).to_have_css("opacity", "0")
+    expect(badge).to_have_css("opacity", "1")
+    assert page.errors == []  # type: ignore[attr-defined]
+
+
+def test_scene_starts_on_its_first_frame(browser: Browser, base: str) -> None:
+    context = browser.new_context(viewport={"width": 1440, "height": 844})
+    page = context.new_page()
+    page.route("**/behaviors/scenes.js", lambda route: route.abort())
+    page.goto(base + "projetos/", wait_until="load")
+    expect(page.locator(BADGE)).to_have_css("opacity", "0")
+    context.close()
+
+
+def test_reduced_motion_shows_the_last_frame(browser: Browser, base: str) -> None:
+    page = open_page(browser, base + "projetos/", 1440, reduced_motion="reduce")
+    expect(page.locator(BADGE)).to_have_css("opacity", "1")
+    page.locator("#carga").hover()
+    assert page.evaluate(f"{MOVING}.length") == 0
 
 
 def test_index_never_scrolls_sideways(browser: Browser, base: str) -> None:

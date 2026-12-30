@@ -1,0 +1,13 @@
+{# Qual grupo tem mais? A criança responde, e contam o acerto e o tempo. #}
+{% from "scenes/_kit.html" import badge %}
+{% set few = ((138, 172), (238, 184), (186, 224), (132, 276), (244, 280)) %}
+{% set many = ((382, 168), (440, 164), (506, 176), (410, 212), (468, 222), (522, 236), (378, 262), (430, 284), (494, 282)) %}
+<rect class="scene__card" x="80" y="128" width="224" height="196" rx="24"/>
+<rect class="scene__card" x="336" y="128" width="224" height="196" rx="24"/>
+{% for x, y in few %}<circle class="scene__dot scene__pop b{{ loop.index0 // 3 }}" cx="{{ x }}" cy="{{ y }}" r="15"/>{% endfor %}
+{% for x, y in many %}<circle class="scene__dot scene__pop b{{ loop.index0 // 3 }}" cx="{{ x }}" cy="{{ y }}" r="15"/>{% endfor %}
+<circle class="scene__clock" cx="320" cy="76" r="40"/>
+<path class="scene__clock-arc" pathLength="1" d="M320 49a27 27 0 1 1-.01 0"/>
+<rect class="scene__choice b6" x="340" y="132" width="216" height="188" rx="20"/>
+<circle class="scene__tap" cx="450" cy="240" r="30"/>
+{{ badge("ok", 550, 138, "b8") }}
