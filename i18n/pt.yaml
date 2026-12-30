@@ -321,6 +321,8 @@ projects:
   code_of: "Código de {name} no GitHub"
   paper: Do artigo
   code_and_paper: Código e artigo
+  motion_pause: Pausar animações
+  motion_play: Rodar animações
   github: Perfil no GitHub
   github_see: Ver o perfil no GitHub
   github_sub: Todo o código, aberto

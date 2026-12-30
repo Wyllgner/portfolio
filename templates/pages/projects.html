@@ -15,11 +15,16 @@
 {% macro venue(pub) %}{{ pub.venue_short.get(lang) if pub.venue_short else pub.venue }}{% endmacro %}
 
 {% block main %}
-<div class="projects stage">
+<div class="projects stage" data-behavior="scenes">
 <h1 class="t-page-title">{{ t("nav.projects") }}</h1>
+<div class="projects__intro">
 <p class="projects__lede t-lede-page">{{ lede(projects) }}</p>
+{% if projects | selectattr("project.meta.scene") | list %}
+<button class="projects__motion" type="button" data-play="{{ t('projects.motion_play') }}">{{ t("projects.motion_pause") }}</button>
+{% endif %}
+</div>
 
-<ul class="projects-list" data-behavior="scenes">
+<ul class="projects-list">
 {% for item in projects %}
 {% set meta = item.project.meta %}
 {% set name = item.project.name %}

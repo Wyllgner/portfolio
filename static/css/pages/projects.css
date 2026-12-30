@@ -8,6 +8,35 @@
   color: var(--mute);
 }
 
+.projects__intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+
+/* Só existe onde há movimento para parar */
+.projects__motion {
+  display: none;
+  min-height: 2.75rem;
+  margin-bottom: -0.75rem;
+  color: var(--mute);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-decoration-color: var(--hair-strong);
+  text-underline-offset: 4px;
+  transition: color var(--dur-hover) ease;
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    display: block;
+  }
+}
+
 .projects-list {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

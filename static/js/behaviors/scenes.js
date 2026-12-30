@@ -1,65 +1,106 @@
 // @ts-check
-// Cenas do índice de projetos: cada uma conta a sua história uma vez ao aparecer, uma depois
-// da outra, e de novo quando o ponteiro volta ao cartão. Paradas, mostram o quadro final.
+// Cenas do índice de projetos: tocam em loop enquanto estão na tela, uma começando depois da
+// outra. O quadro final espera para dar tempo de ler. O botão para todas nesse quadro.
 
 const GAP = 900;
+const CYCLE = 6500;
+const FADE = 240;
 const VISIBLE = 0.6;
 
-/** @param {HTMLElement} list */
-export function init(list) {
+/** @param {HTMLElement} root */
+export function init(root) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const toggle = root.querySelector('.projects__motion');
   let free = 0;
+  let paused = false;
 
-  /** @type {Map<Element, { rewind: () => void, enter: () => void }>} */
-  const scenes = new Map();
-  for (const svg of list.querySelectorAll('.scene')) {
+  const scenes = [...root.querySelectorAll('.scene')].map((svg) => {
     // As animações que acabaram somem de getAnimations(): a lista é guardada antes de começar
     const parts = svg.getAnimations({ subtree: true });
     let timer = 0;
-    let started = false;
+    let visible = false;
 
     const play = () => {
       for (const part of parts) {
         part.currentTime = 0;
         part.play();
       }
+      timer = window.setTimeout(leave, CYCLE);
     };
-    scenes.set(svg, {
-      enter() {
-        if (started) return;
-        started = true;
-        const now = performance.now();
-        const wait = Math.max(0, free - now);
-        free = now + wait + GAP;
-        timer = window.setTimeout(play, wait);
-      },
-      rewind() {
-        window.clearTimeout(timer);
-        started = false;
-        for (const part of parts) {
-          part.pause();
-          part.currentTime = 0;
-        }
-      },
-    });
+    const leave = () => {
+      svg.animate({ opacity: [1, 0] }, { duration: FADE, easing: 'ease', fill: 'forwards' });
+      timer = window.setTimeout(() => {
+        enter();
+        play();
+      }, FADE);
+    };
+    const enter = () => {
+      for (const fade of svg.getAnimations()) fade.cancel();
+      svg.animate({ opacity: [0, 1] }, { duration: FADE, easing: 'ease' });
+    };
+    const queue = () => {
+      const now = performance.now();
+      const wait = Math.max(0, free - now);
+      free = now + wait + GAP;
+      timer = window.setTimeout(play, wait);
+    };
+    const stop = () => {
+      window.clearTimeout(timer);
+      for (const fade of svg.getAnimations()) fade.cancel();
+    };
+    const rewind = () => {
+      for (const part of parts) {
+        part.pause();
+        part.currentTime = 0;
+      }
+    };
 
-    svg.closest('.proj')?.addEventListener('pointerenter', (event) => {
-      if (!(event instanceof PointerEvent) || event.pointerType !== 'mouse') return;
-      if (parts.some((part) => part.playState !== 'finished')) return;
-      svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease' });
-      play();
-    });
-  }
+    return {
+      svg,
+      show() {
+        if (visible) return;
+        visible = true;
+        if (!paused) queue();
+      },
+      hide() {
+        visible = false;
+        if (paused) return;
+        stop();
+        rewind();
+      },
+      pause() {
+        stop();
+        for (const part of parts) part.finish();
+      },
+      resume() {
+        rewind();
+        if (visible) queue();
+      },
+    };
+  });
 
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { target, intersectionRatio, isIntersecting } of entries) {
-        const scene = scenes.get(target);
-        if (!isIntersecting) scene?.rewind();
-        else if (intersectionRatio >= VISIBLE) scene?.enter();
+        const scene = scenes.find(({ svg }) => svg === target);
+        if (!isIntersecting) scene?.hide();
+        else if (intersectionRatio >= VISIBLE) scene?.show();
       }
     },
     { threshold: [0, VISIBLE] },
   );
-  for (const svg of scenes.keys()) observer.observe(svg);
+  for (const { svg } of scenes) observer.observe(svg);
+
+  if (!(toggle instanceof HTMLButtonElement)) return;
+  const { play = '' } = toggle.dataset;
+  const pause = toggle.textContent;
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    free = 0;
+    toggle.textContent = paused ? play : pause;
+    for (const scene of scenes) {
+      if (paused) scene.pause();
+      else scene.resume();
+    }
+  });
 }

@@ -56,7 +56,7 @@ cover_alt: O que o gráfico mostra
 ```
 
 - **Estudo de caso:** o texto abaixo do frontmatter. Sem texto, o projeto fica só no índice, sem página própria.
-- **Animação (`scene`):** o que o sistema faz de verdade, em uns três segundos: um rastro, uma tabela, uma árvore. Texto e linhas finas sobre fundo escuro, sem ícones nem personagens; verde, vermelho e âmbar só para resultado. Parta de uma das cenas de `templates/scenes/`: as classes `b0` a `b8` dizem em que tempo cada peça entra. O desenho cabe entre 80 e 560 na horizontal e entre 36 e 324 na vertical, com letras de 26 ou mais. O estilo de cada peça é o do quadro final, que é o que aparece com movimento reduzido.
+- **Animação (`scene`):** o que o sistema faz de verdade, em uns três segundos, em loop: um rastro, uma tabela, uma árvore. Texto e linhas finas sobre fundo escuro, sem ícones nem personagens; verde, vermelho e âmbar só para resultado. Parta de uma das cenas de `templates/scenes/`: as classes `b0` a `b8` dizem em que tempo cada peça entra. O desenho cabe entre 80 e 560 na horizontal e entre 36 e 324 na vertical, com letras de 26 ou mais. O estilo de cada peça é o do quadro final, que é o que aparece com movimento reduzido.
 - **Capa (`art`):** a imagem do assunto do projeto, sem gráficos, para quando ainda não há animação. As bordas esquerda e direita somem nos cartões menores: deixe o que importa nos 1080 px do meio, com letras de 60 px ou mais. Se tiver texto, faça uma por idioma. Sem `scene` nem `art`, o cartão mostra a figura de `cover`.
 - **Nome no cartão:** o título até os dois-pontos.
 - **Resumo:** o que vem antes do primeiro `##` abre a página, com letra maior; ponha ali o resultado com o número.

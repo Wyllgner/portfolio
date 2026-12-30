@@ -93,12 +93,16 @@ VERDICT = "#carga .scene__warn"
 MOVING = "document.querySelector('#carga .scene').getAnimations({subtree: true})"
 
 
-def test_scene_plays_on_view_and_again_on_hover(browser: Browser, base: str) -> None:
+def test_scene_loops_until_paused(browser: Browser, base: str) -> None:
     page = open_page(browser, base + "projetos/", 1440)
     verdict = page.locator(VERDICT)
+    for opacity in ("1", "0", "1"):
+        expect(verdict).to_have_css("opacity", opacity, timeout=10_000)
+    page.get_by_role("button", name="Pausar animações").click()
+    page.wait_for_timeout(7500)
+    assert page.evaluate(f"{MOVING}.length") == 0
     expect(verdict).to_have_css("opacity", "1")
-    page.evaluate(f"Promise.all({MOVING}.map((a) => a.finished))")
-    page.locator("#carga").hover()
+    page.get_by_role("button", name="Rodar animações").click()
     expect(verdict).to_have_css("opacity", "0")
     expect(verdict).to_have_css("opacity", "1")
     assert page.errors == []  # type: ignore[attr-defined]
@@ -116,7 +120,7 @@ def test_scene_starts_on_its_first_frame(browser: Browser, base: str) -> None:
 def test_reduced_motion_shows_the_last_frame(browser: Browser, base: str) -> None:
     page = open_page(browser, base + "projetos/", 1440, reduced_motion="reduce")
     expect(page.locator(VERDICT)).to_have_css("opacity", "1")
-    page.locator("#carga").hover()
+    expect(page.locator(".projects__motion")).to_be_hidden()
     assert page.evaluate(f"{MOVING}.length") == 0
 
 
