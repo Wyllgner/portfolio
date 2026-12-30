@@ -199,6 +199,18 @@ def test_work_and_blog_sections(content: Path, tmp_path: Path) -> None:
     assert re.findall(r'href="#([^"]+)"', rail) == ["topo", "trabalho", "blog", "contato"]
 
 
+def test_project_shows_its_scene_and_award(content: Path, tmp_path: Path) -> None:
+    add_projects(content, "teste2025")
+    assert "motion-toggle" not in home(content, tmp_path)
+    edit(content, "projects/classificacao/pt.md", "art: capa.png", "scene: tokenaudit")
+    page = home(content, tmp_path / "2")
+    lead = page.split('class="work-card work-card--lead"', 1)[1].split("</article>", 1)[0]
+    assert '<svg class="scene"' in lead and "work-card__proof" not in lead
+    assert "<b>Menção honrosa</b> <small>Evento 2025</small>" in lead
+    assert '<p class="work-card__finding">Separa textos curtos por assunto.</p>' in lead
+    assert "motion-toggle" in page
+
+
 def test_lead_project_opens_its_case_study(content: Path, tmp_path: Path) -> None:
     add_projects(content, "teste2025")
     edit(content, "projects/carga/pt.md", "date: 2023-09-01", "date: 2025-09-01")

@@ -41,16 +41,16 @@ Cada projeto é uma pasta `projects/slug/` com `pt.md`, `en.md` ou os dois, e as
 ```markdown
 ---
 title: Previsão de demanda
-summary: O resultado em uma frase, com o número; aparece no Início e na descrição da página.
-card: O que o projeto faz, em uma frase curta   # opcional; a frase do cartão no índice (sem ela, vale o summary)
-scene: previsao       # opcional; a animação do cartão no índice, em templates/scenes/previsao.html
+summary: O resultado em uma frase, com o número; aparece na descrição da página.
+card: O que o projeto faz, em uma frase curta   # opcional; a frase do cartão no índice e no Início (sem ela, vale o summary)
+scene: previsao       # opcional; a animação do cartão no índice e no Início, em templates/scenes/previsao.html
 art: capa.png         # opcional; uma imagem de 1440×810 no lugar da animação
 date: 2025-06-01      # ordena o índice; o ano aparece ao lado da área
-area: Previsão        # aparece ao lado do ano, por idioma
+area: Previsão        # aparece no cartão, por idioma
 lane: research        # research ou industry
 code: https://github.com/voce/repositorio   # opcional; mostra "Código no GitHub" e "Rode você mesmo"
 paper: chave2025      # opcional; a chave do artigo em publications.bib; com `pdf` em publications.yaml, a página ganha o link do PDF
-cover: grafico.png    # opcional; o gráfico do cartão no Início, sempre com cover_alt
+cover: grafico.png    # opcional; a figura do cartão quando não há scene, sempre com cover_alt
 cover_alt: O que o gráfico mostra
 ---
 ```
