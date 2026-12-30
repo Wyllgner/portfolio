@@ -1,10 +1,10 @@
 ---
 title: "DMathDetect: signs of dyscalculia with AI"
 summary: A prototype that looks for signs of dyscalculia in 25 math questions. It got 84 of 100 test cases right, all of them synthetic.
-card: A prototype that looks for signs of dyscalculia in 25 math questions.
+card: "An AI prototype that looks for signs of dyscalculia in the accuracy and timing of 25 questions."
 scene: dmathdetect
 date: 2025-02-15
-area: Education
+area: AI in education
 lane: research
 code: https://github.com/Wyllgner/DMathDetect
 cover: areas-en.png
