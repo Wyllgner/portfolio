@@ -93,6 +93,13 @@ VERDICT = "#carga .scene__warn"
 MOVING = "document.querySelector('#carga .scene').getAnimations({subtree: true})"
 
 
+def test_scene_keeps_its_dark_field(browser: Browser, base: str) -> None:
+    for path in ("", "projetos/"):
+        page = open_page(browser, base + path, 1440)
+        field = page.locator(".scene-field").first
+        expect(field).to_have_css("background-color", "rgb(17, 19, 23)")
+
+
 def test_scene_loops_until_paused(browser: Browser, base: str) -> None:
     page = open_page(browser, base + "projetos/", 1440)
     verdict = page.locator(VERDICT)

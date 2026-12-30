@@ -266,7 +266,6 @@
 .motion-toggle {
   display: none;
   min-height: 2.75rem;
-  margin-bottom: -0.75rem;
   color: var(--mute);
   font-size: var(--fs-small);
   text-decoration: underline;
