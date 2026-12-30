@@ -89,18 +89,18 @@ def test_small_phone_card_says_what_exists(browser: Browser, base: str) -> None:
     expect(page.locator("#classificacao .proj__code")).to_be_visible()
 
 
-BADGE = "#carga .scene__badge--unknown"
+VERDICT = "#carga .scene__warn"
 MOVING = "document.querySelector('#carga .scene').getAnimations({subtree: true})"
 
 
 def test_scene_plays_on_view_and_again_on_hover(browser: Browser, base: str) -> None:
     page = open_page(browser, base + "projetos/", 1440)
-    badge = page.locator(BADGE)
-    expect(badge).to_have_css("opacity", "1")
+    verdict = page.locator(VERDICT)
+    expect(verdict).to_have_css("opacity", "1")
     page.evaluate(f"Promise.all({MOVING}.map((a) => a.finished))")
     page.locator("#carga").hover()
-    expect(badge).to_have_css("opacity", "0")
-    expect(badge).to_have_css("opacity", "1")
+    expect(verdict).to_have_css("opacity", "0")
+    expect(verdict).to_have_css("opacity", "1")
     assert page.errors == []  # type: ignore[attr-defined]
 
 
@@ -109,13 +109,13 @@ def test_scene_starts_on_its_first_frame(browser: Browser, base: str) -> None:
     page = context.new_page()
     page.route("**/behaviors/scenes.js", lambda route: route.abort())
     page.goto(base + "projetos/", wait_until="load")
-    expect(page.locator(BADGE)).to_have_css("opacity", "0")
+    expect(page.locator(VERDICT)).to_have_css("opacity", "0")
     context.close()
 
 
 def test_reduced_motion_shows_the_last_frame(browser: Browser, base: str) -> None:
     page = open_page(browser, base + "projetos/", 1440, reduced_motion="reduce")
-    expect(page.locator(BADGE)).to_have_css("opacity", "1")
+    expect(page.locator(VERDICT)).to_have_css("opacity", "1")
     page.locator("#carga").hover()
     assert page.evaluate(f"{MOVING}.length") == 0
 

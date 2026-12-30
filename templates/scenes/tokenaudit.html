@@ -1,13 +1,12 @@
-{# Cada promessa da oferta é conferida no contrato e recebe o seu veredito. #}
-{% from "scenes/_kit.html" import badge %}
-{% set rows = ("Sem venda aos EUA", "1 ano sem negociar", "Até 50 investidores") if lang == "pt" else ("No US sales", "1 year, no trading", "Up to 50 investors") %}
-<rect class="scene__card" x="80" y="36" width="480" height="288" rx="24"/>
-<rect class="scene__mark scene__mark--scan" x="92" y="48" width="456" height="80" rx="16"/>
-{% for row in rows %}
-<circle class="scene__slot" cx="128" cy="{{ 88 + loop.index0 * 92 }}" r="20"/>
-<text class="scene__text scene__text--lg" x="168" y="{{ 99 + loop.index0 * 92 }}">{{ row }}</text>
+{# Cada promessa da oferta é lida contra o contrato e recebe o seu veredito. #}
+{% if lang == "pt" %}
+{% set rows = (("Sem venda aos EUA", "conforme", "good", 2), ("1 ano sem negociar", "divergente", "bad", 5), ("Até 50 investidores", "não verificável", "warn", 8)) %}
+{% else %}
+{% set rows = (("No US sales", "compliant", "good", 2), ("1 year, no trading", "divergent", "bad", 5), ("Up to 50 investors", "unverifiable", "warn", 8)) %}
+{% endif %}
+<rect class="scene__scan" x="64" y="44" width="512" height="90" rx="8"/>
+{% for promise, verdict, kind, beat in rows %}
+<text x="80" y="{{ 99 + loop.index0 * 90 }}">{{ promise }}</text>
+<text class="scene__{{ kind }} scene__in b{{ beat }}" x="560" y="{{ 99 + loop.index0 * 90 }}" text-anchor="end">{{ verdict }}</text>
 {% endfor %}
-<path class="scene__rule" d="M168 134h392M168 226h392"/>
-{{ badge("ok", 128, 88, "b2") }}
-{{ badge("no", 128, 180, "b5") }}
-{{ badge("unknown", 128, 272, "b8") }}
+<path class="scene__line" d="M80 134h480M80 224h480"/>

@@ -1,27 +1,16 @@
-{# O laço repete sem parar, o sistema dá nome ao erro e o avatar explica com as mãos. #}
-{% from "scenes/_kit.html" import badge %}
-<rect class="scene__card" x="80" y="36" width="330" height="288" rx="24"/>
-<rect class="scene__mark scene__mark--loop" x="92" y="103" width="256" height="46" rx="11"/>
-<g class="scene__code">
-<text x="106" y="83">n = <tspan class="scene__fn">int</tspan>(<tspan class="scene__fn">input</tspan>())</text>
-<text x="106" y="135"><tspan class="scene__key">while</tspan> n &gt;= 1:</text>
-<text x="173" y="187"><tspan class="scene__fn">print</tspan>(n)</text>
+{# O portão mede a dica, devolve ao modelo a que não dá para sinalizar e só a segunda passa. #}
+{% set pt = lang == "pt" %}
+<g class="scene__old">
+<text x="80" y="84"><tspan class="scene__mono">n <tspan class="scene__bad">&gt;=</tspan> 1</tspan> {{ "nunca fica falso" if pt else "never turns false" }}</text>
 </g>
-<g class="scene__rise b5">
-<rect class="scene__pill" x="100" y="238" width="252" height="58" rx="29"/>
-<text class="scene__pill-text" x="160" y="277">{{ "Laço infinito" if lang == "pt" else "Infinite loop" }}</text>
-</g>
-{{ badge("loop", 129, 267, "b5") }}
-<g class="scene__rise b6">
-<rect class="scene__card scene__card--front" x="376" y="112" width="184" height="212" rx="24"/>
-<clipPath id="cena-avatar"><rect x="376" y="112" width="184" height="212" rx="24"/></clipPath>
-<g clip-path="url(#cena-avatar)">
-<path class="scene__skin" d="M456 208h24v30h-24z"/>
-<path class="scene__shirt" d="M412 334v-54c0-28 20-46 44-48 4 8 20 8 24 0 24 2 44 20 44 48v54z"/>
-<rect class="scene__skin" x="441" y="140" width="54" height="76" rx="27"/>
-<path class="scene__hair" d="M437 176c-4-30 10-46 32-46s36 16 30 46c-4-14-10-20-18-22-14 4-30 4-38 2-4 4-5 12-6 20z"/>
-<path class="scene__face" d="M457 175v3M479 175v3M460 197q8 7 16 0"/>
-<g class="scene__arm scene__arm--left"><path d="M418 312 434 282"/><path class="scene__fingers" d="M433 258l-3-13M440 256v-15M447 257l3-13M452 264l8-7"/><rect class="scene__skin" x="428" y="254" width="25" height="24" rx="9"/></g>
-<g class="scene__arm scene__arm--right"><path d="M518 312 502 282"/><path class="scene__fingers" d="M503 258l3-13M496 256v-15M489 257l-3-13M484 264l-8-7"/><rect class="scene__skin" x="483" y="254" width="25" height="24" rx="9"/></g>
-</g>
-</g>
+<text class="scene__bad scene__in b2" x="80" y="126">{{ "símbolo sem sinal" if pt else "no sign for the symbol" }}</text>
+<text class="scene__type b4" x="80" y="188">{{ "A condição nunca fica falsa" if pt else "The condition stays true" }}</text>
+<path class="scene__line" d="M86 252h468"/>
+<path class="scene__trace b5" pathLength="1" d="M86 252h468"/>
+<circle class="scene__node" cx="86" cy="252" r="7"/>
+<circle class="scene__node" cx="320" cy="252" r="7"/>
+<circle class="scene__node scene__node--good scene__in b8" cx="554" cy="252" r="9"/>
+<circle class="scene__pulse" cx="86" cy="252" r="6"/>
+<text class="scene__mute" x="80" y="302">LLM</text>
+<text class="scene__mute" x="320" y="302" text-anchor="middle">{{ "Portão" if pt else "Gate" }}</text>
+<text x="560" y="302" text-anchor="end">Libras</text>

@@ -1,13 +1,12 @@
-{# Qual grupo tem mais? A criança responde, e contam o acerto e o tempo. #}
-{% from "scenes/_kit.html" import badge %}
-{% set few = ((138, 172), (238, 184), (186, 224), (132, 276), (244, 280)) %}
-{% set many = ((382, 168), (440, 164), (506, 176), (410, 212), (468, 222), (522, 236), (378, 262), (430, 284), (494, 282)) %}
-<rect class="scene__card" x="80" y="128" width="224" height="196" rx="24"/>
-<rect class="scene__card" x="336" y="128" width="224" height="196" rx="24"/>
-{% for x, y in few %}<circle class="scene__dot scene__pop b{{ loop.index0 // 3 }}" cx="{{ x }}" cy="{{ y }}" r="15"/>{% endfor %}
-{% for x, y in many %}<circle class="scene__dot scene__pop b{{ loop.index0 // 3 }}" cx="{{ x }}" cy="{{ y }}" r="15"/>{% endfor %}
-<circle class="scene__clock" cx="320" cy="76" r="40"/>
-<path class="scene__clock-arc" pathLength="1" d="M320 49a27 27 0 1 1-.01 0"/>
-<rect class="scene__choice b6" x="340" y="132" width="216" height="188" rx="20"/>
-<circle class="scene__tap" cx="450" cy="240" r="30"/>
-{{ badge("ok", 550, 138, "b8") }}
+{# A árvore de decisão: acerto e tempo escolhem o caminho, que dá para ler até a resposta. #}
+{% set pt = lang == "pt" %}
+<path class="scene__line" d="M320 66 196 134M320 66l124 68M196 134l-62 68M196 134l62 68M444 134l-62 68M444 134l62 68M134 202l-31 64M134 202l31 64M258 202l-31 64M258 202l31 64M382 202l-31 64M382 202l31 64M506 202l-31 64M506 202l31 64"/>
+{% for x, y in ((196, 134), (134, 202), (258, 202), (506, 202), (444, 134), (382, 202), (351, 266), (103, 266), (165, 266), (227, 266), (289, 266), (413, 266), (475, 266), (537, 266)) %}<circle class="scene__node scene__node--off" cx="{{ x }}" cy="{{ y }}" r="6"/>{% endfor %}
+<path class="scene__trace scene__trace--long" pathLength="1" d="M320 66l124 68-62 68-31 64"/>
+<circle class="scene__node" cx="320" cy="66" r="8"/>
+<circle class="scene__node scene__in b3" cx="444" cy="134" r="8"/>
+<circle class="scene__node scene__in b5" cx="382" cy="202" r="8"/>
+<circle class="scene__node scene__node--warn scene__in b7" cx="351" cy="266" r="9"/>
+<text x="342" y="62">{{ "acerto" if pt else "accuracy" }}</text>
+<text class="scene__in b3" x="466" y="130">{{ "tempo" if pt else "time" }}</text>
+<text class="scene__warn scene__in b8" x="351" y="316" text-anchor="middle">{{ "com sinais" if pt else "signs found" }}</text>
