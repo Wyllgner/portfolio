@@ -43,7 +43,8 @@ Cada projeto é uma pasta `projects/slug/` com `pt.md`, `en.md` ou os dois, e as
 title: Previsão de demanda
 summary: O resultado em uma frase, com o número; aparece no Início e na descrição da página.
 card: O que o projeto faz, em uma frase curta   # opcional; a frase do cartão no índice (sem ela, vale o summary)
-art: capa.png         # opcional; a capa do cartão no índice, 1440×810
+scene: previsao       # opcional; a animação do cartão no índice, em templates/scenes/previsao.html
+art: capa.png         # opcional; uma imagem de 1440×810 no lugar da animação
 date: 2025-06-01      # ordena o índice; o ano aparece ao lado da área
 area: Previsão        # aparece ao lado do ano, por idioma
 lane: research        # research ou industry
@@ -55,7 +56,8 @@ cover_alt: O que o gráfico mostra
 ```
 
 - **Estudo de caso:** o texto abaixo do frontmatter. Sem texto, o projeto fica só no índice, sem página própria.
-- **Capa (`art`):** um desenho do assunto do projeto, sem gráficos. As bordas esquerda e direita somem nos cartões menores: deixe o que importa nos 1080 px do meio, com letras de 60 px ou mais. Se tiver texto, faça uma por idioma. Sem `art`, o cartão mostra a figura de `cover`.
+- **Animação (`scene`):** o que o projeto faz, contado em uns três segundos: algo entra, é conferido e recebe um selo. Copie uma das cenas de `templates/scenes/`; o fundo, os cartões, os selos e os tempos (`b0` a `b8`) são os mesmos em todas. O desenho cabe entre 80 e 560 na horizontal e entre 36 e 324 na vertical, com letras de 28 ou mais. O estilo de cada peça é o do quadro final, que é o que aparece com movimento reduzido.
+- **Capa (`art`):** a imagem do assunto do projeto, sem gráficos, para quando ainda não há animação. As bordas esquerda e direita somem nos cartões menores: deixe o que importa nos 1080 px do meio, com letras de 60 px ou mais. Se tiver texto, faça uma por idioma. Sem `scene` nem `art`, o cartão mostra a figura de `cover`.
 - **Nome no cartão:** o título até os dois-pontos.
 - **Resumo:** o que vem antes do primeiro `##` abre a página, com letra maior; ponha ali o resultado com o número.
 - **Código de uma figura:** um bloco ```` ```python figura ```` logo depois da figura fica recolhido nela, atrás de "Ver código" (no celular, abre numa folha).

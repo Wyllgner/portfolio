@@ -2,7 +2,7 @@
 title: "TokenAudit: o contrato cumpre a oferta?"
 summary: Compara o documento de oferta de um token com o contrato. Regras fixas dão o veredito; um modelo pequeno, decidindo sozinho, errou 3 de 45.
 card: Confere se o contrato de um token cumpre o que a oferta promete.
-art: capa-pt.png
+scene: tokenaudit
 date: 2026-08-10
 area: Web3
 lane: research

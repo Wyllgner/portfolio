@@ -2,7 +2,7 @@
 title: "When2Escalate: when a small model asks for help"
 summary: Measures which signal should make a small model hand a task to a larger one. Checking the call's format beat the model's own confidence in 7 of 8 cases.
 card: Measures which signal should make a small model hand a task to a larger one.
-art: capa.png
+scene: when2escalate
 date: 2026-07-10
 area: AI agents
 lane: research
