@@ -50,12 +50,11 @@ def test_card_without_art_shows_the_figure(projects_content: Path, tmp_path: Pat
     assert "proj__cover--figure" in page and 'alt="F1 por número de rótulos"' in page
 
 
-def test_card_of_an_awarded_paper_wears_the_medal(projects_content: Path, tmp_path: Path) -> None:
+def test_card_of_an_awarded_paper_names_the_award(projects_content: Path, tmp_path: Path) -> None:
     page = render(projects_content, tmp_path, "projects")
     awarded, plain = page.split('<li class="proj')[1:]
-    assert 'class="rosette"' in awarded
-    assert '<p class="proj__award"><b>Menção honrosa</b> <span>Evento 2025</span></p>' in awarded
-    assert "rosette" not in plain and "proj__award" not in plain
+    assert "<b>Menção honrosa</b> <small>Evento 2025</small>" in awarded
+    assert "proj__award" not in plain
 
 
 SCENES = sorted(p.stem for p in (TEMPLATES / "scenes").glob("[!_]*.html"))
@@ -66,7 +65,7 @@ def test_card_draws_its_scene(projects_content: Path, tmp_path: Path, scene: str
     edit(projects_content, "projects/classificacao/pt.md", "art: capa.png", f"scene: {scene}")
     page = render(projects_content, tmp_path, "projects")
     drawing = page.split(f'<svg class="scene scene--{scene}"', 1)[1].split("</svg>", 1)[0]
-    assert 'aria-hidden="true"' in drawing and "scene__badge" in drawing
+    assert 'aria-hidden="true"' in drawing and "scene__in" in drawing
     assert "style=" not in drawing, "a política de segurança recusa estilo no HTML"
 
 
