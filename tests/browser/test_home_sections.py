@@ -57,7 +57,7 @@ def open_page(browser: Browser, url: str, width: int) -> Page:
     return page
 
 
-@pytest.mark.parametrize("width", [1440, 1000, 850, 390])
+@pytest.mark.parametrize("width", [1440, 1000, 850, 390, 320])
 def test_nothing_scrolls_sideways(browser: Browser, base: str, width: int) -> None:
     page = open_page(browser, base, width)
     assert page.evaluate("document.documentElement.scrollWidth") == width

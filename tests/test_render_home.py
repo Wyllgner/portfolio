@@ -185,9 +185,7 @@ def test_work_and_blog_sections(content: Path, tmp_path: Path) -> None:
         ("/portfolio/projetos/carga/", "Carga elétrica com incerteza"),
     ]
     assert 'class="work work--2"' in work
-    assert (
-        'class="tag tag--pub work-card__paper" href="https://doi.org/10.1234/evento.2025.1"' in work
-    )
+    assert '<a class="text-link" href="https://doi.org/10.1234/evento.2025.1">Artigo</a>' in work
     assert ">Estudo de caso<" not in work
     assert 'href="/portfolio/projetos/"' in work
 
@@ -217,5 +215,5 @@ def test_lead_project_opens_its_case_study(content: Path, tmp_path: Path) -> Non
     page = home(content, tmp_path, "pt")
     lead = page.split('class="work-card work-card--lead"', 1)[1].split("</article>", 1)[0]
     assert 'href="/portfolio/projetos/carga/"><span>' not in lead
-    assert '<a class="text-link" href="/portfolio/projetos/carga/">Estudo de caso' in lead
-    assert '<a class="text-link" href="https://github.com/exemplo/carga">Código no GitHub' in lead
+    assert '<a class="text-link" href="/portfolio/projetos/carga/">Estudo de caso</a>' in lead
+    assert '<a class="text-link" href="https://github.com/exemplo/carga" aria-label=' in lead

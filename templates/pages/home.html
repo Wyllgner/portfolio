@@ -149,7 +149,13 @@
 <section class="home-section stage" id="{{ t('home.id.work') }}" aria-labelledby="home-work-title" data-behavior="scenes">
 <div class="home-section__head">
 <h2 class="home-section__title" id="home-work-title"><span class="only-desktop">{{ t("home.work") }}. <span class="home-section__sub">{{ t("home.work_sub") }}</span></span><span class="only-phone">{{ t("nav.projects") }}</span></h2>
+<div class="work-actions">
+{% if work | selectattr("project.meta.scene") | list %}
+{% include "partials/motion-toggle.html" %}
+
+{% endif %}
 {{ more(projects_url, t("home.work_all"), t("home.see_all")) }}
+</div>
 </div>
 <div class="work work--{{ work | length }}">
 {% for item in work %}
@@ -158,13 +164,18 @@
 <article class="work-card{% if lead %} work-card--lead{% endif %}">
 <div class="work-card__text">
 <h3 class="work-card__title"><a href="{{ item.url or projects_url ~ '#' ~ item.project.doc.slug }}">{{ item.project.name }}</a></h3>
+<p class="work-card__finding">{{ meta.card or meta.summary }}</p>
+<div class="work-card__foot">
+{% if item.project.paper and stats.record.won.get(item.project.paper.key) %}
 {% include "partials/distinctions.html" %}
 
-<p class="work-card__finding">{{ meta.card or meta.summary }}</p>
-<p class="work-card__tags"><span class="tag tag--proj">{{ meta.area }}</span>{% if item.paper_url %}<a class="tag tag--pub work-card__paper" href="{{ item.paper_url }}"><span>{{ t("projects.paper") }} · {{ venue_of(item.project.paper) }}</span></a>{% else %}<span class="num">{{ meta.date.year }}</span>{% endif %}</p>
-{% if meta.code or (lead and item.url) %}
-<p class="work-card__links">{% if meta.code %}<a class="text-link" href="{{ meta.code }}">{{ t("projects.code") }}{{ icon("i-out") }}</a>{% endif %}{% if lead and item.url %}<a class="text-link" href="{{ item.url }}">{{ t("home.case") }}{{ icon("i-right") }}</a>{% endif %}</p>
+{% else %}
+<p class="work-card__meta"><b>{{ meta.area }}</b> <small>{{ venue_of(item.project.paper) if item.project.paper else meta.date.year }}</small></p>
 {% endif %}
+{% if meta.code or item.paper_url or (lead and item.url) %}
+<p class="work-card__links">{% if lead and item.url %}<a class="text-link" href="{{ item.url }}">{{ t("home.case") }}</a>{% endif %}{% if item.paper_url %}<a class="text-link" href="{{ item.paper_url }}">{{ t("project.paper") }}</a>{% endif %}{% if meta.code %}<a class="text-link" href="{{ meta.code }}" aria-label="{{ t('projects.code_of').format(name=item.project.name) }}">{{ t("projects.code_short") }}</a>{% endif %}</p>
+{% endif %}
+</div>
 </div>
 {% if meta.scene %}
 <div class="work-card__scene scene-field">
@@ -177,10 +188,6 @@
 </article>
 {% endfor %}
 </div>
-{% if work | selectattr("project.meta.scene") | list %}
-{% include "partials/motion-toggle.html" %}
-
-{% endif %}
 </section>
 {% endif %}
 
