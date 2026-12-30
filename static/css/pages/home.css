@@ -513,15 +513,23 @@ a.proof {
 .work {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3rem var(--space-grid-gap);
+  gap: var(--space-grid-gap);
 }
 
 .work-card {
-  --radius: var(--r-card);
+  --radius: var(--r-card-lg);
 
   position: relative;
   display: flex;
   flex-direction: column;
+  padding: 1.25rem 1.25rem 0.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: background-color 200ms ease;
+
+  &:hover {
+    background: var(--surface-pressed);
+  }
 }
 
 .work--1 .work-card--lead,
@@ -534,12 +542,12 @@ a.proof {
   order: -1;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius);
+  border-radius: var(--r-track);
 }
 
 .work-card__proof {
   padding: 1rem;
-  background: var(--surface);
+  background: var(--bg);
 
   & picture {
     display: contents;
@@ -557,7 +565,7 @@ a.proof {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding-top: 1.25rem;
+  padding: 1.25rem 0.5rem 0;
 }
 
 .work-card__title {
@@ -648,16 +656,27 @@ a.proof {
   gap: 1.25rem;
 }
 
+/* Dois por linha com pouco espaço: os links descem para uma linha só deles */
+@media (800px <= width < 900px) {
+  .work--2 .work-card__foot,
+  .work-card:not(.work-card--lead) .work-card__foot {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 7.5rem;
+  }
+}
+
 @media (width >= 900px) {
   .work--1 .work-card--lead,
   .work--3 .work-card--lead {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
-    gap: var(--space-grid-gap);
+    gap: 2rem;
+    padding: 1.25rem;
 
     & .work-card__text {
-      padding: 0 1.5rem 0 0;
+      padding: 0 0 0 0.75rem;
     }
 
     & .work-card__scene,
@@ -1623,10 +1642,14 @@ a.proof {
 
     flex: none;
     width: 18.25rem;
-    border-radius: var(--radius);
+    padding: 0;
     background: var(--bg);
     scroll-snap-align: start;
     -webkit-tap-highlight-color: transparent;
+
+    &:hover {
+      background: var(--bg);
+    }
 
     &:active {
       background: var(--row-pressed);
