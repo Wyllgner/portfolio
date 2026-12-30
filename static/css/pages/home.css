@@ -603,7 +603,7 @@ a.proof {
 }
 
 @media (hover: hover) {
-  .work-card:hover:not(:has(.work-card__links a:hover)) .work-card__title a {
+  .work-card:hover:not(:has(.project-foot__links a:hover)) .work-card__title a {
     text-decoration-color: currentColor;
   }
 }
@@ -615,55 +615,6 @@ a.proof {
   font-size: var(--fs-body);
   line-height: 1.45;
   text-wrap: pretty;
-}
-
-.work-card__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.25rem;
-  min-height: 5rem;
-  margin-top: auto;
-  padding-block: 0.75rem;
-  border-top: 1px solid var(--hair);
-
-  /* O ramo tem uma folga no desenho: assim ele encosta na margem do texto */
-  & .distinction {
-    margin-left: -0.25rem;
-  }
-}
-
-.work-card__meta {
-  font-size: var(--fs-small);
-  line-height: 1.25;
-
-  & b {
-    display: block;
-    font-weight: 600;
-  }
-
-  & small {
-    color: var(--mute);
-    font-size: var(--fs-caption);
-  }
-}
-
-.work-card__links {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex: none;
-  gap: 1.25rem;
-}
-
-/* Dois por linha com pouco espaço: os links descem para uma linha só deles */
-@media (800px <= width < 900px) {
-  .work--2 .work-card__foot,
-  .work-card:not(.work-card--lead) .work-card__foot {
-    flex-direction: column;
-    align-items: flex-start;
-    min-height: 7.5rem;
-  }
 }
 
 @media (width >= 900px) {
@@ -1682,7 +1633,7 @@ a.proof {
     line-height: 1.4;
   }
 
-  .work-card__foot {
+  .work .project-foot {
     border-top: 0.5px solid var(--separator);
   }
 
@@ -1695,7 +1646,7 @@ a.proof {
     gap: 1rem;
   }
 
-  .work-card__links {
+  .work .project-foot__links {
     display: none;
   }
 

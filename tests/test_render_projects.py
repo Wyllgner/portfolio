@@ -54,7 +54,7 @@ def test_card_of_an_awarded_paper_names_the_award(projects_content: Path, tmp_pa
     page = render(projects_content, tmp_path, "projects")
     awarded, plain = page.split('<li class="proj')[1:]
     assert "<b>Menção honrosa</b> <small>Evento 2025</small>" in awarded
-    assert "distinction" not in plain
+    assert "distinction" not in plain and "<b>Energia</b> <small>2023</small>" in plain
 
 
 SCENES = sorted(p.stem for p in (TEMPLATES / "scenes").glob("[!_]*.html"))
@@ -83,7 +83,7 @@ def test_only_a_project_with_text_links_its_title(projects_content: Path, tmp_pa
     assert '<a href="/portfolio/projetos/carga/">' in page
     titles = re.findall(r'<h2 class="proj__title">(<a )?', page)
     assert titles == ["", "<a "]
-    doi = '<a class="proj__paper" href="https://doi.org/10.1234/evento.2025.1">'
+    doi = '<a class="text-link" href="https://doi.org/10.1234/evento.2025.1">Artigo</a>'
     assert doi in page
     edit(
         projects_content,
@@ -92,7 +92,7 @@ def test_only_a_project_with_text_links_its_title(projects_content: Path, tmp_pa
         "published: [projects, publications, ",
     )
     linked = render(projects_content, tmp_path / "2", "projects")
-    assert '<a class="proj__paper" href="/portfolio/publicacoes/#teste2025">' in linked
+    assert '<a class="text-link" href="/portfolio/publicacoes/#teste2025">Artigo</a>' in linked
 
 
 def test_case_study_has_its_notebook_index_and_run_card(

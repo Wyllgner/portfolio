@@ -316,11 +316,9 @@ projects:
   open_all_one: com código aberto
   open_some: "{n} com código aberto"
   about: Projetos com o problema, os resultados e, quando existem, o código e o artigo.
-  code: Código no GitHub
   code_short: Código
   code_of: "Código de {name} no GitHub"
   paper: Do artigo
-  code_and_paper: Código e artigo
   motion_pause: Pausar animações
   motion_play: Rodar animações
   github: Perfil no GitHub

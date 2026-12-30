@@ -84,7 +84,7 @@ def test_phone_shelf_scrolls_sideways(browser: Browser, base: str) -> None:
     sizes = shelf.evaluate("el => [el.scrollWidth, el.clientWidth]")
     assert sizes[0] > sizes[1]
     assert page.locator(".work-card").first.bounding_box()["width"] == 292
-    expect(page.locator(".work-card__links").first).to_be_hidden()
+    expect(page.locator(".project-foot__links").first).to_be_hidden()
     expect(page.locator("#home-pubs-phone-title")).to_be_visible()
     expect(page.locator("#home-pubs-title")).to_be_hidden()
 

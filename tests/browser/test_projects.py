@@ -82,11 +82,22 @@ def test_code_link_sits_above_the_card(browser: Browser, base: str) -> None:
     expect(code).to_have_attribute("href", "https://github.com/exemplo/carga")
 
 
-def test_small_phone_card_says_what_exists(browser: Browser, base: str) -> None:
+def test_small_phone_card_leaves_links_to_the_case(browser: Browser, base: str) -> None:
     page = open_page(browser, base + "projetos/", 390)
-    expect(page.locator("#carga .proj__code")).to_be_hidden()
-    expect(page.locator("#carga .proj__has")).to_have_text("Código")
-    expect(page.locator("#classificacao .proj__code")).to_be_visible()
+    expect(page.locator("#carga .project-foot__links")).to_be_hidden()
+    expect(page.locator("#classificacao .project-foot__links")).to_be_visible()
+
+
+@pytest.mark.parametrize("path", ["", "projetos/"])
+@pytest.mark.parametrize("width", [820, 1000, 1440])
+def test_side_by_side_cards_align_their_feet(
+    browser: Browser, base: str, path: str, width: int
+) -> None:
+    page = open_page(browser, base + path, width)
+    boxes = [foot.bounding_box() for foot in page.locator(".project-foot").all()]
+    first, second = (box for box in boxes if box)
+    if first["x"] != second["x"]:
+        assert abs(first["y"] - second["y"]) < 1
 
 
 VERDICT = "#carga .scene__warn"

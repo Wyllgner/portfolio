@@ -12,8 +12,6 @@
 {%- if k == n %}{{ counted }}, {{ count(n, "projects.open_all") }}.{% elif k %}{{ counted }}, {{ t("projects.open_some").format(n=k) }}.{% else %}{{ counted }}.{% endif -%}
 {%- endmacro %}
 
-{% macro venue(pub) %}{{ pub.venue_short.get(lang) if pub.venue_short else pub.venue }}{% endmacro %}
-
 {% block main %}
 <div class="projects stage" data-behavior="scenes">
 <h1 class="t-page-title">{{ t("nav.projects") }}</h1>
@@ -28,6 +26,7 @@
 {% for item in projects %}
 {% set meta = item.project.meta %}
 {% set name = item.project.name %}
+{% set show_case = false %}
 {% set wide = loop.index <= 2 %}
 <li class="proj{% if not item.url %} proj--index{% endif %}" id="{{ item.project.doc.slug }}" tabindex="-1">
 {% if meta.scene %}
@@ -38,17 +37,10 @@
 <div class="proj__cover{% if not item.art %} proj__cover--figure{% endif %}">{{ picture(item.art or item.cover, "" if item.art else meta.cover_alt, sizes="(width >= 1376px) " ~ ("628px" if wide else "548px") ~ ", (width >= 900px) " ~ ("46vw" if wide else "40vw") ~ ", (width >= 800px) 92vw, " ~ ("92vw" if loop.first else "60vw"), eager=loop.first) }}</div>
 {% endif %}
 <div class="proj__text">
-<div class="proj__head">
 <h2 class="proj__title">{% if item.url %}<a href="{{ item.url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</h2>
-{% include "partials/distinctions.html" %}
-</div>
 <p class="proj__result">{{ meta.card or meta.summary }}</p>
-<div class="proj__foot">
-{% if meta.code %}<a class="proj__code" href="{{ meta.code }}" aria-label="{{ t('projects.code_of').format(name=name) }}">{{ icon("i-code") }}<span>{{ t("projects.code_short") }}</span></a>{% endif %}
-{% if item.paper_url %}<a class="proj__paper" href="{{ item.paper_url }}">{{ icon("i-doc") }}<span>{{ t("projects.paper") }}<span class="proj__venue"> · {{ venue(item.project.paper) }}</span></span></a>{% endif %}
-<p class="proj__meta">{{ meta.area }} · <span class="num">{{ meta.date.year }}</span></p>
-{% if meta.code or item.paper_url %}<p class="proj__has">{{ t("projects.code_and_paper") if meta.code and item.paper_url else t("projects.code_short") if meta.code else t("projects.paper") }}</p>{% endif %}
-</div>
+{% include "partials/project-foot.html" %}
+
 </div>
 </li>
 {% endfor %}
