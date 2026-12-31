@@ -1,5 +1,5 @@
 /* Etiqueta de prova (DESIGN.md › Chips and tags): fundo e texto na cor da prova, o ponto na
-   base. Nota é a única neutra. */
+   base. Nota e atividade são neutras: a nota em cinza, a atividade em tinta. */
 .tag {
   --tag-tint: var(--fill-3);
   --tag-ink: var(--ink-2);
@@ -57,6 +57,12 @@ a.tag {
   --tag-tint: var(--blog-tint);
   --tag-ink: var(--blog-ink);
   --tag-dot: var(--blog);
+}
+
+/* Atividade do blog: a tinta da Trajetória, sem cor de prova */
+.tag--ink {
+  --tag-ink: var(--ink);
+  --tag-dot: var(--ink);
 }
 
 @media (width < 800px) {

@@ -75,7 +75,7 @@ Cada post é uma pasta `posts/AAAA-MM-DD-slug/` com `pt.md`, `en.md` ou os dois.
 title: Por que o intervalo de previsão mente
 summary: Uma frase; vira o resumo do ensaio, a linha do índice, a descrição da página e o item do RSS.
 date: 2026-03-14
-kind: essay            # essay (ensaio) ou note (nota)
+kind: essay            # essay (ensaio), note (nota) ou activity (atividade)
 keywords: [incerteza, calibração]   # opcional; só os ensaios mostram
 cover: figura.png      # opcional; a capa do índice, sempre com cover_alt
 cover_alt: Cobertura prometida contra cobertura real
@@ -93,3 +93,21 @@ No texto:
 - **Tabelas:** a tabela do Markdown; a última coluna sai em destaque.
 
 O tempo de leitura é calculado (200 palavras por minuto). O ensaio mais novo vira a capa do blog.
+
+### Atividades
+
+Minicurso, palestra, oficina ou evento: `kind: activity`. O post ganha uma ficha no topo e entra no filtro "Atividades" (`blog/#atividades`). Só `event` é obrigatório; os outros tipos de post não aceitam estes campos.
+
+```markdown
+---
+title: Minicurso de agentes de IA
+summary: O que ensinei, o que funcionou e o material para quem quiser repetir.
+date: 2026-03-20                # a do post, igual à da pasta
+kind: activity
+event: Semana da Computação     # onde aconteceu
+place: Porto Velho, RO
+held: 2026-03-18                # o dia da atividade
+hours: 4                        # carga horária, em horas inteiras
+slides: https://…               # ou um .pdf de static/, ex.: pdf/minicurso.pdf
+---
+```

@@ -1,6 +1,6 @@
 // @ts-check
 // Filtro por tipo (DESIGN.md › Type filter): o botão escolhido mostra só as linhas do tipo dele
-// (data-kind), esconde as seções que ficam vazias e vai para o endereço (#ensaios, #notas).
+// (data-kind), esconde as seções que ficam vazias e vai para o endereço (#ensaios, #notas, #atividades).
 // O botão branco desliza até a escolha; as linhas que voltam aparecem sem mexer nada.
 // data-filter-scope marca onde estão as linhas (o pai do filtro, se faltar); data-status, o
 // id de um texto que passa a dizer o data-status do botão escolhido.

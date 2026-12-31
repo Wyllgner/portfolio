@@ -22,7 +22,10 @@ PAGE_WORDS: dict[Section, str] = {
         "publicacoes publicacao publications publication artigos artigo papers paper pubs "
         "premios premio awards award pesquisa research"
     ),
-    "blog": "blog posts post ensaios ensaio notas nota essays notes",
+    "blog": (
+        "blog posts post ensaios ensaio notas nota essays notes atividades atividade activities "
+        "minicurso minicursos palestra palestras oficina oficinas talk talks"
+    ),
     "path": (
         "trajetoria path cv curriculo curriculum resume career carreira experiencia experience "
         "formacao education habilidades skills ferramentas tools idiomas languages contato contact"

@@ -7,7 +7,7 @@ import threading
 from collections.abc import Iterator
 
 import pytest
-from blog_posts import add_posts
+from blog_posts import add_activity, add_posts
 from playwright.sync_api import Browser, Page, expect, sync_playwright
 from test_pages import AXE, VIEWPORTS, _audit
 
@@ -17,7 +17,14 @@ from builder.serve import server
 
 pytestmark = pytest.mark.browser
 
-PAGES = ("blog/", "blog/intervalos/", "blog/cinco-linhas/", "en/blog/", "en/blog/intervalos/")
+PAGES = (
+    "blog/",
+    "blog/intervalos/",
+    "blog/cinco-linhas/",
+    "blog/minicurso/",
+    "en/blog/",
+    "en/blog/intervalos/",
+)
 
 
 @pytest.fixture(scope="module")
@@ -26,6 +33,7 @@ def base(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     content = root / "content"
     shutil.copytree(CONTENT, content)
     add_posts(content)
+    add_activity(content)
     out = root / "dist"
     build(out, content)
     httpd = server(out, 0, quiet=True)
@@ -64,7 +72,7 @@ def visible_kinds(page: Page) -> list[str]:
 
 def test_filter_keeps_its_choice_in_the_address(browser: Browser, base: str) -> None:
     page = open_page(browser, base + "blog/", 1440)
-    assert visible_kinds(page) == ["essay", "note", "essay"]
+    assert visible_kinds(page) == ["essay", "note", "essay", "activity"]
     page.get_by_role("button", name=re.compile("^Notas")).click()
     assert visible_kinds(page) == ["note"]
     expect(page.locator("#blog-y2025").locator("..")).to_be_hidden()
@@ -85,6 +93,16 @@ def test_filter_keeps_its_choice_in_the_address(browser: Browser, base: str) -> 
     button = pressed.bounding_box()
     assert knob and button
     assert abs(knob["x"] - button["x"]) < 1 and abs(knob["height"] - button["height"]) < 1
+
+
+def test_activities_have_an_address_and_fit_a_small_phone(browser: Browser, base: str) -> None:
+    page = open_page(browser, base + "blog/#atividades", 320)
+    assert visible_kinds(page) == ["activity"]
+    options = page.locator(".filter__option")
+    expect(options).to_have_count(4)
+    assert page.locator(".filter").evaluate("f => f.scrollWidth <= f.clientWidth")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.errors == []  # type: ignore[attr-defined]
 
 
 def test_note_opens_in_place_and_leads_to_the_list(browser: Browser, base: str) -> None:

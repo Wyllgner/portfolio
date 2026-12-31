@@ -185,6 +185,14 @@ def test_post_date_must_match_folder(content: Path) -> None:
     assert "a data 2026-03-14 não bate com a pasta (2026-03-15)" in problems(content)
 
 
+def test_activity_facts_go_only_with_the_activity(content: Path) -> None:
+    source = "posts/2026-03-14-um-post/pt.md"
+    write(content, source, POST.replace("kind: essay", "kind: activity"))
+    assert "uma atividade precisa de event" in problems(content)
+    write(content, source, POST.replace("kind: essay", "kind: note\nhours: 4"))
+    assert "só kind: activity aceita hours" in problems(content)
+
+
 def test_cover_needs_alt_text_and_file(content: Path) -> None:
     write(
         content, "posts/2026-03-14-um-post/pt.md", POST.replace("kind:", "cover: capa.jpg\nkind:")

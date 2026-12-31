@@ -412,5 +412,22 @@ class ProjectMeta(_Frontmatter):
 
 
 class PostMeta(_Frontmatter):
-    kind: Literal["essay", "note"]
+    kind: Literal["essay", "note", "activity"]
     keywords: tuple[str, ...] = ()
+    # A ficha de uma atividade (minicurso, palestra, oficina); date é a do post, held a do evento
+    event: OptStr = None
+    place: OptStr = None
+    held: date | None = None
+    hours: int | None = Field(default=None, gt=0)
+    slides: OptPdf = None
+
+    @model_validator(mode="after")
+    def _facts_of_an_activity(self) -> Self:
+        if self.kind == "activity":
+            if not self.event:
+                raise ValueError("uma atividade precisa de event (onde ela aconteceu)")
+            return self
+        extra = [f for f in ("event", "place", "held", "hours", "slides") if getattr(self, f)]
+        if extra:
+            raise ValueError(f"só kind: activity aceita {', '.join(extra)}")
+        return self

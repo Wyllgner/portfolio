@@ -66,6 +66,20 @@
 </section>
 {% endif %}
 
+{% if post.kind == "activity" %}
+<section class="post-facts" aria-label="{{ t('post.facts') }}">
+<dl class="post-facts__list">
+<div class="post-facts__wide"><dt>{{ t("post.event") }}</dt><dd>{{ meta.event }}</dd></div>
+{% if meta.place %}<div><dt>{{ t("post.place") }}</dt><dd>{{ meta.place }}</dd></div>{% endif %}
+{% if meta.held %}<div><dt>{{ t("post.held") }}</dt><dd class="num"><time datetime="{{ meta.held.isoformat() }}">{{ dmy(meta.held) }}</time></dd></div>{% endif %}
+{% if meta.hours %}<div><dt>{{ t("post.hours") }}</dt><dd class="num">{{ count(meta.hours, "post.hours_n") }}</dd></div>{% endif %}
+</dl>
+{% if meta.slides %}
+<a class="button button--md post-facts__slides" href="{{ meta.slides if "://" in meta.slides else asset(meta.slides) }}">{{ icon("i-doc2") }}{{ t("post.slides") }}</a>
+{% endif %}
+</section>
+{% endif %}
+
 <div class="post-body article article--numbered t-prose" data-behavior="notes code-copy code-reveal">
 {{ body.html }}
 </div>
