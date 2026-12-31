@@ -17,7 +17,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 import pytest
-from blog_posts import add_posts
+from blog_posts import add_activity, add_posts
 from PIL import Image, ImageChops
 from playwright.sync_api import Browser, sync_playwright
 from project_samples import add_projects
@@ -81,6 +81,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, dict[s
     content = root / "content"
     shutil.copytree(HERE / "content", content)
     add_posts(content)
+    add_activity(content)
     add_projects(content, "amorim2026trigger")
     out = root / "dist"
     build(out, content, date(2026, 12, 10))
@@ -90,6 +91,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, dict[s
     for page in PAGES:
         route = next(r for r in routes if r.page == page and r.lang == "pt")
         paths[page] = base + route.path
+    paths["activity"] = f"{paths['blog']}minicurso/"
     paths["404"] = base + "nao-existe/"
     httpd = server(out, 0, quiet=True)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -142,7 +144,7 @@ def report() -> None:
 
 
 @pytest.mark.parametrize("width", SCREENS)
-@pytest.mark.parametrize("page", [*PAGES, "404"])
+@pytest.mark.parametrize("page", [*PAGES, "activity", "404"])
 def test_page_matches_reference(
     site: tuple[str, dict[str, str]], browser: Browser, page: str, width: int
 ) -> None:

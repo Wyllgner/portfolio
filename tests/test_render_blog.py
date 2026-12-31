@@ -2,7 +2,7 @@ import re
 from pathlib import Path
 
 import pytest
-from blog_posts import add_posts
+from blog_posts import ACTIVITY, add_activity, add_posts, publish
 from test_render import make_renderer
 
 
@@ -80,6 +80,50 @@ def test_note_is_one_column_without_abstract(blog_content: Path, tmp_path: Path)
     assert 'id="sumario"' not in page and 'id="resumo"' not in page
     assert 'id="nota"' not in page and 'id="notas"' not in page
     assert '<span class="tag">' in page and "tag--blog" not in page.split("post-meta", 1)[1][:200]
+
+
+def test_activity_joins_the_filter_but_not_the_cover(blog_content: Path, tmp_path: Path) -> None:
+    add_activity(blog_content)
+    page = render(blog_content, tmp_path, "blog")
+    filters = re.findall(r'data-filter="(\w*)"(?: data-hash="(\w+)")?', page)
+    assert filters == [
+        ("", ""),
+        ("essay", "ensaios"),
+        ("note", "notas"),
+        ("activity", "atividades"),
+    ]
+    assert 'Atividades <span class="filter__count num">1</span>' in page
+    assert '<span class="tag tag--ink">Atividade</span>' in page
+
+
+def test_blog_with_only_activities_has_no_cover_or_filter(content: Path, tmp_path: Path) -> None:
+    add_activity(content)
+    publish(content, "blog")
+    page = render(content, tmp_path, "blog")
+    assert 'data-behavior="filter"' not in page and "blog-cover" not in page
+    assert "blog-list--notes" not in page
+
+
+def test_activity_shows_its_facts(blog_content: Path, tmp_path: Path) -> None:
+    add_activity(blog_content)
+    page = render(blog_content, tmp_path, "post", slug="minicurso")
+    facts = page.split('class="post-facts"', 1)[1].split("</section>", 1)[0]
+    assert re.findall(r"<dt>([^<]+)</dt>", facts) == ["Evento", "Local", "Data", "Carga horária"]
+    assert "Semana de Testes da Computação" in facts
+    assert '<time datetime="2025-10-18">18 out. 2025</time>' in facts
+    assert "4 horas" in facts
+    assert 'href="https://exemplo.org/slides.pdf"' in facts
+    assert 'id="resumo"' not in page
+
+
+def test_activity_hides_the_facts_it_lacks(content: Path, tmp_path: Path) -> None:
+    drop = re.compile(r"^(place|held|hours|slides): .*\n", re.M)
+    add_activity(content, drop.sub("", ACTIVITY))
+    publish(content, "blog")
+    page = render(content, tmp_path, "post", slug="minicurso")
+    facts = page.split('class="post-facts"', 1)[1].split("</section>", 1)[0]
+    assert re.findall(r"<dt>([^<]+)</dt>", facts) == ["Evento"]
+    assert "<a " not in facts
 
 
 def test_english_post_has_apa_and_no_related(blog_content: Path, tmp_path: Path) -> None:

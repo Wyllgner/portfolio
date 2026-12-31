@@ -1,5 +1,5 @@
 """Posts de teste para o blog: um ensaio em dois idiomas com tudo o que o Markdown faz, um
-ensaio sem capa e uma nota. Nunca vão para o site publicado."""
+ensaio sem capa, uma nota e, à parte, uma atividade. Nunca vão para o site publicado."""
 
 import re
 from pathlib import Path
@@ -99,6 +99,22 @@ kind: note
 Separe um pedaço dos dados, meça os erros e use um quantil deles como a largura da faixa.
 """
 
+ACTIVITY = """\
+---
+title: Minicurso de agentes de IA
+summary: O que ensinei em quatro horas e o material para quem quiser repetir.
+date: 2025-10-20
+kind: activity
+event: Semana de Testes da Computação
+place: Porto Velho, RO
+held: 2025-10-18
+hours: 4
+slides: https://exemplo.org/slides.pdf
+---
+
+A turma montou um agente do zero, da primeira chamada até a ferramenta.
+"""
+
 
 def figure(path: Path) -> None:
     image = Image.new("RGB", (1200, 700), "#ffffff")
@@ -124,6 +140,13 @@ def add_posts(content: Path) -> None:
         (posts / folder).mkdir()
         (posts / folder / "pt.md").write_text(text, encoding="utf-8")
     publish(content, "blog")
+
+
+def add_activity(content: Path, text: str = ACTIVITY) -> None:
+    """Um minicurso, mais antigo que os outros posts."""
+    folder = content / "posts" / "2025-10-20-minicurso"
+    folder.mkdir(parents=True)
+    (folder / "pt.md").write_text(text, encoding="utf-8")
 
 
 def publish(content: Path, section: str) -> None:

@@ -5,6 +5,8 @@
 {% set nav_title = t("nav.blog") %}
 {% set essays = posts | selectattr("post.kind", "equalto", "essay") | list %}
 {% set notes = posts | selectattr("post.kind", "equalto", "note") | list %}
+{% set activities = posts | selectattr("post.kind", "equalto", "activity") | list %}
+{% set kinds = [("essay", essays), ("note", notes), ("activity", activities)] | selectattr(1) | list %}
 {% set lead = essays[0] if essays else none %}
 {% block title %}{{ t("nav.blog") }} · {{ site.profile.name }}{% endblock %}
 {% block description %}{{ t("blog.lede") }} {{ t("blog.lede_more") }}{% endblock %}
@@ -41,12 +43,12 @@
 </article>
 {% endif %}
 
-<div class="blog-list{% if not essays %} blog-list--notes{% endif %}">
-{% if essays and notes %}
+<div class="blog-list{% if not essays and not activities %} blog-list--notes{% endif %}">
+{% if kinds | length > 1 %}
 <div class="filter" role="group" aria-label="{{ t('blog.filter') }}" data-behavior="filter">
 <span class="filter__knob" aria-hidden="true"></span>
 <button type="button" class="filter__option" data-filter="" aria-pressed="true">{{ t("blog.all") }} <span class="filter__count num">{{ posts | length }}</span></button>
-{% for kind, group in [("essay", essays), ("note", notes)] %}
+{% for kind, group in kinds %}
 <button type="button" class="filter__option" data-filter="{{ kind }}" data-hash="{{ t('blog.hash.' ~ kind) }}" aria-pressed="false">{{ t("blog.kinds." ~ kind) }} <span class="filter__count num">{{ group | length }}</span></button>
 {% endfor %}
 </div>

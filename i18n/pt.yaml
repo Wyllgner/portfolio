@@ -278,12 +278,15 @@ blog:
   kind:
     essay: Ensaio
     note: Nota
+    activity: Atividade
   kinds:
     essay: Ensaios
     note: Notas
+    activity: Atividades
   hash:
     essay: ensaios
     note: notas
+    activity: atividades
   all: Todos
   filter: Filtrar por tipo
   minutes: "{n} min"
@@ -294,6 +297,14 @@ post:
   contents: Sumário
   abstract: Resumo
   keywords: Palavras-chave
+  facts: Ficha da atividade
+  event: Evento
+  place: Local
+  held: Data
+  hours: Carga horária
+  hours_n: "{n} horas"
+  hours_n_one: "{n} hora"
+  slides: Abrir os slides
   notes: Notas
   see_note: Ver nas notas
   cite: Como citar

@@ -535,3 +535,10 @@
     backdrop-filter: none;
   }
 }
+
+/* Celular estreito: com os quatro tipos, os nomes só cabem sem as contagens */
+@media (width < 375px) {
+  .blog-list .filter__count {
+    display: none;
+  }
+}

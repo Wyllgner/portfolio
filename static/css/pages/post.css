@@ -197,6 +197,41 @@
   }
 }
 
+/* Ficha da atividade: a mesma célula cinza do resumo, com os fatos em colunas */
+.post-facts {
+  margin-top: 1.625rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--r-card);
+  background: var(--surface);
+
+  & dt {
+    color: var(--mute);
+    font-size: var(--fs-label);
+  }
+
+  & dd {
+    margin: 2px 0 0;
+    font-size: var(--fs-list-title);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+.post-facts__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+
+.post-facts__wide {
+  grid-column: 1 / -1;
+}
+
+.post-facts__slides {
+  margin-top: 1.25rem;
+}
+
 .post-body {
   margin-top: 2.5rem;
 }
@@ -592,6 +627,7 @@
   }
 
   .post-abstract,
+  .post-facts,
   .cite,
   .post-author,
   .post-sub {
@@ -602,6 +638,14 @@
   .post-abstract {
     padding: 1rem;
     scroll-margin-top: calc(var(--bar-height-phone) + var(--safe-top) + 4.5rem);
+  }
+
+  .post-facts {
+    padding: 1rem;
+
+    & dt {
+      color: var(--mute-grouped);
+    }
   }
 
   .post-body {
